@@ -24,6 +24,9 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.material3.Slider
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
@@ -109,6 +112,10 @@ fun AppearanceSettingsScreen(
       scaffoldPadding = paddingValues,
       modifier = Modifier.testTag(AppearanceSettingsTestTags.SCROLLER)
     ) {
+      item {
+        LiveMiniChatPreviewCard(state = state)
+      }
+
       item {
         Rows.RadioListRow(
           text = stringResource(R.string.preferences__language),
@@ -224,6 +231,94 @@ fun AppearanceSettingsScreen(
           text = stringResource(R.string.AppearanceSettings__compact_chat_list),
           label = stringResource(R.string.AppearanceSettings__compact_chat_list_summary),
           onCheckChanged = { onEvent(AppearanceSettingsEvent.CompactChatListToggled(it)) }
+        )
+      }
+
+      item {
+        Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
+          Text(
+            text = stringResource(R.string.AppearanceSettings__font_size_slider, state.messageFontSize),
+            style = MaterialTheme.typography.bodyLarge
+          )
+          Slider(
+            value = state.messageFontSize.toFloat().coerceIn(12f, 24f),
+            onValueChange = { onEvent(AppearanceSettingsEvent.MessageFontSizeChanged(it.toInt())) },
+            valueRange = 12f..24f,
+            steps = 11
+          )
+        }
+      }
+
+      item {
+        Rows.RadioListRow(
+          text = stringResource(R.string.AppearanceSettings__font_family),
+          labels = arrayOf(
+            stringResource(R.string.font_family_default),
+            stringResource(R.string.font_family_sans),
+            stringResource(R.string.font_family_mono),
+            stringResource(R.string.font_family_serif)
+          ),
+          values = arrayOf("default", "sans", "mono", "serif"),
+          selectedValue = state.appFontFamily,
+          onSelected = { onEvent(AppearanceSettingsEvent.AppFontFamilySelected(it)) }
+        )
+      }
+
+      item {
+        Rows.RadioListRow(
+          text = stringResource(R.string.AppearanceSettings__bubble_fill_style),
+          labels = arrayOf(
+            stringResource(R.string.bubble_fill_solid),
+            stringResource(R.string.bubble_fill_tinted),
+            stringResource(R.string.bubble_fill_outlined)
+          ),
+          values = arrayOf("solid", "tinted", "outlined"),
+          selectedValue = state.bubbleFillStyle,
+          onSelected = { onEvent(AppearanceSettingsEvent.BubbleFillStyleSelected(it)) }
+        )
+      }
+
+      item {
+        Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
+          Text(
+            text = stringResource(R.string.AppearanceSettings__wallpaper_dim, (state.wallpaperDimLevel * 100).toInt()),
+            style = MaterialTheme.typography.bodyLarge
+          )
+          Slider(
+            value = state.wallpaperDimLevel.coerceIn(0f, 0.85f),
+            onValueChange = { onEvent(AppearanceSettingsEvent.WallpaperDimLevelChanged(it)) },
+            valueRange = 0f..0.85f
+          )
+        }
+      }
+
+      item {
+        Rows.RadioListRow(
+          text = stringResource(R.string.AppearanceSettings__avatar_shape),
+          labels = arrayOf(
+            stringResource(R.string.avatar_shape_circle),
+            stringResource(R.string.avatar_shape_squircle),
+            stringResource(R.string.avatar_shape_square)
+          ),
+          values = arrayOf("circle", "squircle", "square"),
+          selectedValue = state.avatarShape,
+          onSelected = { onEvent(AppearanceSettingsEvent.AvatarShapeSelected(it)) }
+        )
+      }
+
+      item {
+        Rows.RadioListRow(
+          text = stringResource(R.string.AppearanceSettings__double_tap_action),
+          labels = arrayOf(
+            stringResource(R.string.double_tap_edit),
+            stringResource(R.string.double_tap_react),
+            stringResource(R.string.double_tap_reply),
+            stringResource(R.string.double_tap_copy),
+            stringResource(R.string.double_tap_off)
+          ),
+          values = arrayOf("edit", "react", "reply", "copy", "off"),
+          selectedValue = state.doubleTapMessageAction,
+          onSelected = { onEvent(AppearanceSettingsEvent.DoubleTapMessageActionSelected(it)) }
         )
       }
 
@@ -541,3 +636,95 @@ private val AppColorTheme.labelRes: Int
     AppColorTheme.MATERIAL_YOU -> R.string.app_theme_material_you
     AppColorTheme.CUSTOM -> R.string.app_theme_custom
   }
+
+@Composable
+private fun LiveMiniChatPreviewCard(state: AppearanceSettingsState) {
+  val isDark = when (state.theme) {
+    AppearanceSettingsState.Theme.DARK -> true
+    AppearanceSettingsState.Theme.LIGHT -> false
+    AppearanceSettingsState.Theme.SYSTEM -> isSystemInDarkTheme()
+  }
+  val bg = when {
+    isDark && state.isOledBlackModeEnabled -> Color.Black
+    isDark -> state.appColorTheme.darkSurface
+    else -> state.appColorTheme.lightSurface
+  }
+  val incomingBg = if (isDark) state.appColorTheme.darkSurfaceVariant else state.appColorTheme.lightSurfaceVariant
+  val accent = state.appColorTheme.resolvedPrimary(isDark, state.customAccentHex)
+  val corner = when (state.bubbleCornerStyle) {
+    "sharp" -> 6.dp
+    "pill" -> 22.dp
+    else -> 16.dp
+  }
+  val avatarClip = when (state.avatarShape) {
+    "squircle" -> RoundedCornerShape(10.dp)
+    "square" -> RoundedCornerShape(4.dp)
+    else -> CircleShape
+  }
+  val fontFamily = when (state.appFontFamily) {
+    "sans" -> FontFamily.SansSerif
+    "mono" -> FontFamily.Monospace
+    "serif" -> FontFamily.Serif
+    else -> FontFamily.Default
+  }
+  val outgoingBg = when (state.bubbleFillStyle) {
+    "tinted" -> accent.copy(alpha = 0.25f)
+    "outlined" -> Color.Transparent
+    else -> accent
+  }
+  val outgoingBorder = if (state.bubbleFillStyle == "outlined") BorderStroke(1.5.dp, accent) else null
+  val outgoingText = if (state.bubbleFillStyle == "solid" && !isDark) Color.White else if (state.bubbleFillStyle == "solid") state.appColorTheme.darkOnPrimary else MaterialTheme.colorScheme.onSurface
+  val fontSize = state.messageFontSize.coerceIn(12, 24).sp
+
+  Surface(
+    shape = RoundedCornerShape(16.dp),
+    color = bg,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    modifier = Modifier
+      .fillMaxWidth()
+      .padding(horizontal = 16.dp, vertical = 8.dp)
+  ) {
+    Column(
+      verticalArrangement = Arrangement.spacedBy(10.dp),
+      modifier = Modifier.padding(14.dp)
+    ) {
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+      ) {
+        Box(
+          modifier = Modifier
+            .size(28.dp)
+            .clip(avatarClip)
+            .background(accent.copy(alpha = 0.25f))
+        )
+        Surface(
+          shape = RoundedCornerShape(corner),
+          color = incomingBg
+        ) {
+          Text(
+            text = stringResource(R.string.AppearanceSettings__preview_incoming),
+            fontSize = fontSize,
+            fontFamily = fontFamily,
+            color = if (isDark) Color(0xFFE8EAED) else Color(0xFF1B1B1D),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+          )
+        }
+      }
+      Surface(
+        shape = RoundedCornerShape(corner),
+        color = outgoingBg,
+        border = outgoingBorder,
+        modifier = Modifier.align(Alignment.End)
+      ) {
+        Text(
+          text = stringResource(R.string.AppearanceSettings__preview_outgoing),
+          fontSize = fontSize,
+          fontFamily = fontFamily,
+          color = outgoingText,
+          modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+        )
+      }
+    }
+  }
+}

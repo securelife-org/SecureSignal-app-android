@@ -52,6 +52,9 @@ object CoreUiDependencies {
   val customAccentHex: String
     get() = if (this::_provider.isInitialized) _provider.provideCustomAccentHex() else "#00E676"
 
+  val appFontFamily: String
+    get() = if (this::_provider.isInitialized) _provider.provideAppFontFamily() else "default"
+
   interface Provider {
     fun providePackageId(): String
     fun provideIsIncognitoKeyboardEnabled(): Boolean
@@ -59,5 +62,6 @@ object CoreUiDependencies {
     fun provideIsOledBlackModeEnabled(): Boolean = false
     fun provideAppColorTheme(): String = "stealth_emerald"
     fun provideCustomAccentHex(): String = "#00E676"
+    fun provideAppFontFamily(): String = "default"
   }
 }

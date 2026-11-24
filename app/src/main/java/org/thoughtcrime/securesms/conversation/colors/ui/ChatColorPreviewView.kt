@@ -131,7 +131,7 @@ class ChatColorPreviewView @JvmOverloads constructor(
       chatWallpaper.loadInto(wallpaper)
 
       if (ThemeUtil.isDarkTheme(context)) {
-        wallpaperDim.alpha = chatWallpaper.dimLevelForDarkTheme
+        wallpaperDim.alpha = org.thoughtcrime.securesms.keyvalue.SignalStore.settings.wallpaperDimLevel
       } else {
         wallpaperDim.alpha = 0f
       }

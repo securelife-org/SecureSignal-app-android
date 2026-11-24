@@ -1130,6 +1130,10 @@ class MainActivity :
 
   inner class ToolbarCallback : MainToolbarCallback {
 
+    override fun onTitleLongClick() {
+      startActivity(org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity.hiddenChats(this@MainActivity))
+    }
+
     override fun onNewGroupClick() {
       startActivity(CreateGroupActivity.createIntent(this@MainActivity))
     }

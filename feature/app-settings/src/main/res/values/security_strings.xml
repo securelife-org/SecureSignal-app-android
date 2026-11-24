@@ -150,4 +150,30 @@
     <string name="CallPreferencesScreen__hide_self_view_summary">Hide your own floating PiP camera preview while continuing to send video</string>
     <string name="CallPreferencesScreen__auto_decline_unknown">Auto-decline unknown callers</string>
     <string name="CallPreferencesScreen__auto_decline_unknown_summary">Silently reject incoming calls from senders not in your contacts or accepted chats</string>
+
+    <!-- UI/UX & Personalization -->
+    <string name="AppearanceSettings__preview_header">Live preview</string>
+    <string name="AppearanceSettings__preview_incoming">Hey, is the channel clear?</string>
+    <string name="AppearanceSettings__preview_outgoing">All clear. Disappearing in 12h.</string>
+    <string name="AppearanceSettings__font_size_slider">Message font size (%1$d sp)</string>
+    <string name="AppearanceSettings__font_family">App font family</string>
+    <string name="font_family_default">System default</string>
+    <string name="font_family_sans">Clean sans</string>
+    <string name="font_family_mono">Monospace</string>
+    <string name="font_family_serif">Serif</string>
+    <string name="AppearanceSettings__bubble_fill_style">Outgoing bubble style</string>
+    <string name="bubble_fill_solid">Solid fill</string>
+    <string name="bubble_fill_tinted">Soft tinted</string>
+    <string name="bubble_fill_outlined">Outlined border</string>
+    <string name="AppearanceSettings__wallpaper_dim">Dark mode wallpaper dim (%1$d%%)</string>
+    <string name="AppearanceSettings__avatar_shape">Chat avatar shape</string>
+    <string name="avatar_shape_circle">Circle</string>
+    <string name="avatar_shape_squircle">Rounded square</string>
+    <string name="avatar_shape_square">Sharp square</string>
+    <string name="AppearanceSettings__double_tap_action">Double-tap message action</string>
+    <string name="double_tap_edit">Edit message</string>
+    <string name="double_tap_react">Quick react (❤️)</string>
+    <string name="double_tap_reply">Quick reply</string>
+    <string name="double_tap_copy">Copy text</string>
+    <string name="double_tap_off">Off</string>
 </resources>

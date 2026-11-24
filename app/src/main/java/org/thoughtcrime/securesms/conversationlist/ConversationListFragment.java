@@ -433,8 +433,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
 
     snapToTopDataObserver = new SnapToTopDataObserver(list);
 
-    new ItemTouchHelper(new ArchiveListenerCallback(getResources().getColor(R.color.conversation_list_archive_background_start),
-                                                    getResources().getColor(R.color.conversation_list_archive_background_end))).attachToRecyclerView(list);
+// Chat list swipe gestures disabled in SecureSignal
 
     initializeViewModel();
     initializeListAdapters();

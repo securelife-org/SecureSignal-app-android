@@ -4247,7 +4247,19 @@ class ConversationFragment :
 
     override fun onItemDoubleClick(item: MultiselectPart) {
       Log.d(TAG, "onItemDoubleClick")
-      onDoubleTapToEdit(item.conversationMessage)
+      when (SignalStore.settings.doubleTapMessageAction) {
+        "off" -> {}
+        "react" -> {
+          val appCtx = requireContext().applicationContext
+          val msgId = org.thoughtcrime.securesms.database.model.MessageId(item.conversationMessage.messageRecord.id)
+          org.signal.core.util.concurrent.SignalExecutors.BOUNDED.execute {
+            org.thoughtcrime.securesms.sms.MessageSender.sendNewReaction(appCtx, msgId, "❤️")
+          }
+        }
+        "reply" -> handleReplyToMessage(item.conversationMessage)
+        "copy" -> handleCopyMessage(setOf(item))
+        else -> onDoubleTapToEdit(item.conversationMessage)
+      }
     }
 
     private fun onDoubleTapToEdit(conversationMessage: ConversationMessage) {

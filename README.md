@@ -48,6 +48,9 @@ A hardened, de-bloated, multi-theme fork of **Signal-Android** (base **8.36.1**)
 - **Granular Inactivity Lock Timeout:** Includes *Immediately*, *15 seconds*, and *30 seconds* screen-lock options.
 - **Panic Lock / Quick Lock:** Toolbar lock action clears all active notifications and locks the app immediately.
 - **Duress Wipe PIN:** Optional 4–12 digit secondary PIN in **Settings → Privacy → Stealth & anti-forensics**. Entering it on unlock silently wipes local databases, media, and preferences, then exits.
+- **Live Mini-Chat Preview Card:** Real-time preview at the top of **Settings → Appearance** reflecting theme, OLED mode, bubble corners/fill, font size/family, and avatar shape.
+- **Typography & Bubble Styling:** Live font size slider (`12sp`–`24sp`), app font family (*System*, *Clean Sans*, *Monospace*, *Serif*), outgoing bubble fill style (*Solid*, *Soft Tinted*, *Outlined*), chat avatar shape (*Circle*, *Rounded Square*, *Sharp Square*), and dark mode wallpaper dim slider (`0%`–`85%`).
+- **Native Gestures & Comfort:** Disabled chat list swipe gestures to prevent accidental archiving, secret long-press on the *"SecureSignal"* toolbar title to jump to Hidden Chats, customizable double-tap message action (*Edit*, *Quick React ❤️*, *Quick Reply*, *Copy Text*, *Off*), and High sent media quality by default.
 - **Message Bubble Corners & Compact Chat List:** Choose *Sharp (6dp)*, *Rounded (18dp)*, or *Pill (24dp)* bubbles, and toggle compact chat list spacing.
 - **Disguised Notification Presets:** 1-tap toggle and quick presets (*System Sync*, *Calendar Reminder*, *Battery Saver*).
 - **Sender Name Display Format:** Choose between Signal default, first name only, username first, first name + last initial, or system contact name first.

@@ -53,6 +53,11 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
     const val CUSTOM_ACCENT_HEX = "settings.custom_accent_hex"
     const val BUBBLE_CORNER_STYLE = "settings.bubble_corner_style"
     const val COMPACT_CHAT_LIST = "settings.compact_chat_list"
+    const val APP_FONT_FAMILY = "settings.app_font_family"
+    const val BUBBLE_FILL_STYLE = "settings.bubble_fill_style"
+    const val WALLPAPER_DIM_LEVEL = "settings.wallpaper_dim_level"
+    const val AVATAR_SHAPE = "settings.avatar_shape"
+    const val DOUBLE_TAP_MESSAGE_ACTION = "settings.double_tap_message_action"
     const val SENDER_NAME_FORMAT = "settings.sender_name_format"
     const val DISGUISED_NOTIFICATION_TITLE = "settings.message.notification.disguised.title"
     const val DISGUISED_NOTIFICATION_BODY = "settings.message.notification.disguised.body"
@@ -175,6 +180,11 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
       CUSTOM_ACCENT_HEX,
       BUBBLE_CORNER_STYLE,
       COMPACT_CHAT_LIST,
+      APP_FONT_FAMILY,
+      BUBBLE_FILL_STYLE,
+      WALLPAPER_DIM_LEVEL,
+      AVATAR_SHAPE,
+      DOUBLE_TAP_MESSAGE_ACTION,
       SENDER_NAME_FORMAT,
       DISGUISED_NOTIFICATION_TITLE,
       DISGUISED_NOTIFICATION_BODY,
@@ -399,6 +409,29 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
 
   var isCompactChatListEnabled: Boolean by booleanValue(COMPACT_CHAT_LIST, false)
 
+  var appFontFamily: String
+    get() = getNonNullString(APP_FONT_FAMILY, "default")
+    set(value) {
+      putString(APP_FONT_FAMILY, value)
+      configurationSettingChanged.postValue(APP_FONT_FAMILY)
+    }
+
+  var bubbleFillStyle: String
+    get() = getNonNullString(BUBBLE_FILL_STYLE, "solid")
+    set(value) = putString(BUBBLE_FILL_STYLE, value)
+
+  var wallpaperDimLevel: Float
+    get() = getFloat(WALLPAPER_DIM_LEVEL, 0.30f)
+    set(value) = putFloat(WALLPAPER_DIM_LEVEL, value)
+
+  var avatarShape: String
+    get() = getNonNullString(AVATAR_SHAPE, "circle")
+    set(value) = putString(AVATAR_SHAPE, value)
+
+  var doubleTapMessageAction: String
+    get() = getNonNullString(DOUBLE_TAP_MESSAGE_ACTION, "edit")
+    set(value) = putString(DOUBLE_TAP_MESSAGE_ACTION, value)
+
   fun getBubbleCornerRadiusPx(context: android.content.Context, defaultPx: Int): Int {
     val dp = when (bubbleCornerStyle) {
       "sharp" -> 6f
@@ -617,7 +650,7 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
     }
 
   var sentMediaQuality: SentMediaQuality
-    get() = SentMediaQuality.fromCode(getInteger(SENT_MEDIA_QUALITY, SentMediaQuality.STANDARD.code))
+    get() = SentMediaQuality.fromCode(getInteger(SENT_MEDIA_QUALITY, SentMediaQuality.HIGH.code))
     set(value) {
       putInteger(SENT_MEDIA_QUALITY, value.code)
     }

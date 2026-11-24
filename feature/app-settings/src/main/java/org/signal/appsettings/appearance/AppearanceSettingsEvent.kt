@@ -29,6 +29,12 @@ sealed interface AppearanceSettingsEvent {
   data class CustomAccentHexSaved(val hex: String) : AppearanceSettingsEvent
   data class BubbleCornerStyleSelected(val style: String) : AppearanceSettingsEvent
   data class CompactChatListToggled(val enabled: Boolean) : AppearanceSettingsEvent
+  data class MessageFontSizeChanged(val size: Int) : AppearanceSettingsEvent
+  data class AppFontFamilySelected(val family: String) : AppearanceSettingsEvent
+  data class BubbleFillStyleSelected(val style: String) : AppearanceSettingsEvent
+  data class WallpaperDimLevelChanged(val level: Float) : AppearanceSettingsEvent
+  data class AvatarShapeSelected(val shape: String) : AppearanceSettingsEvent
+  data class DoubleTapMessageActionSelected(val action: String) : AppearanceSettingsEvent
 
   /** The user toggled True OLED Pitch Black mode. */
   data class OledBlackModeToggled(val enabled: Boolean) : AppearanceSettingsEvent

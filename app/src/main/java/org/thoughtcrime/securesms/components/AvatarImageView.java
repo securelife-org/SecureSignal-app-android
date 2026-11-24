@@ -89,6 +89,7 @@ public final class AvatarImageView extends AppCompatImageView {
 
   public void initialize(@NonNull Context context, @Nullable AttributeSet attrs) {
     setScaleType(ScaleType.CENTER_CROP);
+    applyAvatarShapeOutline();
 
     if (attrs != null) {
       TypedArray typedArray = context.getTheme().obtainStyledAttributes(attrs, R.styleable.AvatarImageView, 0, 0);
@@ -401,6 +402,21 @@ public final class AvatarImageView extends AppCompatImageView {
       public void load(@Nullable Recipient recipient) {
         avatarImageView.setAvatar(recipient, build());
       }
+    }
+  }
+
+  private void applyAvatarShapeOutline() {
+    String shape = org.thoughtcrime.securesms.keyvalue.SignalStore.settings().getAvatarShape();
+    if ("squircle".equals(shape) || "square".equals(shape)) {
+      final float radiusDp = "squircle".equals(shape) ? 12f : 4f;
+      setClipToOutline(true);
+      setOutlineProvider(new android.view.ViewOutlineProvider() {
+        @Override
+        public void getOutline(android.view.View view, android.graphics.Outline outline) {
+          float r = radiusDp * view.getResources().getDisplayMetrics().density;
+          outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), r);
+        }
+      });
     }
   }
 

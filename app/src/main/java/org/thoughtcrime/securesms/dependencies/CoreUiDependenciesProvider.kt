@@ -33,4 +33,8 @@ object CoreUiDependenciesProvider : CoreUiDependencies.Provider {
   override fun provideCustomAccentHex(): String {
     return SignalStore.settings.customAccentHex
   }
+
+  override fun provideAppFontFamily(): String {
+    return SignalStore.settings.appFontFamily
+  }
 }

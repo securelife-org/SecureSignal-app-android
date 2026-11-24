@@ -16,7 +16,9 @@ import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -90,6 +92,7 @@ import org.thoughtcrime.securesms.recipients.rememberRecipientField
 import org.signal.core.ui.R as CoreUiR
 
 interface MainToolbarCallback {
+  fun onTitleLongClick() = Unit
   fun onNewGroupClick()
   fun onClearPassphraseClick()
   fun onMarkReadClick()
@@ -436,8 +439,13 @@ private fun PrimaryToolbar(
       }
     },
     title = {
+      @OptIn(ExperimentalFoundationApi::class)
       Text(
-        text = stringResource(R.string.secure_signal_app_name)
+        text = stringResource(R.string.secure_signal_app_name),
+        modifier = Modifier.combinedClickable(
+          onClick = {},
+          onLongClick = callback::onTitleLongClick
+        )
       )
     },
     actions = {

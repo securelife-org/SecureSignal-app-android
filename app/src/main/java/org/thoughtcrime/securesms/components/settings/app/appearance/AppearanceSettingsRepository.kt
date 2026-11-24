@@ -60,6 +60,21 @@ object AppearanceSettingsRepository {
     SignalStore.settings.isCompactChatListEnabled = enabled
   }
 
+  fun getAppFontFamily(): String = SignalStore.settings.appFontFamily
+  fun setAppFontFamily(family: String) { SignalStore.settings.appFontFamily = family }
+
+  fun getBubbleFillStyle(): String = SignalStore.settings.bubbleFillStyle
+  fun setBubbleFillStyle(style: String) { SignalStore.settings.bubbleFillStyle = style }
+
+  fun getWallpaperDimLevel(): Float = SignalStore.settings.wallpaperDimLevel
+  fun setWallpaperDimLevel(level: Float) { SignalStore.settings.wallpaperDimLevel = level }
+
+  fun getAvatarShape(): String = SignalStore.settings.avatarShape
+  fun setAvatarShape(shape: String) { SignalStore.settings.avatarShape = shape }
+
+  fun getDoubleTapMessageAction(): String = SignalStore.settings.doubleTapMessageAction
+  fun setDoubleTapMessageAction(action: String) { SignalStore.settings.doubleTapMessageAction = action }
+
   fun isMaterialYouSupported(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
   fun isOledBlackModeEnabled(): Boolean = SignalStore.settings.isOledBlackModeEnabled

@@ -202,6 +202,9 @@ class AppSettingsActivity : NavGraphHostActivity(), GooglePayComponent {
     fun chats(context: Context): Intent = getIntentForStartLocation(context, AppSettingsRoute.ChatsRoute.Chats)
 
     @JvmStatic
+    fun hiddenChats(context: Context): Intent = getIntentForStartLocation(context, AppSettingsRoute.ChatsRoute.HiddenChats)
+
+    @JvmStatic
     fun chatFolders(context: Context): Intent = getIntentForStartLocation(context, AppSettingsRoute.ChatFoldersRoute.ChatFolders)
 
     @JvmStatic

@@ -239,6 +239,7 @@ fun SignalTheme(
   incognitoKeyboardEnabled: Boolean = CoreUiDependencies.isIncognitoKeyboardEnabled,
   oledBlackModeEnabled: Boolean = CoreUiDependencies.isOledBlackModeEnabled,
   appColorTheme: AppColorTheme = AppColorTheme.fromId(CoreUiDependencies.appColorTheme),
+  appFontFamily: String = CoreUiDependencies.appFontFamily,
   content: @Composable () -> Unit
 ) {
   val context = LocalContext.current
@@ -267,9 +268,36 @@ fun SignalTheme(
       LocalOledBlackModeEnabled provides (isDarkMode && oledBlackModeEnabled),
       LocalAppColorTheme provides appColorTheme
     ) {
+      val selectedFont = when (appFontFamily) {
+        "sans" -> FontFamily.SansSerif
+        "mono" -> FontFamily.Monospace
+        "serif" -> FontFamily.Serif
+        else -> FontFamily.Default
+      }
+      val activeTypography = if (selectedFont == FontFamily.Default) {
+        typography
+      } else {
+        typography.copy(
+          displayLarge = typography.displayLarge.copy(fontFamily = selectedFont),
+          displayMedium = typography.displayMedium.copy(fontFamily = selectedFont),
+          displaySmall = typography.displaySmall.copy(fontFamily = selectedFont),
+          headlineLarge = typography.headlineLarge.copy(fontFamily = selectedFont),
+          headlineMedium = typography.headlineMedium.copy(fontFamily = selectedFont),
+          headlineSmall = typography.headlineSmall.copy(fontFamily = selectedFont),
+          titleLarge = typography.titleLarge.copy(fontFamily = selectedFont),
+          titleMedium = typography.titleMedium.copy(fontFamily = selectedFont),
+          titleSmall = typography.titleSmall.copy(fontFamily = selectedFont),
+          bodyLarge = typography.bodyLarge.copy(fontFamily = selectedFont),
+          bodyMedium = typography.bodyMedium.copy(fontFamily = selectedFont),
+          bodySmall = typography.bodySmall.copy(fontFamily = selectedFont),
+          labelLarge = typography.labelLarge.copy(fontFamily = selectedFont),
+          labelMedium = typography.labelMedium.copy(fontFamily = selectedFont),
+          labelSmall = typography.labelSmall.copy(fontFamily = selectedFont)
+        )
+      }
       MaterialTheme(
         colorScheme = activeColorScheme,
-        typography = typography,
+        typography = activeTypography,
         content = content
       )
     }

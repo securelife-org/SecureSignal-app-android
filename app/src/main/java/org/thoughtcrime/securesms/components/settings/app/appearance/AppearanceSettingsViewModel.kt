@@ -93,6 +93,37 @@ class AppearanceSettingsViewModel(
         _state.update { it.copy(isCompactChatListEnabled = event.enabled) }
       }
 
+      is AppearanceSettingsEvent.MessageFontSizeChanged -> {
+        AppearanceSettingsRepository.setMessageFontSize(event.size)
+        _state.update { it.copy(messageFontSize = event.size) }
+      }
+
+      is AppearanceSettingsEvent.AppFontFamilySelected -> {
+        AppearanceSettingsRepository.setAppFontFamily(event.family)
+        _state.update { it.copy(appFontFamily = event.family) }
+        _actions.send(AppearanceSettingsAction.RecreateTheme)
+      }
+
+      is AppearanceSettingsEvent.BubbleFillStyleSelected -> {
+        AppearanceSettingsRepository.setBubbleFillStyle(event.style)
+        _state.update { it.copy(bubbleFillStyle = event.style) }
+      }
+
+      is AppearanceSettingsEvent.WallpaperDimLevelChanged -> {
+        AppearanceSettingsRepository.setWallpaperDimLevel(event.level)
+        _state.update { it.copy(wallpaperDimLevel = event.level) }
+      }
+
+      is AppearanceSettingsEvent.AvatarShapeSelected -> {
+        AppearanceSettingsRepository.setAvatarShape(event.shape)
+        _state.update { it.copy(avatarShape = event.shape) }
+      }
+
+      is AppearanceSettingsEvent.DoubleTapMessageActionSelected -> {
+        AppearanceSettingsRepository.setDoubleTapMessageAction(event.action)
+        _state.update { it.copy(doubleTapMessageAction = event.action) }
+      }
+
       is AppearanceSettingsEvent.OledBlackModeToggled -> {
         AppearanceSettingsRepository.setOledBlackModeEnabled(event.enabled)
         _state.update { it.copy(isOledBlackModeEnabled = event.enabled) }
@@ -140,6 +171,11 @@ class AppearanceSettingsViewModel(
       customAccentHex = AppearanceSettingsRepository.getCustomAccentHex(),
       bubbleCornerStyle = AppearanceSettingsRepository.getBubbleCornerStyle(),
       isCompactChatListEnabled = AppearanceSettingsRepository.isCompactChatListEnabled(),
+      appFontFamily = AppearanceSettingsRepository.getAppFontFamily(),
+      bubbleFillStyle = AppearanceSettingsRepository.getBubbleFillStyle(),
+      wallpaperDimLevel = AppearanceSettingsRepository.getWallpaperDimLevel(),
+      avatarShape = AppearanceSettingsRepository.getAvatarShape(),
+      doubleTapMessageAction = AppearanceSettingsRepository.getDoubleTapMessageAction(),
       isOledBlackModeEnabled = AppearanceSettingsRepository.isOledBlackModeEnabled(),
       isMaterialYouSupported = AppearanceSettingsRepository.isMaterialYouSupported(),
       senderNameFormat = AppearanceSettingsRepository.getSenderNameFormat(),
