@@ -26,7 +26,6 @@ data class PrivacySettingsState(
   val screenSecurity: Boolean = false,
   val incognitoKeyboard: Boolean = false,
   val paymentLock: Boolean = false,
-  val isKeepDeletedMessagesEnabled: Boolean = false,
   val isDuressPinConfigured: Boolean = false,
   val scrollToPaymentLock: Boolean = false,
   val dialog: Dialog = Dialog.None,

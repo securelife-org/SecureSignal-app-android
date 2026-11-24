@@ -40,11 +40,11 @@ class ChatsSettingsViewModel(
       keepMutedChatsArchived = ChatsSettingsRepository.isKeepMutedChatsArchived(),
       useSystemEmoji = ChatsSettingsRepository.isPreferSystemEmoji(),
       enterKeySends = ChatsSettingsRepository.isEnterKeySends(),
-      localBackupsEnabled = ChatsSettingsRepository.isLocalBackupsEnabled(),
+      localBackupsEnabled = false,
       folderCount = 0,
       userUnregistered = ChatsSettingsRepository.isUserUnregistered(),
       clientDeprecated = ChatsSettingsRepository.isClientDeprecated(),
-      isPlaintextExportEnabled = ChatsSettingsRepository.isPlaintextExportEnabled(),
+      isPlaintextExportEnabled = false,
       plaintextExportProgress = ChatsSettingsRepository.observePlaintextExportProgress().value.toBackupCreationProgress(),
       chatExportState = ChatExportState.None,
       shouldAutoplayStickersAndGifs = ChatsSettingsRepository.isAutoplayStickersAndGifsEnabled(),
@@ -150,7 +150,7 @@ class ChatsSettingsViewModel(
     _state.update {
       it.copy(
         folderCount = count,
-        localBackupsEnabled = backupsEnabled,
+        localBackupsEnabled = false,
         hiddenChatsCount = ChatsSettingsRepository.getHiddenChatsCount(),
         videoPipAutoTriggerEnabled = ChatsSettingsRepository.isVideoPipAutoTriggerEnabled()
       )

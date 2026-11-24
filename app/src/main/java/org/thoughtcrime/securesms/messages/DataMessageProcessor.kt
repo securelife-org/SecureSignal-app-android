@@ -590,10 +590,6 @@ object DataMessageProcessor {
     val targetMessage: MessageRecord? = SignalDatabase.messages.getMessageFor(targetSentTimestamp, senderRecipientId)
 
     return if (targetMessage != null && MessageConstraintsUtil.isValidRemoteDeleteReceive(targetMessage, senderRecipientId, envelope.serverTimestamp!!)) {
-      if (SignalStore.settings.isKeepDeletedMessagesEnabled) {
-        log(envelope.clientTimestamp!!, "[handleRemoteDelete] Preserving remote-deleted message ${targetMessage.id} (anti-delete enabled)")
-        return MessageId(targetMessage.id)
-      }
       SignalDatabase.messages.markAsRemoteDelete(targetMessage, senderRecipientId)
       if (targetMessage.isStory()) {
         SignalDatabase.messages.deleteRemotelyDeletedStory(targetMessage.id)

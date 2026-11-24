@@ -51,10 +51,7 @@ object ExpireTimerSettingsTestTags {
 
 /** The preset timers offered, in the order they're listed. */
 private val ExpireTimerPresets: List<Duration> = listOf(
-  Duration.ZERO,
-  28.days,
-  7.days,
-  1.days,
+  12.hours,
   8.hours,
   1.hours,
   5.minutes,
@@ -164,10 +161,7 @@ fun ExpireTimerSettingsScreen(
 @StringRes
 private fun Duration.presetLabel(): Int {
   return when (this) {
-    Duration.ZERO -> R.string.ExpireTimerSettingsFragment__off
-    28.days -> R.string.ExpireTimerSettingsFragment__4_weeks
-    7.days -> R.string.ExpireTimerSettingsFragment__1_week
-    1.days -> R.string.ExpireTimerSettingsFragment__1_day
+    12.hours -> R.string.ExpireTimerSettingsFragment__12_hours
     8.hours -> R.string.ExpireTimerSettingsFragment__8_hours
     1.hours -> R.string.ExpireTimerSettingsFragment__1_hour
     5.minutes -> R.string.ExpireTimerSettingsFragment__5_minutes

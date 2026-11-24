@@ -231,18 +231,7 @@ fun AppSettingsScreen(
           )
         }
 
-        item {
-          Rows.TextRow(
-            icon = SignalIcons.Backup.imageVector,
-            text = stringResource(R.string.AppSettingsScreen__backups),
-            onClick = { onEvent(AppSettingsEvent.BackupsClicked) },
-            onLongClick = { onEvent(AppSettingsEvent.BackupsLongClicked) },
-            enabled = state.isRegisteredAndUpToDate,
-            modifier = Modifier
-              .selectionHighlight(selectedRoute is AppSettingsRoute.BackupsRoute)
-              .testTag(AppSettingsTestTags.ROW_BACKUPS)
-          )
-        }
+
 
         item {
           Rows.TextRow(

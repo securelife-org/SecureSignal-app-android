@@ -269,15 +269,6 @@ fun PrivacySettingsScreen(
       }
 
       item {
-        Rows.ToggleRow(
-          checked = state.isKeepDeletedMessagesEnabled,
-          text = stringResource(R.string.PrivacySettingsScreen__keep_deleted_messages),
-          label = stringResource(R.string.PrivacySettingsScreen__keep_deleted_messages_summary),
-          onCheckChanged = { onEvent(PrivacySettingsEvent.KeepDeletedMessagesToggled(it)) }
-        )
-      }
-
-      item {
         Rows.TextRow(
           text = stringResource(R.string.PrivacySettingsScreen__duress_pin),
           label = stringResource(

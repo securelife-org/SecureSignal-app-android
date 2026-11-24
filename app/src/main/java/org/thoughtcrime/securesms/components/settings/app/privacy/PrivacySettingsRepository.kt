@@ -69,12 +69,6 @@ object PrivacySettingsRepository {
 
   fun isPaymentLockEnabled(): Boolean = SignalStore.payments.paymentLock
 
-  fun isKeepDeletedMessagesEnabled(): Boolean = SignalStore.settings.isKeepDeletedMessagesEnabled
-
-  fun setKeepDeletedMessagesEnabled(enabled: Boolean) {
-    SignalStore.settings.isKeepDeletedMessagesEnabled = enabled
-  }
-
   fun isDuressPinConfigured(): Boolean = SignalStore.settings.isDuressPinConfigured()
 
   fun setDuressPin(pin: String) {

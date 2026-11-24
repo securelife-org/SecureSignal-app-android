@@ -83,7 +83,6 @@ sealed interface PrivacySettingsEvent {
 
   /** The user tapped the call preferences row. */
   data object CallPreferencesClicked : PrivacySettingsEvent
-  data class KeepDeletedMessagesToggled(val enabled: Boolean) : PrivacySettingsEvent
   data object DuressPinClicked : PrivacySettingsEvent
   data class DuressPinSaved(val pin: String) : PrivacySettingsEvent
   data object DuressPinCleared : PrivacySettingsEvent

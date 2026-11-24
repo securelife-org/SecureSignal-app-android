@@ -139,11 +139,6 @@ class PrivacySettingsViewModel(
 
       PrivacySettingsEvent.CallPreferencesClicked -> parentEventEmitter.navigateTo(AppSettingsRoute.PrivacyRoute.CallPreferences)
 
-      is PrivacySettingsEvent.KeepDeletedMessagesToggled -> {
-        PrivacySettingsRepository.setKeepDeletedMessagesEnabled(event.enabled)
-        _state.update { it.copy(isKeepDeletedMessagesEnabled = event.enabled) }
-      }
-
       PrivacySettingsEvent.DuressPinClicked -> _state.update { it.copy(dialog = Dialog.DuressPin) }
 
       is PrivacySettingsEvent.DuressPinSaved -> {
@@ -182,7 +177,6 @@ class PrivacySettingsViewModel(
         screenSecurity = PrivacySettingsRepository.isScreenSecurityEnabled(),
         incognitoKeyboard = PrivacySettingsRepository.isIncognitoKeyboardEnabled(),
         paymentLock = false,
-        isKeepDeletedMessagesEnabled = PrivacySettingsRepository.isKeepDeletedMessagesEnabled(),
         isDuressPinConfigured = PrivacySettingsRepository.isDuressPinConfigured()
       )
     }

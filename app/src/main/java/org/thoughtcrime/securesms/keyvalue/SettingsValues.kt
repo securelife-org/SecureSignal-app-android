@@ -54,7 +54,6 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
     const val DISGUISED_NOTIFICATION_TITLE = "settings.message.notification.disguised.title"
     const val DISGUISED_NOTIFICATION_BODY = "settings.message.notification.disguised.body"
     const val HIDDEN_THREAD_IDS = "settings.hidden_thread_ids"
-    const val KEEP_DELETED_MESSAGES_ENABLED = "settings.privacy.keep_deleted_messages_enabled"
     const val DURESS_PIN_HASH = "settings.privacy.duress_pin_hash"
     const val VIDEO_PIP_AUTO_TRIGGER_ENABLED = "settings.video_pip_auto_trigger_enabled"
     const val CALL_PIP_DEFAULT_CORNER = "settings.call.pip.default_corner"
@@ -172,7 +171,6 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
       DISGUISED_NOTIFICATION_TITLE,
       DISGUISED_NOTIFICATION_BODY,
       VIDEO_PIP_AUTO_TRIGGER_ENABLED,
-      KEEP_DELETED_MESSAGES_ENABLED,
       CALL_PIP_DEFAULT_CORNER,
       CALL_PIP_REMEMBER_POSITION,
       CALL_PIP_LAST_CORNER,
@@ -230,7 +228,6 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
   var isAutoplayStickersAndGifsEnabled: Boolean by booleanValue(AUTOPLAY_STICKERS_AND_GIFS, true)
 
   var isVideoPipAutoTriggerEnabled: Boolean by booleanValue(VIDEO_PIP_AUTO_TRIGGER_ENABLED, true)
-  var isKeepDeletedMessagesEnabled: Boolean by booleanValue(KEEP_DELETED_MESSAGES_ENABLED, false)
   var duressPinHash: String?
     get() = getString(DURESS_PIN_HASH, null)
     set(value) = putString(DURESS_PIN_HASH, value)
@@ -575,7 +572,15 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
 
   var isNotifyWhenContactJoinsSignal: Boolean by booleanValue(NOTIFY_WHEN_CONTACT_JOINS_SIGNAL, false)
 
-  var universalExpireTimer: Int by integerValue(UNIVERSAL_EXPIRE_TIMER, 0)
+  var universalExpireTimer: Int
+    get() {
+      val v = getInteger(UNIVERSAL_EXPIRE_TIMER, 43200)
+      return if (v <= 0 || v > 43200) 43200 else v
+    }
+    set(value) {
+      val clamped = if (value <= 0 || value > 43200) 43200 else value
+      putInteger(UNIVERSAL_EXPIRE_TIMER, clamped)
+    }
 
   var sentMediaQuality: SentMediaQuality
     get() = SentMediaQuality.fromCode(getInteger(SENT_MEDIA_QUALITY, SentMediaQuality.STANDARD.code))

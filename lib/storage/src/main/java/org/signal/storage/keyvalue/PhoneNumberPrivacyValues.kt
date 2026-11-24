@@ -35,7 +35,7 @@ class PhoneNumberPrivacyValues(store: KeyValueStore, private val isPhoneNumberle
         return PhoneNumberSharingMode.NOBODY
       }
 
-      return PhoneNumberSharingMode.deserialize(getInteger(SHARING_MODE, PhoneNumberSharingMode.DEFAULT.serialize()))
+      return PhoneNumberSharingMode.deserialize(getInteger(SHARING_MODE, PhoneNumberSharingMode.NOBODY.serialize()))
     }
     set(value) {
       Log.i(TAG, "Setting phone number sharing to: ${value.name}", Throwable())

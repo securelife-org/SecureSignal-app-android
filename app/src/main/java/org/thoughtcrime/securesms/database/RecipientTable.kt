@@ -1618,6 +1618,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
   }
 
   fun setExpireMessagesAndIncrementVersion(id: RecipientId, expiration: Int): Int {
+    val clampedExpiration = if (expiration <= 0 || expiration > 43200) 43200 else expiration
     val version = writableDatabase.rawQuery(
       """
       UPDATE $TABLE_NAME
@@ -1638,8 +1639,9 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
    * Sets the expiration timer without incrementing the version. Will eventually be removed once everyone has the ability to understand expireTimerVersions.
    */
   fun setExpireMessagesWithoutIncrementingVersion(id: RecipientId, expiration: Int) {
+    val clampedExpiration = if (expiration <= 0 || expiration > 43200) 43200 else expiration
     val values = ContentValues(1).apply {
-      put(MESSAGE_EXPIRATION_TIME, expiration)
+      put(MESSAGE_EXPIRATION_TIME, clampedExpiration)
     }
     if (update(id, values)) {
       AppDependencies.databaseObserver.notifyRecipientChanged(id)
@@ -1654,6 +1656,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
   }
 
   fun setExpireMessages(id: RecipientId, expiration: Int, expirationVersion: Int) {
+    val clampedExpiration = if (expiration <= 0 || expiration > 43200) 43200 else expiration
     val values = contentValuesOf(
       MESSAGE_EXPIRATION_TIME to expiration,
       MESSAGE_EXPIRATION_TIME_VERSION to expirationVersion

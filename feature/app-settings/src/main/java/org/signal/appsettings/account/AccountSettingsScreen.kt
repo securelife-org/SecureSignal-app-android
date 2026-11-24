@@ -302,16 +302,6 @@ fun AccountSettingsScreen(
 
       item {
         Rows.TextRow(
-          text = stringResource(R.string.preferences_chats__transfer_account),
-          label = stringResource(R.string.preferences_chats__transfer_account_to_a_new_android_device),
-          enabled = state.canTransferWhileUnregistered || state.isNotDeprecatedOrUnregistered,
-          onClick = { onEvent(AccountSettingsEvent.TransferAccountClicked) },
-          modifier = Modifier.testTag(AccountSettingsTestTags.ROW_TRANSFER_ACCOUNT)
-        )
-      }
-
-      item {
-        Rows.TextRow(
           text = stringResource(R.string.AccountSettingsFragment__request_account_data),
           enabled = state.isNotDeprecatedOrUnregistered,
           onClick = { onEvent(AccountSettingsEvent.RequestAccountDataClicked) },

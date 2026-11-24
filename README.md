@@ -37,13 +37,14 @@ A hardened, de-bloated, multi-theme fork of **Signal-Android** (base **8.36.1**)
   - **Screen Security** (blocks screenshots and recent-apps preview) **ON**
   - **Incognito Keyboard** **ON**
   - **Link Previews** **OFF**
+  - **Disappearing Messages:** Strictly **12 hours** by default (no *Off* or `> 12h` options; incoming longer/off timers clamped to 12h locally)
+  - **Phone Number Sharing:** Hidden (**Nobody**) by default
 - **Camouflage App Icons:** Disguise the launcher icon and app name as *Calculator*, *Clock*, or *Calendar*.
 - **Disguised Notification Content:** Replace notification previews with customizable text (defaults to *"System Sync"* / *"Background sync completed"*).
 - **Hidden Chats:** Lock and hide selected conversations from the main chat list, unread badges, and notifications behind biometric/device authentication.
 - **Granular Inactivity Lock Timeout:** Includes *Immediately*, *15 seconds*, and *30 seconds* screen-lock options.
 - **Panic Lock / Quick Lock:** Toolbar lock action clears all active notifications and locks the app immediately.
 - **Duress Wipe PIN:** Optional 4–12 digit secondary PIN in **Settings → Privacy → Stealth & anti-forensics**. Entering it on unlock silently wipes local databases, media, and preferences, then exits.
-- **Local Anti-Delete:** Optional toggle in **Settings → Privacy** to preserve received messages even if the sender issues a remote delete.
 - **Sender Name Display Format:** Choose between Signal default, first name only, username first, first name + last initial, or system contact name first.
 
 ### 3. Calls & Media

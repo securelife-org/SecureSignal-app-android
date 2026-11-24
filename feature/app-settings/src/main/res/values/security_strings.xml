@@ -109,8 +109,6 @@
 
     <!-- Phase 4: Stealth & Anti-Forensics -->
     <string name="PrivacySettingsScreen__stealth_section">Stealth &amp; anti-forensics</string>
-    <string name="PrivacySettingsScreen__keep_deleted_messages">Keep deleted messages (Anti-Delete)</string>
-    <string name="PrivacySettingsScreen__keep_deleted_messages_summary">Prevent senders from remotely deleting messages already received on this device</string>
     <string name="PrivacySettingsScreen__duress_pin">Duress wipe PIN</string>
     <string name="PrivacySettingsScreen__duress_pin_summary_set">Configured — entering this PIN on unlock wipes all local data</string>
     <string name="PrivacySettingsScreen__duress_pin_summary_unset">Not set — configure an emergency PIN that silently wipes all local data</string>
@@ -131,4 +129,5 @@
     <string name="app_theme_dracula">Dracula</string>
     <string name="app_theme_catppuccin_mocha">Catppuccin Mocha</string>
     <string name="app_theme_material_you">Material You</string>
+    <string name="ExpireTimerSettingsFragment__12_hours">12 hours</string>
 </resources>
