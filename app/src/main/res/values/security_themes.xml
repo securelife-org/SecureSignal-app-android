@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="ThemeOverlay.SecureSignal" parent="" />
+    <style name="ThemeOverlay.SecureSignal" parent="">
+        <item name="android:hapticFeedbackEnabled">false</item>
+    </style>
 
     <style name="ThemeOverlay.SecureSignal.StealthEmerald" parent="ThemeOverlay.SecureSignal">
         <item name="colorPrimary">#00E676</item>

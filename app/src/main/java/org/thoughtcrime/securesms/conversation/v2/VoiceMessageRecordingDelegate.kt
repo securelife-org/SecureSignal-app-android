@@ -86,8 +86,7 @@ class VoiceMessageRecordingDelegate(
   private fun vibrateAndResetOrientation(milliseconds: Long) {
     val activity = fragment.activity
     if (activity != null) {
-      val vibrator = ServiceUtil.getVibrator(activity)
-      vibrator.vibrate(milliseconds)
+      // Vibration removed
 
       activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
       activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
@@ -96,8 +95,7 @@ class VoiceMessageRecordingDelegate(
 
   @Suppress("DEPRECATION")
   private fun beginRecording() {
-    val vibrator = ServiceUtil.getVibrator(fragment.requireContext())
-    vibrator.vibrate(20)
+    // Vibration removed
 
     fragment.requireActivity().window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     fragment.requireActivity().requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LOCKED

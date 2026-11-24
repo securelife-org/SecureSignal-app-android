@@ -4,7 +4,6 @@
   <uses-feature android:name="android.hardware.camera" android:required="false" />
   <uses-permission android:name="android.permission.CAMERA" />
   <uses-permission android:name="android.permission.RECORD_AUDIO" />
-  <uses-permission android:name="android.permission.VIBRATE" />
   
   <!-- Permissions for reading media files to show gallery thumbnail -->
   <!-- For Android 13 (API 33) and above -->

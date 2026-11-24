@@ -208,8 +208,7 @@ public class ConversationItemSwipeCallback extends ItemTouchHelper.SimpleCallbac
   }
 
   private static void vibrate(@NonNull Context context) {
-    Vibrator vibrator = ServiceUtil.getVibrator(context);
-    if (vibrator != null) vibrator.vibrate(SWIPE_SUCCESS_VIBE_TIME_MS);
+    // Vibration removed
   }
 
   public interface SwipeAvailabilityProvider {

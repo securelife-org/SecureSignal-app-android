@@ -95,7 +95,7 @@ class VerifyIdentityFragment : Fragment(R.layout.fragment_container), ScanListen
 
   override fun onQrDataFound(data: String) {
     ThreadUtil.runOnMain {
-      ServiceUtil.getVibrator(context).vibrate(50)
+      // Vibration removed
       childFragmentManager.popBackStack()
       displayFragment.setScannedFingerprint(data)
     }

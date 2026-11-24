@@ -234,7 +234,7 @@ class ChatReactionOverlayController(
           selectedIndex = outcome.index
 
           if (outcome.index != ReactionScrubber.NO_SELECTION) {
-            hapticView().performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            // Haptic feedback removed
           }
         }
       }

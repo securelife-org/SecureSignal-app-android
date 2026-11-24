@@ -910,7 +910,7 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
           if (!wasInTrashHitZone) {
             wasInTrashHitZone = true;
             if (imageEditorHud.isHapticFeedbackEnabled()) {
-              imageEditorHud.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+              // Haptic feedback removed
             }
           }
 

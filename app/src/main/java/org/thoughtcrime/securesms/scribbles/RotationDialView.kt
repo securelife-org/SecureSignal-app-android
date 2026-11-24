@@ -196,7 +196,7 @@ class RotationDialView @JvmOverloads constructor(
       val offEndOfMin = newDialDegrees >= MAX_DEGREES / 2f && prevDialDegrees <= MIN_DEGRESS / 2f
 
       if (prevDialDegrees.roundToInt() != newDialDegrees.roundToInt() && isHapticFeedbackEnabled) {
-        performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        // Haptic feedback removed
       }
 
       when {

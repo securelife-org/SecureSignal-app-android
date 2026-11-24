@@ -67,7 +67,7 @@ public class RepeatableImageKey extends AppCompatImageButton {
       switch (motionEvent.getAction()) {
       case MotionEvent.ACTION_DOWN:
         view.postDelayed(repeater, ViewConfiguration.getKeyRepeatTimeout());
-        performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        // Haptic feedback removed
         return false;
       case MotionEvent.ACTION_CANCEL:
       case MotionEvent.ACTION_UP:

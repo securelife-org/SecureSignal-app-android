@@ -12,7 +12,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.Hyphens
@@ -23,6 +26,10 @@ import org.signal.core.ui.compose.ProvideIncognitoKeyboard
 
 val LocalOledBlackModeEnabled = staticCompositionLocalOf { false }
 val LocalAppColorTheme = staticCompositionLocalOf { AppColorTheme.STEALTH_EMERALD }
+
+private object NoOpHapticFeedback : HapticFeedback {
+  override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) = Unit
+}
 
 /**
  * Headings and labels hyphenate a word too long for its line, rather than breaking it at an arbitrary letter. This also
@@ -266,7 +273,8 @@ fun SignalTheme(
       LocalExtendedColors provides extendedColors,
       LocalSnackbarColors provides snackbarColors,
       LocalOledBlackModeEnabled provides (isDarkMode && oledBlackModeEnabled),
-      LocalAppColorTheme provides appColorTheme
+      LocalAppColorTheme provides appColorTheme,
+      LocalHapticFeedback provides NoOpHapticFeedback
     ) {
       val selectedFont = when (appFontFamily) {
         "sans" -> FontFamily.SansSerif

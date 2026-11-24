@@ -2675,8 +2675,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
       bodyBubble.setOnClickListener(unused -> {
         openGift.invoke(this);
         eventListener.onGiftBadgeRevealed(messageRecord);
-        bodyBubble.performHapticFeedback(Build.VERSION.SDK_INT >= 30 ? HapticFeedbackConstants.CONFIRM
-                                                                     : HapticFeedbackConstants.KEYBOARD_TAP);
+        // Haptic feedback removed
       });
       giftViewStub.get().onGiftNotOpened();
     }

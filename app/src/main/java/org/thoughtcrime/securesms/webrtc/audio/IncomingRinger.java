@@ -85,10 +85,7 @@ public class IncomingRinger {
       player = null;
     }
 
-    if (vibrator != null) {
-      Log.i(TAG, "Cancelling vibrator");
-      vibrator.cancel();
-    }
+    // Vibration removed
   }
 
   private void startVibrate() {
