@@ -1,48 +1,77 @@
 # SecureSignal
 
-A hardened, de-bloated, privacy-focused custom build of **Signal-Android** (currently based on **8.36.1**), fully compatible with official Signal servers and future upstream Signal updates.
+A hardened, de-bloated, multi-theme fork of **Signal-Android** (base **8.36.1**), built for maximum discretion, minimal APK footprint, and full compatibility with official Signal servers.
 
 ---
 
-## Key Features & Customizations
+## Highlights
 
-### Visual Identity & Defaults
-- **9 Full-Palette Themes + Visual Swatch Picker:** Choose between *Stealth Emerald*, *Midnight Cyan*, *Tactical Amber*, *Crimson Ops*, *Monochrome Ghost*, *Nord Frost*, *Dracula*, *Catppuccin Mocha*, and *Material You* (Android 12+), synced across Compose screens, legacy XML views, and default outgoing chat bubbles. Custom geometric shield & lock adaptive launcher icon, matching splash screen, and monochrome status-bar notification icon.
+- **Package ID:** `org.thoughtcrime.securesms.securesignal`
+- **Architecture:** `arm64-v8a` (64-bit ARM)
+- **Languages:** English (`en`), French (`fr`), Arabic (`ar`)
+- **APK Size:** ~78 MB (R8-minified, resource-shrunk, compressed native libraries, unused `libmobilecoin.so` excluded)
+- **Backend Compatibility:** Official Signal servers (wire protocol, registration, calls, and FCM/WebSocket push preserved)
+
+---
+
+## Features
+
+### 1. Visual Identity & 9-Theme System
+- **Custom Branding:** Emerald Shield & Lock adaptive launcher icon, matching splash screen, monochrome status-bar notification icon, and custom onboarding welcome screen.
+- **9 Full-Palette Themes** *(Settings → Appearance → Color theme)* with a horizontal visual swatch preview picker:
+  1. **Stealth Emerald** *(default)*
+  2. **Midnight Cyan**
+  3. **Tactical Amber**
+  4. **Crimson Ops**
+  5. **Monochrome Ghost**
+  6. **Nord Frost**
+  7. **Dracula**
+  8. **Catppuccin Mocha**
+  9. **Material You** *(Android 12+)*
+- **Orthogonal True OLED Pitch Black:** Forces `#000000` dark surfaces and backgrounds while keeping your selected theme's accent and bubble colors.
+- **Full App Sync:** Themes apply across Compose screens, legacy XML views/dialogs, and default outgoing chat bubbles (while preserving any per-chat custom colors).
+
+### 2. Stealth, Privacy & Anti-Forensics
 - **Hardened Fresh-Install Defaults:**
-  - **Dark Theme** + **True OLED Pitch Black** (`#000000`) enabled by default
-  - **Screen Security** (block screenshots & recent-apps preview) **ON**
+  - **Dark Theme** + **True OLED Pitch Black** enabled by default
+  - **Screen Security** (blocks screenshots and recent-apps preview) **ON**
   - **Incognito Keyboard** **ON**
   - **Link Previews** **OFF**
-- **Trimmed Locales:** Built with `en`, `fr`, and `ar` resources (`arm64-v8a` only) for a smaller, cleaner APK.
+- **Camouflage App Icons:** Disguise the launcher icon and app name as *Calculator*, *Clock*, or *Calendar*.
+- **Disguised Notification Content:** Replace notification previews with customizable text (defaults to *"System Sync"* / *"Background sync completed"*).
+- **Hidden Chats:** Lock and hide selected conversations from the main chat list, unread badges, and notifications behind biometric/device authentication.
+- **Granular Inactivity Lock Timeout:** Includes *Immediately*, *15 seconds*, and *30 seconds* screen-lock options.
+- **Panic Lock / Quick Lock:** Toolbar lock action clears all active notifications and locks the app immediately.
+- **Duress Wipe PIN:** Optional 4–12 digit secondary PIN in **Settings → Privacy → Stealth & anti-forensics**. Entering it on unlock silently wipes local databases, media, and preferences, then exits.
+- **Local Anti-Delete:** Optional toggle in **Settings → Privacy** to preserve received messages even if the sender issues a remote delete.
+- **Sender Name Display Format:** Choose between Signal default, first name only, username first, first name + last initial, or system contact name first.
 
-### Stealth, Privacy & Anti-Forensics
-- **Camouflage App Icons:** Disguise the launcher icon and label as *Calculator*, *Clock*, or *Calendar*.
-- **Disguised Notification Content:** Replace notification text with customizable disguised titles/bodies (default: *"System Sync"*).
-- **Hidden Chats:** Hide selected conversations from the main list, unread badges, and notifications behind biometric/device lock.
-- **Granular Inactivity Screen Lock:** Includes *Immediately*, *15 seconds*, and *30 seconds* lock timeouts.
-- **Panic Lock / Quick Lock:** Toolbar lock action clears all active notifications and immediately locks the app.
-- **Duress Wipe PIN:** Optional secondary PIN in **Settings → Privacy**; entering it on unlock silently wipes local databases, media, and preferences, then exits.
-- **Local Anti-Delete:** Optional toggle in **Settings → Privacy** to preserve incoming messages even if the sender triggers a remote delete.
-- **Sender Name Display Format:** Customize how sender names appear in chats.
+### 3. Calls & Media
+- **In-Call Network Stats HUD:** Live overlay showing connection adapter (Wi-Fi / Cellular / Ethernet / VPN), Direct P2P vs. Relayed status, and bandwidth alerts.
+- **Call Preferences** *(Settings → Privacy → Call preferences)*:
+  - Default self-view PiP corner & remember last dragged position
+  - Mirror front camera toggle
+  - Keep camera on when screen is off
+  - Screen-share framing (*Fit* vs. *Fill*)
+  - Proximity sensor behavior (*Standard*, *Delayed 1.5s*, *Disabled*)
+  - Custom call disconnect tone with preview
+- **Video PiP Auto-Trigger:** Automatically shrink playing videos into Picture-in-Picture when leaving the media viewer.
+- **Local Media Cache Cleaner:** Inspect and clear temporary media caches in **Manage Storage** without deleting messages or saved attachments.
+- **Media Quality:** Audio remuxing enabled and higher JPEG compression quality (`90–95`) with standard `100 MiB` server-compatible attachment limits.
 
-### Calls & Media
-- **Call Preferences & In-Call Network Stats HUD:** View connection type (Wi-Fi/Cellular/VPN), Direct vs. Relayed mode, and bandwidth status; configure default self-view PiP corner, remember dragged position, mirror front camera, keep camera on when screen is off, screen-share Fit/Fill framing, proximity sensor behavior, and custom call disconnect tones.
-- **Video PiP Auto-Trigger:** Automatically shrink playing videos into Picture-in-Picture when leaving the viewer.
-- **Local Media Cache Cleaner:** Clear temporary thumbnails/caches in **Manage Storage** without deleting messages or saved attachments.
-
-### Stripped / Disabled Upstream Features
-- **Removed:** Stories, MobileCoin Payments, Donations / Badges / Google Play Billing, Paid Signal Cloud Backups / Archive UI (local encrypted backups are preserved), Megaphones & Surveys, and remote `debuglogs.org` uploads (debug logs remain local-only).
+### 4. Stripped / Disabled Upstream Features
+- **Removed / Disabled:** Stories, MobileCoin Payments (`libmobilecoin.so` excluded), Donations / Badges / Google Play Billing, Paid Signal Cloud Backups / Archive UI (local encrypted backups & Wi-Fi device transfer preserved), Megaphones & Call Quality Surveys, and remote `debuglogs.org` uploads (debug logs are local-only).
 
 ---
 
-## Building for Production
+## Building from Source
 
 ### Prerequisites
-- JDK 21
-- Android SDK (configured in `local.properties` via `sdk.dir=...`)
+- **JDK 21**
+- **Android SDK** (configured in `local.properties`)
 
 ### Release Signing (`local.properties`, gitignored)
-Add your release keystore credentials to `local.properties` (or export them as environment variables):
+Create or update `local.properties` in the project root:
 
 ```properties
 sdk.dir=/path/to/Android/Sdk
@@ -52,31 +81,43 @@ KEY_ALIAS=securesignal
 KEY_PASSWORD=your_key_password
 ```
 
-### Build Command
+*(Environment variables `STORE_FILE`, `STORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` are also supported.)*
+
+### Build Production APK
 ```bash
 ./gradlew :Signal-Android:assemblePlayProdRelease --console=plain
 ```
 
-Output APK (`arm64-v8a`, R8-minified, resource-shrunk, signed):
+Output:
 ```text
 app/build/outputs/apk/playProd/release/SecureSignal-<version>-arm64-v8a.apk
 ```
 
 ---
 
+## Installing & Upgrading
+- Download the latest `SecureSignal-<version>-arm64-v8a.apk` from [Releases](https://github.com/Azeddine-ta/SecureSignal/releases) and install, or run:
+  ```bash
+  adb install -r SecureSignal-<version>-arm64-v8a.apk
+  ```
+- **Keep the same keystore:** Every release signed with the same keystore upgrades **in-place**, preserving all chats, keys, and settings. Back up your keystore and passwords securely.
+
+---
+
 ## Syncing with Official Signal Updates
 
-The `upstream` remote tracks `https://github.com/signalapp/Signal-Android.git`.
+The `upstream` remote tracks `https://github.com/signalapp/Signal-Android.git`. When a new official Signal release tag is available (e.g. `v8.37.0`):
 
-When a new official Signal release tag (e.g. `v8.37.0`) is published:
+```bash
+git fetch upstream --tags
+git checkout -b update/8.37.0
+git diff v8.36.1..v8.37.0 | git apply --3way
+```
 
-1. Fetch upstream tags and commits:
-   ```bash
-   git fetch upstream --tags
-   ```
-2. Apply upstream changes onto `main` (e.g., via diff/patch between the current base tag and the new tag, or merging into an update branch):
-   ```bash
-   git checkout -b update/8.37.0
-   git diff v8.36.1..v8.37.0 | git apply --3way
-   ```
-3. Resolve any conflicts, test with `./gradlew :Signal-Android:assemblePlayProdRelease --console=plain`, merge back to `main`, and publish a new GitHub Release.
+Resolve any conflicts, rebuild with `./gradlew :Signal-Android:assemblePlayProdRelease --console=plain`, test on device, merge into `main`, push, and publish a new GitHub Release.
+
+---
+
+## License
+
+Based on [Signal-Android](https://github.com/signalapp/Signal-Android), licensed under **AGPL-3.0-only**. See [LICENSE](LICENSE) for details.
