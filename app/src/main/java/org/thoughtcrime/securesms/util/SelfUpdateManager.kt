@@ -1,8 +1,13 @@
 package org.thoughtcrime.securesms.util
 
 import android.app.Activity
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInstaller
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -17,6 +22,7 @@ import org.signal.core.util.concurrent.SignalExecutors
 import org.signal.core.util.logging.Log
 import org.thoughtcrime.securesms.BuildConfig
 import java.io.File
+import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
@@ -44,12 +50,28 @@ object SelfUpdateManager {
   @JvmStatic
   fun checkOnStartup(activity: Activity) {
     if (!startupChecked.compareAndSet(false, true)) return
+    val appCtx = activity.applicationContext
     SignalExecutors.UNBOUNDED.execute {
       val info = fetchUpdateInfo() ?: return@execute
-      if (info.versionCode > BuildConfig.VERSION_CODE) {
+      if (info.versionCode <= BuildConfig.VERSION_CODE) {
+        // Already up-to-date: clean up any cached update APK
+        File(appCtx.cacheDir, "updates").deleteRecursively()
+        return@execute
+      }
+
+      // Silently pre-download and verify in the background before prompting the user
+      try {
+        val apkFile = ensureVerifiedApk(appCtx, info) {}
         ThreadUtil.runOnMain {
           if (!activity.isFinishing && !activity.isDestroyed) {
-            showUpdateDialog(activity, info, mandatory = true)
+            showReadyToInstallDialog(activity, info, apkFile, mandatory = true)
+          }
+        }
+      } catch (e: Throwable) {
+        Log.w(TAG, "Silent pre-download failed; falling back to interactive dialog", e)
+        ThreadUtil.runOnMain {
+          if (!activity.isFinishing && !activity.isDestroyed) {
+            showDownloadDialog(activity, info, mandatory = true)
           }
         }
       }
@@ -59,18 +81,32 @@ object SelfUpdateManager {
   @JvmStatic
   fun checkManually(context: Context) {
     val activity = context as? Activity
+    val appCtx = context.applicationContext
     Toast.makeText(context, "Checking for updates…", Toast.LENGTH_SHORT).show()
     SignalExecutors.UNBOUNDED.execute {
       val info = fetchUpdateInfo()
-      ThreadUtil.runOnMain {
-        if (info == null) {
+      if (info == null) {
+        ThreadUtil.runOnMain {
           Toast.makeText(context, "Unable to reach update server.", Toast.LENGTH_SHORT).show()
-        } else if (info.versionCode > BuildConfig.VERSION_CODE) {
-          if (activity != null && !activity.isFinishing && !activity.isDestroyed) {
-            showUpdateDialog(activity, info, mandatory = false)
-          }
-        } else {
+        }
+        return@execute
+      }
+      if (info.versionCode <= BuildConfig.VERSION_CODE) {
+        File(appCtx.cacheDir, "updates").deleteRecursively()
+        ThreadUtil.runOnMain {
           Toast.makeText(context, "You are on the latest version (${BuildConfig.VERSION_NAME}).", Toast.LENGTH_SHORT).show()
+        }
+        return@execute
+      }
+
+      val cached = getVerifiedCachedApk(appCtx, info.sha256)
+      ThreadUtil.runOnMain {
+        if (activity != null && !activity.isFinishing && !activity.isDestroyed) {
+          if (cached != null) {
+            showReadyToInstallDialog(activity, info, cached, mandatory = false)
+          } else {
+            showDownloadDialog(activity, info, mandatory = false)
+          }
         }
       }
     }
@@ -103,14 +139,62 @@ object SelfUpdateManager {
     }
   }
 
-  private fun showUpdateDialog(activity: Activity, info: UpdateInfo, mandatory: Boolean) {
+  private fun showReadyToInstallDialog(activity: Activity, info: UpdateInfo, apkFile: File, mandatory: Boolean) {
+    val builder = MaterialAlertDialogBuilder(activity)
+      .setTitle("Update ready")
+      .setMessage("SecureSignal v${info.versionName} has been downloaded and verified.")
+      .setCancelable(!mandatory)
+      .setPositiveButton("Update now", null)
+
+    if (!mandatory) {
+      builder.setNegativeButton(android.R.string.cancel, null)
+    }
+
+    val dialog = builder.create()
+    dialog.setCanceledOnTouchOutside(!mandatory)
+    dialog.show()
+
+    val btn = dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE)
+    btn.setOnClickListener {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !activity.packageManager.canRequestPackageInstalls()) {
+        Toast.makeText(activity, "Allow SecureSignal to install updates, then tap Update now", Toast.LENGTH_LONG).show()
+        val permIntent = Intent(
+          Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+          Uri.parse("package:${activity.packageName}")
+        )
+        activity.startActivity(permIntent)
+        return@setOnClickListener
+      }
+
+      btn.isEnabled = false
+      btn.text = "Installing…"
+      SignalExecutors.UNBOUNDED.execute {
+        try {
+          installViaPackageInstaller(activity.applicationContext, apkFile)
+          ThreadUtil.runOnMain {
+            btn.isEnabled = true
+            btn.text = "Update now"
+          }
+        } catch (e: Throwable) {
+          Log.w(TAG, "PackageInstaller failed; falling back to ACTION_VIEW", e)
+          ThreadUtil.runOnMain {
+            btn.isEnabled = true
+            btn.text = "Update now"
+            launchFallbackInstaller(activity, apkFile)
+          }
+        }
+      }
+    }
+  }
+
+  private fun showDownloadDialog(activity: Activity, info: UpdateInfo, mandatory: Boolean) {
     val pad = (20 * activity.resources.displayMetrics.density).toInt()
     val container = LinearLayout(activity).apply {
       orientation = LinearLayout.VERTICAL
       setPadding(pad, pad / 2, pad, pad / 2)
     }
     val statusText = TextView(activity).apply {
-      text = "A new version (${info.versionName}) is available."
+      text = "A new version (v${info.versionName}) is available."
     }
     val progressBar = ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal).apply {
       max = 100
@@ -143,17 +227,15 @@ object SelfUpdateManager {
 
       SignalExecutors.UNBOUNDED.execute {
         try {
-          val apkFile = downloadAndVerify(activity, info) { pct ->
+          val apkFile = ensureVerifiedApk(activity.applicationContext, info) { pct ->
             ThreadUtil.runOnMain {
               progressBar.progress = pct
               statusText.text = "Downloading update… $pct%"
             }
           }
           ThreadUtil.runOnMain {
-            statusText.text = "Verified SHA-256. Launching installer…"
-            positiveButton.isEnabled = true
-            positiveButton.text = "Install"
-            launchInstaller(activity, apkFile)
+            dialog.dismiss()
+            showReadyToInstallDialog(activity, info, apkFile, mandatory)
           }
         } catch (e: Throwable) {
           Log.w(TAG, "Update download/verify failed", e)
@@ -168,7 +250,25 @@ object SelfUpdateManager {
     }
   }
 
-  private fun downloadAndVerify(context: Context, info: UpdateInfo, onProgress: (Int) -> Unit): File {
+  private fun getVerifiedCachedApk(context: Context, expectedSha256: String): File? {
+    val file = File(File(context.cacheDir, "updates"), "release.apk")
+    if (!file.exists() || file.length() == 0L) return null
+    val digest = MessageDigest.getInstance("SHA-256")
+    FileInputStream(file).use { input ->
+      val buf = ByteArray(16 * 1024)
+      while (true) {
+        val r = input.read(buf)
+        if (r == -1) break
+        digest.update(buf, 0, r)
+      }
+    }
+    val actual = digest.digest().joinToString("") { "%02x".format(it) }
+    return if (actual.equals(expectedSha256, ignoreCase = true)) file else null
+  }
+
+  private fun ensureVerifiedApk(context: Context, info: UpdateInfo, onProgress: (Int) -> Unit): File {
+    getVerifiedCachedApk(context, info.sha256)?.let { return it }
+
     val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
     val tempFile = File(updatesDir, "release.apk.tmp")
     val finalFile = File(updatesDir, "release.apk")
@@ -222,7 +322,41 @@ object SelfUpdateManager {
     return finalFile
   }
 
-  private fun launchInstaller(context: Context, apkFile: File) {
+  private fun installViaPackageInstaller(context: Context, apkFile: File) {
+    val installer = context.packageManager.packageInstaller
+    val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
+      setAppPackageName(context.packageName)
+      setSize(apkFile.length())
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+      }
+    }
+
+    val sessionId = installer.createSession(params)
+    installer.openSession(sessionId).use { session ->
+      session.openWrite("release.apk", 0, apkFile.length()).use { out ->
+        FileInputStream(apkFile).use { input ->
+          val buf = ByteArray(64 * 1024)
+          while (true) {
+            val r = input.read(buf)
+            if (r == -1) break
+            out.write(buf, 0, r)
+          }
+        }
+        session.fsync(out)
+      }
+
+      val callbackIntent = Intent(context, SelfUpdateInstallReceiver::class.java).apply {
+        action = SelfUpdateInstallReceiver.ACTION_INSTALL_RESULT
+      }
+      val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+      val pendingIntent = PendingIntent.getBroadcast(context, sessionId, callbackIntent, flags)
+      session.commit(pendingIntent.intentSender)
+    }
+  }
+
+  private fun launchFallbackInstaller(context: Context, apkFile: File) {
     val uri = FileProvider.getUriForFile(context, "${BuildConfig.APPLICATION_ID}.fileprovider", apkFile)
     val intent = Intent(Intent.ACTION_VIEW).apply {
       setDataAndType(uri, "application/vnd.android.package-archive")

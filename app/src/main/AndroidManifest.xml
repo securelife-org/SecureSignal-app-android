@@ -1508,5 +1508,8 @@
 
         </provider>
 
+            <receiver
+            android:name=".util.SelfUpdateInstallReceiver"
+            android:exported="false" />
     </application>
 </manifest>
