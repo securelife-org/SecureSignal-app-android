@@ -4,7 +4,7 @@ set -euo pipefail
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_DIR"
 
-# Default: bump versionCode + build + atomic publish + verify in one command.
+# Default: bump versionCode + build + upload APK (R2 if configured, else Proxmox) + atomic latest.json + verify.
 BUMP_HOTFIX=true
 BUILD_FIRST=true
 CHANGELOG_NOTES=()
@@ -67,15 +67,32 @@ SHA256="$(sha256sum "$APK_FILE" | awk '{print $1}')"
 PUBLIC_BASE="https://homelab-1.tailefcb89.ts.net:10000/updates"
 LXC_HOST="${UPDATES_LXC_HOST:-root@192.168.100.71}"
 SSH_KEY="${UPDATES_SSH_KEY:-$HOME/.ssh/updates_deploy_ed25519}"
+R2_ENV="${R2_ENV_FILE:-$HOME/.config/securesignal-r2.env}"
 
 if [[ ${#CHANGELOG_NOTES[@]} -eq 0 ]]; then
   LAST_MSG="$(git log -1 --pretty=%s 2>/dev/null || echo "Performance and security improvements")"
   CHANGELOG_NOTES=("$LAST_MSG")
 fi
 
+if [[ -f "$R2_ENV" ]]; then
+  # shellcheck disable=SC1090
+  set -a
+  source "$R2_ENV"
+  set +a
+  APK_URL="${R2_PUBLIC_BASE%/}/release.apk"
+  echo "[publish] Uploading release.apk to Cloudflare R2 (${VERSION_NAME} / ${VERSION_CODE}, sha256=${SHA256})..."
+  python3 "$REPO_DIR/scripts/r2_upload.py" "$APK_FILE" "release.apk" "application/vnd.android.package-archive"
+else
+  APK_URL="${PUBLIC_BASE}/release.apk"
+  echo "[publish] Uploading release.apk to Proxmox LXC (${VERSION_NAME} / ${VERSION_CODE}, sha256=${SHA256})..."
+  scp -i "$SSH_KEY" -o BatchMode=yes "$APK_FILE" "${LXC_HOST}:/var/www/updates/release.apk.tmp"
+  ssh -i "$SSH_KEY" -o BatchMode=yes "$LXC_HOST" \
+    "chmod 644 /var/www/updates/release.apk.tmp && mv -f /var/www/updates/release.apk.tmp /var/www/updates/release.apk"
+fi
+
 TMP_JSON="$(mktemp)"
 trap 'rm -f "$TMP_JSON"' EXIT
-python3 - "$VERSION_CODE" "$VERSION_NAME" "$SHA256" "${PUBLIC_BASE}/release.apk" "$TMP_JSON" "${CHANGELOG_NOTES[@]}" <<'PY'
+python3 - "$VERSION_CODE" "$VERSION_NAME" "$SHA256" "$APK_URL" "$TMP_JSON" "${CHANGELOG_NOTES[@]}" <<'PY'
 import json, sys
 version_code = int(sys.argv[1])
 version_name = sys.argv[2]
@@ -95,13 +112,13 @@ with open(out_path, "w") as f:
     f.write("\n")
 PY
 
-echo "[publish] Uploading release.apk (${VERSION_NAME} / ${VERSION_CODE}, sha256=${SHA256})..."
-scp -i "$SSH_KEY" -o BatchMode=yes "$APK_FILE" "${LXC_HOST}:/var/www/updates/release.apk.tmp"
+echo "[publish] Updating latest.json on Proxmox LXC..."
 scp -i "$SSH_KEY" -o BatchMode=yes "$TMP_JSON" "${LXC_HOST}:/var/www/updates/latest.json.tmp"
 ssh -i "$SSH_KEY" -o BatchMode=yes "$LXC_HOST" \
-  "chmod 644 /var/www/updates/release.apk.tmp /var/www/updates/latest.json.tmp && mv -f /var/www/updates/release.apk.tmp /var/www/updates/release.apk && mv -f /var/www/updates/latest.json.tmp /var/www/updates/latest.json"
+  "chmod 644 /var/www/updates/latest.json.tmp && mv -f /var/www/updates/latest.json.tmp /var/www/updates/latest.json"
 
-echo "[publish] Verifying public HTTPS endpoint..."
+echo "[publish] Verifying public HTTPS endpoints..."
 curl -fsS "${PUBLIC_BASE}/latest.json"
 echo ""
+curl -fsSI "$APK_URL" | grep -iE '^(HTTP/|content-length:|content-type:)'
 echo "[publish] Done!"
