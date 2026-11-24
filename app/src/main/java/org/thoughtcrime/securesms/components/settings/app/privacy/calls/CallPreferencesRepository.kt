@@ -34,6 +34,18 @@ object CallPreferencesRepository {
     SignalStore.settings.isMirrorFrontCameraEnabled = enabled
   }
 
+  fun isHideSelfViewEnabled(): Boolean = SignalStore.settings.isHideSelfViewEnabled
+
+  fun setHideSelfViewEnabled(enabled: Boolean) {
+    SignalStore.settings.isHideSelfViewEnabled = enabled
+  }
+
+  fun isAutoDeclineUnknownCallersEnabled(): Boolean = SignalStore.settings.isAutoDeclineUnknownCallersEnabled
+
+  fun setAutoDeclineUnknownCallersEnabled(enabled: Boolean) {
+    SignalStore.settings.isAutoDeclineUnknownCallersEnabled = enabled
+  }
+
   fun isKeepCameraOnScreenOffEnabled(): Boolean = SignalStore.settings.isKeepCameraOnScreenOffEnabled
 
   fun setKeepCameraOnScreenOffEnabled(enabled: Boolean) {

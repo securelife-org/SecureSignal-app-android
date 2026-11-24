@@ -22,4 +22,7 @@
     <string name="WebRtcCallView__hud_bandwidth_normal">Good connection</string>
     <string name="WebRtcCallView__hud_compact_label">%1$s · %2$s</string>
     <string name="WebRtcCallView__hud_compact_low_bandwidth">%1$s · Low</string>
+    <string name="WebRtcCallView__hide_self_view_toggle">Hide self-view</string>
+    <string name="WebRtcCallView__e2ee_verified">E2EE · Verified</string>
+    <string name="WebRtcCallView__e2ee_active">E2EE</string>
 </resources>

@@ -162,6 +162,8 @@ fun CallScreen(
   isNetworkHudEnabled: Boolean = false,
   networkStats: CallNetworkStats = CallNetworkStats(),
   mirrorFrontCameraEnabled: Boolean = true,
+  hideSelfViewEnabled: Boolean = false,
+  isCallPeerVerified: Boolean = false,
   screenShareFramingMode: SettingsValues.ScreenShareFramingMode = SettingsValues.ScreenShareFramingMode.FIT
 ) {
   if (webRtcCallState == WebRtcViewModel.State.CALL_INCOMING) {
@@ -210,6 +212,7 @@ fun CallScreen(
     callControlsState.displayEndCallButton,
     isNetworkHudEnabled,
     mirrorFrontCameraEnabled,
+    hideSelfViewEnabled,
     hasActiveScreenShare,
     screenShareFramingMode
   ) {
@@ -221,6 +224,7 @@ fun CallScreen(
       isGroupCall = callControlsState.isGroupCall,
       isNetworkHudEnabled = isNetworkHudEnabled,
       isMirrorFrontCameraEnabled = mirrorFrontCameraEnabled,
+      isHideSelfViewEnabled = hideSelfViewEnabled,
       hasActiveScreenShare = hasActiveScreenShare,
       screenShareFramingMode = screenShareFramingMode,
       listener = additionalActionsListener,
@@ -451,7 +455,8 @@ fun CallScreen(
             }
           },
           pictureInPictureSlot = {
-            MoveableLocalVideoRenderer(
+            if (!hideSelfViewEnabled) {
+              MoveableLocalVideoRenderer(
               localParticipant = localParticipant,
               localRenderState = localRenderState,
               savedLocalParticipantLandscape = savedLocalParticipantLandscape,
@@ -464,7 +469,8 @@ fun CallScreen(
               onPipCornerChanged = onPipCornerChanged,
               mirrorFrontCameraEnabled = mirrorFrontCameraEnabled,
               modifier = Modifier.fillMaxSize()
-            )
+              )
+            }
           },
           reactionsSlot = {
             CallScreenReactionsContainer(
@@ -997,6 +1003,33 @@ private fun CallScreenPreview() {
       ),
       callParticipantUpdatePopupController = remember { CallParticipantUpdatePopupController() },
       isNetworkHudEnabled = true
+    )
+  }
+}
+
+@Composable
+private fun CallEncryptionBadge(
+  isVerified: Boolean,
+  modifier: Modifier = Modifier
+) {
+  val bg = if (isVerified) Color(0xFF004D25).copy(alpha = 0.85f) else Color.Black.copy(alpha = 0.55f)
+  val dotColor = if (isVerified) Color(0xFF00E676) else Color.White.copy(alpha = 0.75f)
+  Row(
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    modifier = modifier
+      .background(bg, RoundedCornerShape(50))
+      .padding(horizontal = 10.dp, vertical = 4.dp)
+  ) {
+    Box(
+      modifier = Modifier
+        .size(7.dp)
+        .background(dotColor, CircleShape)
+    )
+    Text(
+      text = stringResource(if (isVerified) R.string.WebRtcCallView__e2ee_verified else R.string.WebRtcCallView__e2ee_active),
+      style = MaterialTheme.typography.labelSmall,
+      color = Color.White
     )
   }
 }

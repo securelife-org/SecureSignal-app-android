@@ -146,4 +146,8 @@
     <string name="NotificationsSettingsScreen__preset_sync">System Sync</string>
     <string name="NotificationsSettingsScreen__preset_calendar">Calendar Reminder</string>
     <string name="NotificationsSettingsScreen__preset_battery">Battery Saver</string>
+    <string name="CallPreferencesScreen__hide_self_view">Hide self-view preview</string>
+    <string name="CallPreferencesScreen__hide_self_view_summary">Hide your own floating PiP camera preview while continuing to send video</string>
+    <string name="CallPreferencesScreen__auto_decline_unknown">Auto-decline unknown callers</string>
+    <string name="CallPreferencesScreen__auto_decline_unknown_summary">Silently reject incoming calls from senders not in your contacts or accepted chats</string>
 </resources>

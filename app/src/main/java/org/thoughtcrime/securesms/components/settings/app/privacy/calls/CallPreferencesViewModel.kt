@@ -57,6 +57,16 @@ class CallPreferencesViewModel : EventDrivenViewModel<CallPreferencesEvent>(TAG)
         refresh()
       }
 
+      is CallPreferencesEvent.HideSelfViewToggled -> {
+        CallPreferencesRepository.setHideSelfViewEnabled(event.enabled)
+        refresh()
+      }
+
+      is CallPreferencesEvent.AutoDeclineUnknownCallersToggled -> {
+        CallPreferencesRepository.setAutoDeclineUnknownCallersEnabled(event.enabled)
+        refresh()
+      }
+
       is CallPreferencesEvent.KeepCameraOnScreenOffToggled -> {
         CallPreferencesRepository.setKeepCameraOnScreenOffEnabled(event.enabled)
         refresh()

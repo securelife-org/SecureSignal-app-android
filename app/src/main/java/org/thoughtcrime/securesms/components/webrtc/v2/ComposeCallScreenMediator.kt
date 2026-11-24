@@ -83,6 +83,7 @@ class ComposeCallScreenMediator(private val activity: WebRtcCallActivity, viewMo
   private val effectivePipCorner = MutableStateFlow(SignalStore.settings.getEffectiveCallPipCorner())
   private val isNetworkHudEnabled = MutableStateFlow(SignalStore.settings.isCallNetworkHudEnabled)
   private val isMirrorFrontCameraEnabled = MutableStateFlow(SignalStore.settings.isMirrorFrontCameraEnabled)
+  private val isHideSelfViewEnabled = MutableStateFlow(SignalStore.settings.isHideSelfViewEnabled)
   private val screenShareFramingMode = MutableStateFlow(SignalStore.settings.screenShareFramingMode)
 
   private val callParticipantUpdatePopupController = CallParticipantUpdatePopupController()
@@ -126,6 +127,20 @@ class ComposeCallScreenMediator(private val activity: WebRtcCallActivity, viewMo
       val pipCorner by effectivePipCorner.collectAsStateWithLifecycle()
       val networkHudEnabled by isNetworkHudEnabled.collectAsStateWithLifecycle()
       val mirrorFrontCameraEnabled by isMirrorFrontCameraEnabled.collectAsStateWithLifecycle()
+      val hideSelfViewEnabled by isHideSelfViewEnabled.collectAsStateWithLifecycle()
+      val isCallPeerVerified by androidx.compose.runtime.produceState(initialValue = false, key1 = recipient.id) {
+        value = if (recipient.isIndividual) {
+          kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            org.thoughtcrime.securesms.dependencies.AppDependencies.protocolStore
+              .aci()
+              .identities()
+              .getIdentityRecord(recipient.id)
+              .orElse(null)?.verifiedStatus == org.thoughtcrime.securesms.database.IdentityTable.VerifiedStatus.VERIFIED
+          }
+        } else {
+          false
+        }
+      }
       val screenShareFraming by screenShareFramingMode.collectAsStateWithLifecycle()
 
       DisposableEffect(activity) {
@@ -134,6 +149,7 @@ class ComposeCallScreenMediator(private val activity: WebRtcCallActivity, viewMo
             effectivePipCorner.value = SignalStore.settings.getEffectiveCallPipCorner()
             isNetworkHudEnabled.value = SignalStore.settings.isCallNetworkHudEnabled
             isMirrorFrontCameraEnabled.value = SignalStore.settings.isMirrorFrontCameraEnabled
+    isHideSelfViewEnabled.value = SignalStore.settings.isHideSelfViewEnabled
             screenShareFramingMode.value = SignalStore.settings.screenShareFramingMode
           }
         }
@@ -301,6 +317,8 @@ class ComposeCallScreenMediator(private val activity: WebRtcCallActivity, viewMo
           isNetworkHudEnabled = networkHudEnabled,
           networkStats = networkStats,
           mirrorFrontCameraEnabled = mirrorFrontCameraEnabled,
+          hideSelfViewEnabled = hideSelfViewEnabled,
+          isCallPeerVerified = isCallPeerVerified,
           screenShareFramingMode = screenShareFraming
         )
       }

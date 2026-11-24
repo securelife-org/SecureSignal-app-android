@@ -61,6 +61,10 @@ A hardened, de-bloated, multi-theme fork of **Signal-Android** (base **8.36.1**)
   - Screen-share framing (*Fit* vs. *Fill*)
   - Proximity sensor behavior (*Standard*, *Delayed 1.5s*, *Disabled*)
   - Custom call disconnect tone with preview
+  - Hide self-view preview toggle (in-call menu & Call preferences)
+  - Double-tap floating self-view PiP to flip camera
+  - Auto-decline unknown / non-contact callers
+  - Live E2EE / Verified contact status badge on the call screen
 - **Video PiP Auto-Trigger:** Automatically shrink playing videos into Picture-in-Picture when leaving the media viewer.
 - **Local Media Cache Cleaner:** Inspect and clear temporary media caches in **Manage Storage** without deleting messages or saved attachments.
 - **Media Quality:** Audio remuxing enabled and higher JPEG compression quality (`90–95`) with standard `100 MiB` server-compatible attachment limits.

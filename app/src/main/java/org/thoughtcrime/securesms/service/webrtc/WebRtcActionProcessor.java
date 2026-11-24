@@ -186,6 +186,16 @@ public abstract class WebRtcActionProcessor {
       return currentState;
     }
 
+    if (SignalStore.settings().isAutoDeclineUnknownCallersEnabled()) {
+      Recipient caller = callMetadata.getRemotePeer().getRecipient().resolve();
+      if (!caller.isSystemContact() && !caller.isProfileSharing()) {
+        Log.i(tag, "Auto-declining call from unknown/non-contact caller.");
+        currentState = currentState.getActionProcessor().handleSendHangup(currentState, callMetadata, WebRtcData.HangupMetadata.fromType(HangupMessage.Type.DECLINED), true);
+        webRtcInteractor.insertMissedCall(callMetadata.getRemotePeer(), receivedOfferMetadata.getServerReceivedTimestamp(), offerMetadata.getOfferType() == OfferMessage.Type.VIDEO_CALL);
+        return currentState;
+      }
+    }
+
     if (!RecipientUtil.isCallRequestAccepted(callMetadata.getRemotePeer().getRecipient())) {
       Log.w(tag, "Caller is untrusted.");
       currentState = currentState.getActionProcessor().handleSendHangup(currentState, callMetadata, WebRtcData.HangupMetadata.fromType(HangupMessage.Type.NEED_PERMISSION), true);

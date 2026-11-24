@@ -14,6 +14,8 @@ sealed interface CallPreferencesEvent {
   data class PipCornerSelected(val corner: String) : CallPreferencesEvent
   data class RememberPipPositionToggled(val enabled: Boolean) : CallPreferencesEvent
   data class MirrorFrontCameraToggled(val enabled: Boolean) : CallPreferencesEvent
+  data class HideSelfViewToggled(val enabled: Boolean) : CallPreferencesEvent
+  data class AutoDeclineUnknownCallersToggled(val enabled: Boolean) : CallPreferencesEvent
   data class KeepCameraOnScreenOffToggled(val enabled: Boolean) : CallPreferencesEvent
   data class ScreenShareFramingSelected(val framing: String) : CallPreferencesEvent
   data class NetworkHudToggled(val enabled: Boolean) : CallPreferencesEvent

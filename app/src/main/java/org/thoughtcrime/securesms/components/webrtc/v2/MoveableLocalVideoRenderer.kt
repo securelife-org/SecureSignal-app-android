@@ -12,7 +12,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -68,7 +69,7 @@ internal val PipMargin = 24.dp
 /**
  * Small moveable local video renderer that displays the user's video in a draggable and expandable view.
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun MoveableLocalVideoRenderer(
   localParticipant: CallParticipant,
@@ -202,7 +203,7 @@ fun MoveableLocalVideoRenderer(
               )
             )
             .clip(RoundedCornerShape(clip))
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onDoubleClick = onToggleCameraDirectionClick)
         )
 
         AnimatedVisibility(

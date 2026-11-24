@@ -54,6 +54,7 @@ data class AdditionalActionsState(
   val isGroupCall: Boolean = true,
   val isNetworkHudEnabled: Boolean = false,
   val isMirrorFrontCameraEnabled: Boolean = true,
+  val isHideSelfViewEnabled: Boolean = false,
   val hasActiveScreenShare: Boolean = false,
   val screenShareFramingMode: SettingsValues.ScreenShareFramingMode = SettingsValues.ScreenShareFramingMode.FIT,
   @Stable val listener: AdditionalActionsListener = AdditionalActionsListener.Empty
@@ -66,6 +67,7 @@ interface AdditionalActionsListener {
   fun onScreenShareClick(sharing: Boolean)
   fun onNetworkHudToggleClick(enabled: Boolean) = Unit
   fun onMirrorFrontCameraToggleClick(enabled: Boolean) = Unit
+  fun onHideSelfViewToggleClick(enabled: Boolean) = Unit
   fun onScreenShareFramingToggleClick(mode: SettingsValues.ScreenShareFramingMode) = Unit
   fun onCallPreferencesClick() = Unit
 
@@ -118,6 +120,8 @@ private fun AdditionalActionsPopupContent(
       onNetworkHudToggleClick = state.listener::onNetworkHudToggleClick,
       isMirrorFrontCameraEnabled = state.isMirrorFrontCameraEnabled,
       onMirrorFrontCameraToggleClick = state.listener::onMirrorFrontCameraToggleClick,
+      isHideSelfViewEnabled = state.isHideSelfViewEnabled,
+      onHideSelfViewToggleClick = state.listener::onHideSelfViewToggleClick,
       hasActiveScreenShare = state.hasActiveScreenShare,
       screenShareFramingMode = state.screenShareFramingMode,
       onScreenShareFramingToggleClick = state.listener::onScreenShareFramingToggleClick,
@@ -174,6 +178,8 @@ private fun CallScreenMenu(
   onNetworkHudToggleClick: (Boolean) -> Unit = {},
   isMirrorFrontCameraEnabled: Boolean = true,
   onMirrorFrontCameraToggleClick: (Boolean) -> Unit = {},
+  isHideSelfViewEnabled: Boolean = false,
+  onHideSelfViewToggleClick: (Boolean) -> Unit = {},
   hasActiveScreenShare: Boolean = false,
   screenShareFramingMode: SettingsValues.ScreenShareFramingMode = SettingsValues.ScreenShareFramingMode.FIT,
   onScreenShareFramingToggleClick: (SettingsValues.ScreenShareFramingMode) -> Unit = {},
@@ -212,6 +218,13 @@ private fun CallScreenMenu(
       title = stringResource(R.string.WebRtcCallView__mirror_front_camera_toggle),
       isSelected = isMirrorFrontCameraEnabled,
       onClick = { onMirrorFrontCameraToggleClick(!isMirrorFrontCameraEnabled) }
+    )
+
+    CallScreenMenuOption(
+      imageVector = SignalIcons.Video.imageVector,
+      title = stringResource(R.string.WebRtcCallView__hide_self_view_toggle),
+      isSelected = isHideSelfViewEnabled,
+      onClick = { onHideSelfViewToggleClick(!isHideSelfViewEnabled) }
     )
 
     if (hasActiveScreenShare) {

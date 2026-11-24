@@ -69,6 +69,8 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
     const val CALL_END_TONE = "settings.call.end_tone"
     const val CALL_END_TONE_CUSTOM_URI = "settings.call.end_tone.custom_uri"
     const val CALL_SCREEN_SHARE_FRAMING_MODE = "settings.call.screen_share_framing_mode"
+    const val CALL_AUTO_DECLINE_UNKNOWN = "settings.call.auto_decline_unknown"
+    const val CALL_HIDE_SELF_VIEW = "settings.call.hide_self_view"
     const val MESSAGE_FONT_SIZE = "settings.message.font.size"
     const val PREFER_SYSTEM_EMOJI = "settings.use.system.emoji"
     const val ENTER_KEY_SENDS = "settings.enter.key.sends"
@@ -267,6 +269,8 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
   var isCallNetworkHudEnabled: Boolean by booleanValue(CALL_NETWORK_HUD_ENABLED, false)
 
   var isMirrorFrontCameraEnabled: Boolean by booleanValue(CALL_MIRROR_FRONT_CAMERA, true)
+  var isAutoDeclineUnknownCallersEnabled: Boolean by booleanValue(CALL_AUTO_DECLINE_UNKNOWN, false)
+  var isHideSelfViewEnabled: Boolean by booleanValue(CALL_HIDE_SELF_VIEW, false)
 
   var isKeepCameraOnScreenOffEnabled: Boolean by booleanValue(CALL_KEEP_CAMERA_ON_SCREEN_OFF, true)
 
