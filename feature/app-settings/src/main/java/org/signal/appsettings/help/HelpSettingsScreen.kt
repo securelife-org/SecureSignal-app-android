@@ -81,6 +81,7 @@ fun HelpSettingsScreen(
       item {
         Rows.TextRow(
           text = stringResource(R.string.HelpSettingsFragment__check_for_updates),
+          label = state.versionName.takeIf { it.isNotBlank() }?.let { "v$it" },
           onClick = { onEvent(HelpSettingsEvent.CheckForUpdatesClicked) }
         )
       }

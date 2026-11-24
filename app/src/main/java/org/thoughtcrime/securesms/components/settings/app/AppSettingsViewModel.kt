@@ -40,7 +40,8 @@ class AppSettingsViewModel(
       allowUserToGoToDonationManagementScreen = AppSettingsRepository.likelyCanManageDonations(),
       showInternalPreferences = AppSettingsRepository.showInternalPreferences(),
       showPayments = AppSettingsRepository.showPayments(),
-      showAppUpdates = AppSettingsRepository.showAppUpdates()
+      showAppUpdates = AppSettingsRepository.showAppUpdates(),
+      appVersionName = org.thoughtcrime.securesms.BuildConfig.VERSION_NAME
     )
   )
   private val _actions = Channel<AppSettingsAction>(Channel.BUFFERED)
@@ -92,6 +93,7 @@ class AppSettingsViewModel(
       AppSettingsEvent.DataAndStorageClicked -> parentEventEmitter.openSection(AppSettingsRoute.DataAndStorageRoute.DataAndStorage)
       AppSettingsEvent.AppUpdatesClicked -> parentEventEmitter.openSection(AppSettingsRoute.AppUpdates)
       AppSettingsEvent.PaymentsClicked -> parentEventEmitter.openSection(AppSettingsRoute.Payments)
+      AppSettingsEvent.CheckForUpdatesClicked -> _actions.send(AppSettingsAction.CheckForUpdates)
       AppSettingsEvent.HelpClicked -> parentEventEmitter.openSection(AppSettingsRoute.HelpRoute.Settings)
       AppSettingsEvent.InviteClicked -> parentEventEmitter.openSection(AppSettingsRoute.Invite)
       AppSettingsEvent.LabsClicked -> parentEventEmitter.openSection(AppSettingsRoute.LabsRoute.Labs)

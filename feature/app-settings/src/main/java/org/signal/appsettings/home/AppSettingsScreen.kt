@@ -277,6 +277,15 @@ fun AppSettingsScreen(
 
         item {
           Rows.TextRow(
+            text = stringResource(R.string.HelpSettingsFragment__check_for_updates),
+            label = state.appVersionName.takeIf { it.isNotBlank() }?.let { "v$it" },
+            icon = SignalIcons.Info.painter,
+            onClick = { onEvent(AppSettingsEvent.CheckForUpdatesClicked) }
+          )
+        }
+
+        item {
+          Rows.TextRow(
             text = stringResource(R.string.preferences__help),
             icon = SignalIcons.Help.painter,
             onClick = { onEvent(AppSettingsEvent.HelpClicked) },

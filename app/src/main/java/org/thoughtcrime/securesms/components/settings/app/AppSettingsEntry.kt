@@ -60,6 +60,7 @@ fun AppSettingsEntry(
   CollectActions(viewModel.actions) { action ->
     when (action) {
       AppSettingsAction.OpenDonateUrl -> CommunicationActions.openBrowserLink(context, donateUrl)
+      AppSettingsAction.CheckForUpdates -> org.thoughtcrime.securesms.util.SelfUpdateManager.checkManually(context)
     }
   }
 

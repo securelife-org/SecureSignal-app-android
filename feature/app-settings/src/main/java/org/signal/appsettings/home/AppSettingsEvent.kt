@@ -68,6 +68,7 @@ sealed interface AppSettingsEvent {
   data object PaymentsClicked : AppSettingsEvent
 
   /** The user tapped the help row. */
+  data object CheckForUpdatesClicked : AppSettingsEvent
   data object HelpClicked : AppSettingsEvent
 
   /** The user tapped the invite your friends row. */
