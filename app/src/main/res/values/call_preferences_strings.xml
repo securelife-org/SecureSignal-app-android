@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright 2026 Signal Messenger, LLC
+  ~ SPDX-License-Identifier: AGPL-3.0-only
+  -->
+<resources>
+    <string name="WebRtcCallView__network_hud_toggle">Network stats HUD</string>
+    <string name="WebRtcCallView__mirror_front_camera_toggle">Mirror front camera</string>
+    <string name="WebRtcCallView__screen_share_framing_fit">Screen share: Fit</string>
+    <string name="WebRtcCallView__screen_share_framing_fill">Screen share: Fill</string>
+    <string name="WebRtcCallView__call_preferences">Call preferences</string>
+
+    <string name="WebRtcCallView__hud_adapter_wifi">Wi-Fi</string>
+    <string name="WebRtcCallView__hud_adapter_cellular">Cellular</string>
+    <string name="WebRtcCallView__hud_adapter_ethernet">Ethernet</string>
+    <string name="WebRtcCallView__hud_adapter_vpn">VPN</string>
+    <string name="WebRtcCallView__hud_adapter_loopback">Loopback</string>
+    <string name="WebRtcCallView__hud_adapter_unknown">Network</string>
+    <string name="WebRtcCallView__hud_mode_relayed">Relayed</string>
+    <string name="WebRtcCallView__hud_mode_direct">Direct / P2P</string>
+    <string name="WebRtcCallView__hud_bandwidth_low">Low bandwidth</string>
+    <string name="WebRtcCallView__hud_bandwidth_normal">Good connection</string>
+    <string name="WebRtcCallView__hud_compact_label">%1$s · %2$s</string>
+    <string name="WebRtcCallView__hud_compact_low_bandwidth">%1$s · Low</string>
+</resources>

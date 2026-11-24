@@ -1,0 +1,37 @@
+<!--
+  ~ Copyright 2026 Signal Messenger, LLC
+  ~ SPDX-License-Identifier: AGPL-3.0-only
+  -->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path android:pathData="M32 0A32 32 0 1 0 32 64 32 32 0 1 0 32 0z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="32"
+                android:startY="0"
+                android:endX="32"
+                android:endY="64">
+                <item android:color="#FF1E293B" android:offset="0" />
+                <item android:color="#FF334155" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M21,15H43C45.21,15 47,16.79 47,19V45C47,47.21 45.21,49 43,49H21C18.79,49 17,47.21 17,45V19C17,16.79 18.79,15 21,15Z" />
+    <path
+        android:fillColor="#FF1E293B"
+        android:pathData="M21,19H43V27H21Z" />
+    <path
+        android:fillColor="#FF475569"
+        android:pathData="M21,31H26V35H21Z M29.5,31H34.5V35H29.5Z M21,37H26V41H21Z M29.5,37H34.5V41H29.5Z M21,43H26V46H21Z M29.5,43H34.5V46H29.5Z" />
+    <path
+        android:fillColor="#FFFF9500"
+        android:pathData="M38,31H43V35H38Z M38,37H43V46H38Z" />
+</vector>

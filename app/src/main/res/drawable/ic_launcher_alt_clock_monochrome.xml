@@ -1,0 +1,15 @@
+<!--
+  ~ Copyright 2026 Signal Messenger, LLC
+  ~ SPDX-License-Identifier: AGPL-3.0-only
+  -->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M54,28A26,26 0 1,0 54,80A26,26 0 1,0 54,28ZM54,33A21,21 0 1,1 54,75A21,21 0 1,1 54,33ZM52,38H56V52.8L66.5,59.8L64.3,63.2L52,55V38Z" />
+</vector>

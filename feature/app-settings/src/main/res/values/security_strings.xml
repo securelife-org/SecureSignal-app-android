@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright 2026 Signal Messenger, LLC
+  ~ SPDX-License-Identifier: AGPL-3.0-only
+  -->
+<resources>
+    <string name="preferences__visual_and_oled_section">Visual &amp; OLED</string>
+    <string name="preferences__oled_black_mode">True OLED Pitch Black</string>
+    <string name="preferences__oled_black_mode_summary">Use pure #000000 black backgrounds in dark theme for AMOLED displays.</string>
+
+    <string name="preferences__chat_display_section">Chat Display</string>
+    <string name="preferences__sender_name_format">Sender Name Display Format</string>
+    <string name="sender_name_format_default">Signal default</string>
+    <string name="sender_name_format_given_first">First name only</string>
+    <string name="sender_name_format_username_only">Username first (when available)</string>
+    <string name="sender_name_format_short_first_last_initial">First name + last initial</string>
+    <string name="sender_name_format_contact_first">System contact name first</string>
+
+    <!-- #41 Camouflage App Icons -->
+    <string name="app_icon_label_calculator">Calculator</string>
+    <string name="app_icon_label_clock">Clock</string>
+    <string name="app_icon_label_calendar">Calendar</string>
+
+    <!-- #42 Disguised Notification Content -->
+    <string name="arrays__disguised_content">Disguised content</string>
+    <string name="NotificationPrivacy__disguised_default_title">System Sync</string>
+    <string name="NotificationPrivacy__disguised_default_body">Background sync completed</string>
+    <string name="NotificationsSettingsScreen__disguised_title">Disguised notification title</string>
+    <string name="NotificationsSettingsScreen__disguised_body">Disguised notification body</string>
+    <string name="NotificationsSettingsScreen__disguised_dialog_hint">Custom text</string>
+
+    <!-- #43 Granular Inactivity Lock Timeout -->
+    <string name="ScreenLockSettingsFragment__immediately">Immediately</string>
+    <string name="ScreenLockSettingsFragment__after_15_sec">After 15 seconds</string>
+    <string name="ScreenLockSettingsFragment__after_30_sec">After 30 seconds</string>
+
+    <!-- #49 Hidden Chats -->
+    <string name="ChatsSettingsScreen__hidden_chats_section">Hidden chats</string>
+    <string name="ChatsSettingsScreen__hidden_chats">Manage hidden chats</string>
+    <string name="ChatsSettingsScreen__hidden_chats_summary">Lock and hide selected conversations from the main list and notifications</string>
+    <string name="ChatsSettingsScreen__unlock_to_manage_hidden_chats">Unlock to access hidden chats</string>
+    <string name="HiddenChatsScreen__title">Hidden chats</string>
+    <string name="HiddenChatsScreen__empty_title">No hidden chats</string>
+    <string name="HiddenChatsScreen__empty_description">Hidden chats are excluded from your main chat list, unread badges, and notifications. Access them anytime here behind biometric lock.</string>
+    <string name="HiddenChatsScreen__hide_a_chat">Hide a chat</string>
+    <string name="HiddenChatsScreen__unhide">Unhide</string>
+    <string name="HiddenChatsScreen__pick_chat_title">Select a chat to hide</string>
+    <string name="HiddenChatsScreen__no_available_chats">No other chats available to hide</string>
+
+    <!-- #66 Video PiP Auto-Trigger -->
+    <string name="ChatsSettingsScreen__media_section">Media</string>
+    <string name="ChatsSettingsScreen__video_pip_auto_trigger">Auto Picture-in-Picture for videos</string>
+    <string name="ChatsSettingsScreen__video_pip_auto_trigger_summary">Automatically shrink playing videos into a floating window when leaving the viewer</string>
+
+    <!-- #94 Local Media Cache Cleaner -->
+    <string name="ManageStorageSettingsScreen__cache_section">Cache</string>
+    <string name="ManageStorageSettingsScreen__clear_cache">Clear local media cache</string>
+    <string name="ManageStorageSettingsScreen__clear_cache_summary">Cached thumbnails and temporary files: %1$s</string>
+    <string name="ManageStorageSettingsScreen__clear_cache_calculating">Calculating cache size…</string>
+    <string name="ManageStorageSettingsScreen__clear_cache_confirm_title">Clear local cache?</string>
+    <string name="ManageStorageSettingsScreen__clear_cache_confirm_body">This will remove temporary media caches (%1$s) to free device storage. Your messages and saved attachments will not be deleted.</string>
+    <string name="ManageStorageSettingsScreen__clear_cache_confirm_action">Clear</string>
+    <string name="ManageStorageSettingsScreen__cache_cleared_snackbar">Cleared %1$s of temporary cache</string>
+
+    <!-- Phase 3: #84 #85 #86 #87 #90 Call Preferences -->
+    <string name="PrivacySettingsScreen__call_preferences">Call preferences</string>
+    <string name="PrivacySettingsScreen__call_preferences_summary">PiP corner, front camera mirror, proximity sensor &amp; stats</string>
+
+    <string name="CallPreferencesScreen__title">Call preferences</string>
+    <string name="CallPreferencesScreen__pip_section">Picture-in-Picture</string>
+    <string name="CallPreferencesScreen__pip_default_corner">Default self-view PiP corner</string>
+    <string name="CallPreferencesScreen__pip_corner_top_left">Top left</string>
+    <string name="CallPreferencesScreen__pip_corner_top_right">Top right</string>
+    <string name="CallPreferencesScreen__pip_corner_bottom_left">Bottom left</string>
+    <string name="CallPreferencesScreen__pip_corner_bottom_right">Bottom right</string>
+    <string name="CallPreferencesScreen__pip_remember_position">Remember last dragged position</string>
+    <string name="CallPreferencesScreen__pip_remember_position_summary">Keep self-view in the corner where you last moved it</string>
+
+    <string name="CallPreferencesScreen__video_section">Video &amp; screen share</string>
+    <string name="CallPreferencesScreen__mirror_front_camera">Mirror front camera</string>
+    <string name="CallPreferencesScreen__mirror_front_camera_summary">Flip your self-view horizontally when using the front camera</string>
+    <string name="CallPreferencesScreen__keep_camera_on_screen_off">Keep camera on when screen is off</string>
+    <string name="CallPreferencesScreen__keep_camera_on_screen_off_summary">Continue streaming your camera even if you lock your phone or turn off the screen during a call</string>
+    <string name="CallPreferencesScreen__screen_share_framing">Screen-share framing</string>
+    <string name="CallPreferencesScreen__screen_share_fit">Fit (show full screen)</string>
+    <string name="CallPreferencesScreen__screen_share_fill">Fill (crop to edges)</string>
+
+    <string name="CallPreferencesScreen__hud_and_sensor_section">Overlay &amp; sensors</string>
+    <string name="CallPreferencesScreen__network_hud">In-call network stats HUD</string>
+    <string name="CallPreferencesScreen__network_hud_summary">Display connection type, relay status, and bandwidth alerts during calls</string>
+    <string name="CallPreferencesScreen__proximity_mode">Proximity sensor behavior</string>
+    <string name="CallPreferencesScreen__proximity_standard">Standard</string>
+    <string name="CallPreferencesScreen__proximity_standard_summary">Turn screen off immediately when near your ear</string>
+    <string name="CallPreferencesScreen__proximity_delayed">Delayed (1.5s)</string>
+    <string name="CallPreferencesScreen__proximity_delayed_summary">Wait briefly before locking the screen to avoid accidental blackouts</string>
+    <string name="CallPreferencesScreen__proximity_disabled">Disabled</string>
+    <string name="CallPreferencesScreen__proximity_disabled_summary">Keep the screen on even when the proximity sensor is covered</string>
+
+    <!-- #89 Call End / Disconnect Tone -->
+    <string name="NotificationsSettingsScreen__call_end_tone">Call disconnect tone</string>
+    <string name="NotificationsSettingsScreen__call_end_tone_preview">Preview disconnect tone</string>
+    <string name="NotificationsSettingsScreen__call_end_tone_preview_summary">Play the currently selected call end sound</string>
+    <string name="NotificationsSettingsScreen__call_end_tone_default">Signal default</string>
+    <string name="NotificationsSettingsScreen__call_end_tone_none">Silent (none)</string>
+    <string name="NotificationsSettingsScreen__call_end_tone_classic_beep">Classic short beep</string>
+    <string name="NotificationsSettingsScreen__call_end_tone_two_tone_drop">Descending two-tone</string>
+    <string name="NotificationsSettingsScreen__call_end_tone_custom">Custom sound…</string>
+    <string name="NotificationsSettingsScreen__call_end_tone_custom_selected">Custom (%1$s)</string>
+
+    <!-- Phase 4: Stealth & Anti-Forensics -->
+    <string name="PrivacySettingsScreen__stealth_section">Stealth &amp; anti-forensics</string>
+    <string name="PrivacySettingsScreen__keep_deleted_messages">Keep deleted messages (Anti-Delete)</string>
+    <string name="PrivacySettingsScreen__keep_deleted_messages_summary">Prevent senders from remotely deleting messages already received on this device</string>
+    <string name="PrivacySettingsScreen__duress_pin">Duress wipe PIN</string>
+    <string name="PrivacySettingsScreen__duress_pin_summary_set">Configured — entering this PIN on unlock wipes all local data</string>
+    <string name="PrivacySettingsScreen__duress_pin_summary_unset">Not set — configure an emergency PIN that silently wipes all local data</string>
+    <string name="PrivacySettingsScreen__duress_pin_dialog_title">Duress wipe PIN</string>
+    <string name="PrivacySettingsScreen__duress_pin_dialog_hint">Enter 4–12 digit PIN</string>
+    <string name="PrivacySettingsScreen__duress_pin_clear">Clear PIN</string>
+    <string name="PrivacySettingsScreen__metadata_strip_info">Outgoing media metadata</string>
+    <string name="PrivacySettingsScreen__metadata_strip_info_summary">Photos and videos sent as media automatically strip EXIF, GPS, and camera metadata</string>
+</resources>

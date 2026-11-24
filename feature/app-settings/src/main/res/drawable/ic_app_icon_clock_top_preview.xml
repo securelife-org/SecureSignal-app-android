@@ -1,0 +1,37 @@
+<!--
+  ~ Copyright 2026 Signal Messenger, LLC
+  ~ SPDX-License-Identifier: AGPL-3.0-only
+  -->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path android:pathData="M32 0A32 32 0 1 0 32 64 32 32 0 1 0 32 0z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="32"
+                android:startY="0"
+                android:endX="32"
+                android:endY="64">
+                <item android:color="#FF1E1B4B" android:offset="0" />
+                <item android:color="#FF312E81" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M32,14A18,18 0 1,0 32,50A18,18 0 1,0 32,14Z" />
+    <path
+        android:strokeColor="#FF1E1B4B"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M32,20V32L40,37" />
+    <path
+        android:fillColor="#FFEF4444"
+        android:pathData="M32,30A2,2 0 1,0 32,34A2,2 0 1,0 32,30Z" />
+</vector>
