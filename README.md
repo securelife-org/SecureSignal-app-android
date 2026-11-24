@@ -108,6 +108,16 @@ app/build/outputs/apk/playProd/release/SecureSignal-<version>-arm64-v8a.apk
 
 ---
 
+## Self-Hosted In-App Auto-Updater
+- **Private Repo Guarantee:** No GitHub URL, username, or repo name exists anywhere inside the APK.
+- **Public Endpoint:** Served via Tailscale Funnel on port `10000` (`https://homelab-1.tailefcb89.ts.net:10000/updates/`) backed by Proxmox LXC 116 (`updates-cdn`, Nginx, `autoindex off`).
+- **In-App Behavior:** Mandatory update prompt on startup when a newer `versionCode` is published (fails open if offline), plus manual **Check for updates** in **Settings → Help/About**. Downloads `release.apk`, verifies SHA-256 against `latest.json`, and launches Android's package installer.
+- **1-Command Publish:**
+  ```bash
+  ./scripts/publish_update.sh --build   # build + atomic upload + live HTTPS verify
+  ./scripts/publish_update.sh           # upload existing release build
+  ```
+
 ## Installing & Upgrading
 - Download the latest `SecureSignal-<version>-arm64-v8a.apk` from [Releases](https://github.com/Azeddine-ta/SecureSignal/releases) and install, or run:
   ```bash

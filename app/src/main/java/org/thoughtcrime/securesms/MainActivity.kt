@@ -294,6 +294,7 @@ class MainActivity :
     AppStartup.getInstance().onCriticalRenderEventStart()
 
     super.onCreate(savedInstanceState, ready)
+    org.thoughtcrime.securesms.util.SelfUpdateManager.checkOnStartup(this)
     navigator = MainNavigator(this, mainNavigationViewModel)
 
     AppForegroundObserver.addListener(object : AppForegroundObserver.Listener {

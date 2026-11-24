@@ -80,6 +80,13 @@ fun HelpSettingsScreen(
 
       item {
         Rows.TextRow(
+          text = stringResource(R.string.HelpSettingsFragment__check_for_updates),
+          onClick = { onEvent(HelpSettingsEvent.CheckForUpdatesClicked) }
+        )
+      }
+
+      item {
+        Rows.TextRow(
           text = stringResource(R.string.HelpSettingsFragment__debug_log),
           onClick = { onEvent(HelpSettingsEvent.DebugLogClicked) },
           modifier = Modifier.testTag(HelpSettingsTestTags.ROW_DEBUG_LOG)

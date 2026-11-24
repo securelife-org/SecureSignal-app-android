@@ -35,6 +35,7 @@ fun HelpSettingsEntry(parentEventEmitter: (AppSettingsNavigationEvent) -> Unit) 
   CollectActions(viewModel.actions) { action ->
     when (action) {
       HelpSettingsAction.OpenSupportCenter -> CommunicationActions.openBrowserLink(context, supportCenterUrl)
+      HelpSettingsAction.CheckForUpdates -> org.thoughtcrime.securesms.util.SelfUpdateManager.checkManually(context)
       is HelpSettingsAction.CopyVersionToClipboard -> Util.copyToClipboard(context, action.versionName)
       HelpSettingsAction.OpenTermsAndPrivacyPolicy -> CommunicationActions.openBrowserLink(context, termsAndPrivacyPolicyUrl)
     }

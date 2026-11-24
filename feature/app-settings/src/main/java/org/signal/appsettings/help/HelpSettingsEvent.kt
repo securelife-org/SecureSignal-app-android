@@ -24,6 +24,7 @@ sealed interface HelpSettingsEvent {
 
   /** The user tapped the debug log row. */
   data object DebugLogClicked : HelpSettingsEvent
+  data object CheckForUpdatesClicked : HelpSettingsEvent
 
   /** The user tapped the licenses row. */
   data object LicensesClicked : HelpSettingsEvent

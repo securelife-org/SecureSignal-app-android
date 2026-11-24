@@ -47,6 +47,7 @@ class HelpSettingsViewModel(
         _state.update { it.copy(snackbar = HelpSettingsState.Snackbar.VersionCopied) }
       }
       HelpSettingsEvent.DebugLogClicked -> parentEventEmitter.navigateTo(AppSettingsRoute.HelpRoute.DebugLog)
+      HelpSettingsEvent.CheckForUpdatesClicked -> _actions.send(HelpSettingsAction.CheckForUpdates)
       HelpSettingsEvent.LicensesClicked -> parentEventEmitter.navigateTo(AppSettingsRoute.HelpRoute.Licenses)
       HelpSettingsEvent.TermsAndPrivacyPolicyClicked -> _actions.send(HelpSettingsAction.OpenTermsAndPrivacyPolicy)
       HelpSettingsEvent.SnackbarDismissed -> _state.update { it.copy(snackbar = HelpSettingsState.Snackbar.None) }
