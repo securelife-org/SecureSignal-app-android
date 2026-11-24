@@ -33,7 +33,7 @@ staticIps.stringPropertyNames().forEach { rootProject.extra[it] = staticIps.getP
 
 val canonicalVersionCode = 1780
 val canonicalVersionName = "8.36.1"
-val currentHotfixVersion = 4
+val currentHotfixVersion = 5
 val maxHotfixVersions = 100
 
 // We don't want versions to ever end in 0 so that they don't conflict with nightly versions

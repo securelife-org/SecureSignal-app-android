@@ -189,14 +189,9 @@ class IncomingMessageObserver(
 
     MessageRetrievalThread().start()
 
-    val registered = SignalStore.account.isRegistered && !SignalStore.account.isUnauthorizedReceived
-    if (registered && (!SignalStore.account.fcmEnabled || SignalStore.settings.forceWebsocketMode.isEnabled)) {
-      SignalExecutors.UNBOUNDED.execute {
-        if (!SafeForegroundService.start(context, ForegroundService::class.java)) {
-          Log.w(TAG, "Unable to start foreground service for websocket!")
-        }
-      }
-    }
+    // Persistent "Background connection enabled" foreground notification removed for stealth.
+    // Ensure any leftover foreground service from an older build is stopped; BackgroundService handles keep-alive silently.
+    stopForegroundService(context)
 
     AppForegroundObserver.addListener(appForegroundListener)
 
