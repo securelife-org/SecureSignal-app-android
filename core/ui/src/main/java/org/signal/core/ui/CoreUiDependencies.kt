@@ -46,10 +46,14 @@ object CoreUiDependencies {
   val isOledBlackModeEnabled: Boolean
     get() = if (this::_provider.isInitialized) _provider.provideIsOledBlackModeEnabled() else false
 
+  val appColorTheme: String
+    get() = if (this::_provider.isInitialized) _provider.provideAppColorTheme() else "stealth_emerald"
+
   interface Provider {
     fun providePackageId(): String
     fun provideIsIncognitoKeyboardEnabled(): Boolean
     fun provideIsScreenSecurityEnabled(): Boolean
     fun provideIsOledBlackModeEnabled(): Boolean = false
+    fun provideAppColorTheme(): String = "stealth_emerald"
   }
 }

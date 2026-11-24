@@ -24,6 +24,24 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import org.signal.core.ui.compose.theme.AppColorTheme
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -128,6 +146,32 @@ fun AppearanceSettingsScreen(
 
       item {
         Dividers.Default()
+      }
+
+      item {
+        Texts.SectionHeader(text = stringResource(R.string.preferences__color_theme_section))
+      }
+
+      item {
+        val isPreviewDark = when (state.theme) {
+          AppearanceSettingsState.Theme.DARK -> true
+          AppearanceSettingsState.Theme.LIGHT -> false
+          AppearanceSettingsState.Theme.SYSTEM -> isSystemInDarkTheme()
+        }
+        LazyRow(
+          contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+          horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+          items(state.availableAppColorThemes, key = { it.id }) { colorTheme ->
+            ThemeSwatchCard(
+              colorTheme = colorTheme,
+              selected = state.appColorTheme == colorTheme,
+              isDarkPreview = isPreviewDark,
+              isOledBlack = state.isOledBlackModeEnabled,
+              onClick = { onEvent(AppearanceSettingsEvent.AppColorThemeSelected(colorTheme)) }
+            )
+          }
+        }
       }
 
       item {
@@ -330,3 +374,100 @@ private fun AppearanceSettingsScreenNavigationBarSizePreview() {
     onEvent = {}
   )
 }
+
+@Composable
+private fun ThemeSwatchCard(
+  colorTheme: AppColorTheme,
+  selected: Boolean,
+  isDarkPreview: Boolean,
+  isOledBlack: Boolean,
+  onClick: () -> Unit
+) {
+  val surfaceBg = when {
+    isDarkPreview && isOledBlack -> Color.Black
+    isDarkPreview -> colorTheme.darkSurface
+    else -> colorTheme.lightSurface
+  }
+  val incomingBubble = if (isDarkPreview) colorTheme.darkSurfaceVariant else colorTheme.lightSurfaceVariant
+  val accentColor = if (isDarkPreview) colorTheme.darkPrimary else colorTheme.lightPrimary
+  val borderColor = if (selected) accentColor else MaterialTheme.colorScheme.outlineVariant
+
+  Column(
+    horizontalAlignment = Alignment.CenterHorizontally,
+    modifier = Modifier
+      .width(96.dp)
+      .clip(RoundedCornerShape(14.dp))
+      .clickable(onClick = onClick)
+      .padding(4.dp)
+  ) {
+    Surface(
+      shape = RoundedCornerShape(12.dp),
+      color = surfaceBg,
+      border = BorderStroke(if (selected) 2.dp else 1.dp, borderColor),
+      modifier = Modifier
+        .width(88.dp)
+        .height(72.dp)
+    ) {
+      Column(
+        verticalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier.padding(8.dp)
+      ) {
+        Box(
+          modifier = Modifier
+            .width(44.dp)
+            .height(14.dp)
+            .clip(RoundedCornerShape(7.dp))
+            .background(incomingBubble)
+        )
+        Box(
+          modifier = Modifier
+            .align(Alignment.End)
+            .width(48.dp)
+            .height(14.dp)
+            .clip(RoundedCornerShape(7.dp))
+            .background(accentColor)
+        )
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+          Box(
+            modifier = Modifier
+              .size(10.dp)
+              .clip(CircleShape)
+              .background(accentColor)
+          )
+          if (selected) {
+            Text(
+              text = "✓",
+              color = accentColor,
+              style = MaterialTheme.typography.labelSmall
+            )
+          }
+        }
+      }
+    }
+    Spacer(modifier = Modifier.height(6.dp))
+    Text(
+      text = stringResource(colorTheme.labelRes),
+      style = MaterialTheme.typography.labelSmall,
+      color = if (selected) accentColor else MaterialTheme.colorScheme.onSurface,
+      maxLines = 2,
+      overflow = TextOverflow.Ellipsis,
+      textAlign = TextAlign.Center
+    )
+  }
+}
+
+private val AppColorTheme.labelRes: Int
+  @StringRes get() = when (this) {
+    AppColorTheme.STEALTH_EMERALD -> R.string.app_theme_stealth_emerald
+    AppColorTheme.MIDNIGHT_CYAN -> R.string.app_theme_midnight_cyan
+    AppColorTheme.TACTICAL_AMBER -> R.string.app_theme_tactical_amber
+    AppColorTheme.CRIMSON_OPS -> R.string.app_theme_crimson_ops
+    AppColorTheme.MONOCHROME_GHOST -> R.string.app_theme_monochrome_ghost
+    AppColorTheme.NORD_FROST -> R.string.app_theme_nord_frost
+    AppColorTheme.DRACULA -> R.string.app_theme_dracula
+    AppColorTheme.CATPPUCCIN_MOCHA -> R.string.app_theme_catppuccin_mocha
+    AppColorTheme.MATERIAL_YOU -> R.string.app_theme_material_you
+  }

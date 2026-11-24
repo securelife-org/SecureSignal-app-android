@@ -9,6 +9,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.StyleRes;
 import androidx.appcompat.app.AppCompatDelegate;
 
+import com.google.android.material.color.DynamicColors;
+
+import java.util.Objects;
+
 import org.signal.core.util.ConfigurationUtil;
 import org.signal.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
@@ -22,12 +26,14 @@ public class DynamicTheme {
   private static int globalNightModeConfiguration;
 
   private int     onCreateNightModeConfiguration;
+  private String  onCreateAppColorTheme;
   private boolean onCreateOledBlackMode;
 
   public void onCreate(@NonNull Activity activity) {
     int previousGlobalConfiguration = globalNightModeConfiguration;
 
     onCreateNightModeConfiguration = ConfigurationUtil.getNightModeConfiguration(activity);
+    onCreateAppColorTheme          = SignalStore.settings().getAppColorTheme();
     onCreateOledBlackMode          = SignalStore.settings().isOledBlackModeEnabled();
     globalNightModeConfiguration   = onCreateNightModeConfiguration;
 
@@ -42,9 +48,10 @@ public class DynamicTheme {
 
   public void onResume(@NonNull Activity activity) {
     boolean nightModeChanged = onCreateNightModeConfiguration != ConfigurationUtil.getNightModeConfiguration(activity);
+    boolean colorThemeChanged = !Objects.equals(onCreateAppColorTheme, SignalStore.settings().getAppColorTheme());
     boolean oledChanged      = onCreateOledBlackMode != SignalStore.settings().isOledBlackModeEnabled();
 
-    if (nightModeChanged || oledChanged) {
+    if (nightModeChanged || colorThemeChanged || oledChanged) {
       Log.d(TAG, "Theme configuration changed: nightMode=" + nightModeChanged + ", oled=" + oledChanged);
       CachedInflater.from(activity).clear();
       activity.recreate();
@@ -56,6 +63,41 @@ public class DynamicTheme {
   }
 
   public static void applySecurityThemeOverlay(@NonNull Activity activity) {
+    String colorTheme = SignalStore.settings().getAppColorTheme();
+    if ("material_you".equals(colorTheme) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      DynamicColors.applyToActivityIfAvailable(activity);
+    } else {
+      int overlayStyle;
+      switch (colorTheme) {
+        case "midnight_cyan":
+          overlayStyle = R.style.ThemeOverlay_SecureSignal_MidnightCyan;
+          break;
+        case "tactical_amber":
+          overlayStyle = R.style.ThemeOverlay_SecureSignal_TacticalAmber;
+          break;
+        case "crimson_ops":
+          overlayStyle = R.style.ThemeOverlay_SecureSignal_CrimsonOps;
+          break;
+        case "monochrome_ghost":
+          overlayStyle = R.style.ThemeOverlay_SecureSignal_MonochromeGhost;
+          break;
+        case "nord_frost":
+          overlayStyle = R.style.ThemeOverlay_SecureSignal_NordFrost;
+          break;
+        case "dracula":
+          overlayStyle = R.style.ThemeOverlay_SecureSignal_Dracula;
+          break;
+        case "catppuccin_mocha":
+          overlayStyle = R.style.ThemeOverlay_SecureSignal_CatppuccinMocha;
+          break;
+        case "stealth_emerald":
+        default:
+          overlayStyle = R.style.ThemeOverlay_SecureSignal_StealthEmerald;
+          break;
+      }
+      activity.getTheme().applyStyle(overlayStyle, true);
+    }
+
     if (isDarkTheme(activity) && SignalStore.settings().isOledBlackModeEnabled()) {
       activity.getTheme().applyStyle(R.style.ThemeOverlay_SecureSignal_OledBlack, true);
     }

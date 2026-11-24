@@ -7,7 +7,7 @@ A hardened, de-bloated, privacy-focused custom build of **Signal-Android** (curr
 ## Key Features & Customizations
 
 ### Visual Identity & Defaults
-- **Stealth Emerald & Obsidian Theme:** Custom emerald/obsidian palette, custom geometric shield & lock adaptive launcher icon, matching splash screen, and monochrome status-bar notification icon.
+- **9 Full-Palette Themes + Visual Swatch Picker:** Choose between *Stealth Emerald*, *Midnight Cyan*, *Tactical Amber*, *Crimson Ops*, *Monochrome Ghost*, *Nord Frost*, *Dracula*, *Catppuccin Mocha*, and *Material You* (Android 12+), synced across Compose screens, legacy XML views, and default outgoing chat bubbles. Custom geometric shield & lock adaptive launcher icon, matching splash screen, and monochrome status-bar notification icon.
 - **Hardened Fresh-Install Defaults:**
   - **Dark Theme** + **True OLED Pitch Black** (`#000000`) enabled by default
   - **Screen Security** (block screenshots & recent-apps preview) **ON**

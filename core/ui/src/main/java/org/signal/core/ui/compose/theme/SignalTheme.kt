@@ -12,6 +12,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.Hyphens
@@ -21,6 +22,7 @@ import org.signal.core.ui.CoreUiDependencies
 import org.signal.core.ui.compose.ProvideIncognitoKeyboard
 
 val LocalOledBlackModeEnabled = staticCompositionLocalOf { false }
+val LocalAppColorTheme = staticCompositionLocalOf { AppColorTheme.STEALTH_EMERALD }
 
 /**
  * Headings and labels hyphenate a word too long for its line, rather than breaking it at an arbitrary letter. This also
@@ -236,32 +238,37 @@ fun SignalTheme(
   isDarkMode: Boolean = LocalConfiguration.current.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES,
   incognitoKeyboardEnabled: Boolean = CoreUiDependencies.isIncognitoKeyboardEnabled,
   oledBlackModeEnabled: Boolean = CoreUiDependencies.isOledBlackModeEnabled,
+  appColorTheme: AppColorTheme = AppColorTheme.fromId(CoreUiDependencies.appColorTheme),
   content: @Composable () -> Unit
 ) {
+  val context = LocalContext.current
+  val activeColorScheme = appColorTheme.toColorScheme(context, isDarkMode, oledBlackModeEnabled)
   val extendedColors = when {
     isDarkMode && oledBlackModeEnabled -> oledDarkExtendedColors
-    isDarkMode -> darkExtendedColors
-    else -> lightExtendedColors
-  }
-  val activeDarkColorScheme = if (oledBlackModeEnabled) {
-    darkColorScheme.copy(
-      surface = Color.Black,
-      background = Color.Black,
-      surfaceVariant = Color(0xFF0A0A0D)
+    isDarkMode -> darkExtendedColors.copy(
+      colorSurface1 = appColorTheme.darkSurface,
+      colorSurface2 = appColorTheme.darkSurfaceVariant
     )
-  } else {
-    darkColorScheme
+    else -> lightExtendedColors.copy(
+      colorSurface1 = appColorTheme.lightSurface,
+      colorSurface2 = appColorTheme.lightSurfaceVariant
+    )
   }
-  val snackbarColors = if (isDarkMode) darkSnackbarColors else lightSnackbarColors
+  val snackbarColors = if (isDarkMode) {
+    darkSnackbarColors.copy(actionColor = activeColorScheme.primary, actionContentColor = activeColorScheme.primary)
+  } else {
+    lightSnackbarColors.copy(actionColor = activeColorScheme.primary, actionContentColor = activeColorScheme.primary)
+  }
 
   ProvideIncognitoKeyboard(enabled = incognitoKeyboardEnabled) {
     CompositionLocalProvider(
       LocalExtendedColors provides extendedColors,
       LocalSnackbarColors provides snackbarColors,
-      LocalOledBlackModeEnabled provides (isDarkMode && oledBlackModeEnabled)
+      LocalOledBlackModeEnabled provides (isDarkMode && oledBlackModeEnabled),
+      LocalAppColorTheme provides appColorTheme
     ) {
       MaterialTheme(
-        colorScheme = if (isDarkMode) activeDarkColorScheme else lightColorScheme,
+        colorScheme = activeColorScheme,
         typography = typography,
         content = content
       )

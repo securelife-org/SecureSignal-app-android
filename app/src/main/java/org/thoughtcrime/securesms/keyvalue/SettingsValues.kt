@@ -49,6 +49,7 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
 
     const val THEME = "settings.theme"
     const val OLED_BLACK_MODE_ENABLED = "settings.oled_black_mode_enabled"
+    const val APP_COLOR_THEME = "settings.app_color_theme"
     const val SENDER_NAME_FORMAT = "settings.sender_name_format"
     const val DISGUISED_NOTIFICATION_TITLE = "settings.message.notification.disguised.title"
     const val DISGUISED_NOTIFICATION_BODY = "settings.message.notification.disguised.body"
@@ -166,6 +167,7 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
       THREAD_TRIM_ENABLED,
       THEME,
       OLED_BLACK_MODE_ENABLED,
+      APP_COLOR_THEME,
       SENDER_NAME_FORMAT,
       DISGUISED_NOTIFICATION_TITLE,
       DISGUISED_NOTIFICATION_BODY,
@@ -367,6 +369,13 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
       configurationSettingChanged.postValue(THEME)
     }
 
+
+  var appColorTheme: String
+    get() = getNonNullString(APP_COLOR_THEME, "stealth_emerald")
+    set(value) {
+      putString(APP_COLOR_THEME, value)
+      configurationSettingChanged.postValue(APP_COLOR_THEME)
+    }
 
   var isOledBlackModeEnabled: Boolean
     get() = getBoolean(OLED_BLACK_MODE_ENABLED, true)

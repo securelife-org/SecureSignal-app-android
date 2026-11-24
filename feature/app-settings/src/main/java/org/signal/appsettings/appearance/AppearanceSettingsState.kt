@@ -5,13 +5,17 @@
 
 package org.signal.appsettings.appearance
 
+import org.signal.core.ui.compose.theme.AppColorTheme
+
 /**
  * Everything [AppearanceSettingsScreen] needs to render.
  */
 data class AppearanceSettingsState(
   val language: String = "zz",
-  val theme: Theme = Theme.SYSTEM,
-  val isOledBlackModeEnabled: Boolean = false,
+  val theme: Theme = Theme.DARK,
+  val appColorTheme: AppColorTheme = AppColorTheme.STEALTH_EMERALD,
+  val isOledBlackModeEnabled: Boolean = true,
+  val isMaterialYouSupported: Boolean = true,
   val senderNameFormat: SenderNameFormat = SenderNameFormat.DEFAULT,
   val messageFontSize: Int = 16,
   val isCompactNavigationBar: Boolean = false,
@@ -23,6 +27,9 @@ data class AppearanceSettingsState(
   /** The themes the user can choose from. Following the system theme needs OS support. */
   val availableThemes: List<Theme>
     get() = if (isSystemThemeAvailable) Theme.entries else Theme.entries - Theme.SYSTEM
+
+  val availableAppColorThemes: List<AppColorTheme>
+    get() = if (isMaterialYouSupported) AppColorTheme.entries else AppColorTheme.entries - AppColorTheme.MATERIAL_YOU
 
   enum class Theme {
     SYSTEM,

@@ -25,4 +25,8 @@ object CoreUiDependenciesProvider : CoreUiDependencies.Provider {
   override fun provideIsOledBlackModeEnabled(): Boolean {
     return SignalStore.settings.isOledBlackModeEnabled
   }
+
+  override fun provideAppColorTheme(): String {
+    return SignalStore.settings.appColorTheme
+  }
 }

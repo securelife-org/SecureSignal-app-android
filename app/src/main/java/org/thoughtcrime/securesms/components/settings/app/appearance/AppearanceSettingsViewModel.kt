@@ -59,6 +59,12 @@ class AppearanceSettingsViewModel(
         _actions.send(AppearanceSettingsAction.ApplySplashScreenTheme(event.theme))
       }
 
+      is AppearanceSettingsEvent.AppColorThemeSelected -> {
+        AppearanceSettingsRepository.setAppColorTheme(event.appColorTheme)
+        _state.update { it.copy(appColorTheme = event.appColorTheme) }
+        _actions.send(AppearanceSettingsAction.RecreateTheme)
+      }
+
       is AppearanceSettingsEvent.OledBlackModeToggled -> {
         AppearanceSettingsRepository.setOledBlackModeEnabled(event.enabled)
         _state.update { it.copy(isOledBlackModeEnabled = event.enabled) }
@@ -102,7 +108,9 @@ class AppearanceSettingsViewModel(
     return AppearanceSettingsState(
       language = AppearanceSettingsRepository.getLanguage(),
       theme = AppearanceSettingsRepository.getTheme(),
+      appColorTheme = AppearanceSettingsRepository.getAppColorTheme(),
       isOledBlackModeEnabled = AppearanceSettingsRepository.isOledBlackModeEnabled(),
+      isMaterialYouSupported = AppearanceSettingsRepository.isMaterialYouSupported(),
       senderNameFormat = AppearanceSettingsRepository.getSenderNameFormat(),
       messageFontSize = AppearanceSettingsRepository.getMessageFontSize(),
       isCompactNavigationBar = AppearanceSettingsRepository.isCompactNavigationBar(),

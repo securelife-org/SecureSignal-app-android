@@ -5,6 +5,8 @@
 
 package org.signal.appsettings.appearance
 
+import org.signal.core.ui.compose.theme.AppColorTheme
+
 /**
  * Reminder that these events are logged, so don't include anything sensitive in the toString.
  */
@@ -21,6 +23,9 @@ sealed interface AppearanceSettingsEvent {
 
   /** The user picked a theme from the theme list. */
   data class ThemeSelected(val theme: AppearanceSettingsState.Theme) : AppearanceSettingsEvent
+
+  /** The user picked a color theme preset. */
+  data class AppColorThemeSelected(val appColorTheme: AppColorTheme) : AppearanceSettingsEvent
 
   /** The user toggled True OLED Pitch Black mode. */
   data class OledBlackModeToggled(val enabled: Boolean) : AppearanceSettingsEvent

@@ -7,6 +7,7 @@ package org.thoughtcrime.securesms.components.settings.app.appearance
 
 import android.os.Build
 import org.signal.appsettings.appearance.AppearanceSettingsState
+import org.signal.core.ui.compose.theme.AppColorTheme
 import org.signal.core.util.AppUtil
 import org.signal.storage.keyvalue.PlainTextKeyValueStore
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -34,6 +35,14 @@ object AppearanceSettingsRepository {
   fun setTheme(theme: AppearanceSettingsState.Theme) {
     SignalStore.settings.theme = theme.toSettingsTheme()
   }
+
+  fun getAppColorTheme(): AppColorTheme = AppColorTheme.fromId(SignalStore.settings.appColorTheme)
+
+  fun setAppColorTheme(theme: AppColorTheme) {
+    SignalStore.settings.appColorTheme = theme.id
+  }
+
+  fun isMaterialYouSupported(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
   fun isOledBlackModeEnabled(): Boolean = SignalStore.settings.isOledBlackModeEnabled
 

@@ -1,6 +1,8 @@
 package org.thoughtcrime.securesms.conversation.colors
 
 import androidx.compose.ui.graphics.toArgb
+import org.signal.core.ui.CoreUiDependencies
+import org.signal.core.ui.compose.theme.AppColorTheme
 import org.signal.core.ui.compose.theme.NameColors
 
 /**
@@ -163,7 +165,11 @@ object ChatColorsPalette {
     // endregion
 
     @JvmStatic
-    val default = ULTRAMARINE
+    val default: ChatColors
+      get() = ChatColors.forColor(
+        ChatColors.Id.BuiltIn,
+        AppColorTheme.fromId(CoreUiDependencies.appColorTheme).bubbleAccentArgb
+      )
 
     /*
      * If updating this list of colors, make sure to update the backup import/export colors as well.

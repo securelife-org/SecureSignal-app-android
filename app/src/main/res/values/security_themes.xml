@@ -1,11 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  ~ Copyright 2026 Signal Messenger, LLC
-  ~ SPDX-License-Identifier: AGPL-3.0-only
-  -->
-
 <resources>
     <style name="ThemeOverlay.SecureSignal" parent="" />
+
+    <style name="ThemeOverlay.SecureSignal.StealthEmerald" parent="ThemeOverlay.SecureSignal">
+        <item name="colorPrimary">#00E676</item>
+        <item name="colorPrimaryDark">#00A846</item>
+        <item name="colorAccent">#00E676</item>
+        <item name="colorControlActivated">#00E676</item>
+        <item name="colorSecondary">#00C853</item>
+    </style>
+
+    <style name="ThemeOverlay.SecureSignal.MidnightCyan" parent="ThemeOverlay.SecureSignal">
+        <item name="colorPrimary">#00E5FF</item>
+        <item name="colorPrimaryDark">#00838F</item>
+        <item name="colorAccent">#00E5FF</item>
+        <item name="colorControlActivated">#00E5FF</item>
+        <item name="colorSecondary">#00B8D4</item>
+    </style>
+
+    <style name="ThemeOverlay.SecureSignal.TacticalAmber" parent="ThemeOverlay.SecureSignal">
+        <item name="colorPrimary">#FFB300</item>
+        <item name="colorPrimaryDark">#B26A00</item>
+        <item name="colorAccent">#FFB300</item>
+        <item name="colorControlActivated">#FFB300</item>
+        <item name="colorSecondary">#FF8F00</item>
+    </style>
+
+    <style name="ThemeOverlay.SecureSignal.CrimsonOps" parent="ThemeOverlay.SecureSignal">
+        <item name="colorPrimary">#FF5252</item>
+        <item name="colorPrimaryDark">#C62828</item>
+        <item name="colorAccent">#FF5252</item>
+        <item name="colorControlActivated">#FF5252</item>
+        <item name="colorSecondary">#D32F2F</item>
+    </style>
+
+    <style name="ThemeOverlay.SecureSignal.MonochromeGhost" parent="ThemeOverlay.SecureSignal">
+        <item name="colorPrimary">#FFFFFF</item>
+        <item name="colorPrimaryDark">#1A1A1A</item>
+        <item name="colorAccent">#E0E0E0</item>
+        <item name="colorControlActivated">#FFFFFF</item>
+        <item name="colorSecondary">#BDBDBD</item>
+    </style>
+
+    <style name="ThemeOverlay.SecureSignal.NordFrost" parent="ThemeOverlay.SecureSignal">
+        <item name="colorPrimary">#88C0D0</item>
+        <item name="colorPrimaryDark">#5E81AC</item>
+        <item name="colorAccent">#88C0D0</item>
+        <item name="colorControlActivated">#88C0D0</item>
+        <item name="colorSecondary">#81A1C1</item>
+    </style>
+
+    <style name="ThemeOverlay.SecureSignal.Dracula" parent="ThemeOverlay.SecureSignal">
+        <item name="colorPrimary">#BD93F9</item>
+        <item name="colorPrimaryDark">#7C4DFF</item>
+        <item name="colorAccent">#BD93F9</item>
+        <item name="colorControlActivated">#BD93F9</item>
+        <item name="colorSecondary">#FF79C6</item>
+    </style>
+
+    <style name="ThemeOverlay.SecureSignal.CatppuccinMocha" parent="ThemeOverlay.SecureSignal">
+        <item name="colorPrimary">#CBA6F7</item>
+        <item name="colorPrimaryDark">#8839EF</item>
+        <item name="colorAccent">#CBA6F7</item>
+        <item name="colorControlActivated">#CBA6F7</item>
+        <item name="colorSecondary">#F5C2E7</item>
+    </style>
 
     <style name="ThemeOverlay.SecureSignal.OledBlack" parent="ThemeOverlay.SecureSignal">
         <item name="android:windowBackground">#000000</item>

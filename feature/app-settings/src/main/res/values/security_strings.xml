@@ -119,4 +119,16 @@
     <string name="PrivacySettingsScreen__duress_pin_clear">Clear PIN</string>
     <string name="PrivacySettingsScreen__metadata_strip_info">Outgoing media metadata</string>
     <string name="PrivacySettingsScreen__metadata_strip_info_summary">Photos and videos sent as media automatically strip EXIF, GPS, and camera metadata</string>
+
+    <!-- Multi-Theme System -->
+    <string name="preferences__color_theme_section">Color theme</string>
+    <string name="app_theme_stealth_emerald">Stealth Emerald</string>
+    <string name="app_theme_midnight_cyan">Midnight Cyan</string>
+    <string name="app_theme_tactical_amber">Tactical Amber</string>
+    <string name="app_theme_crimson_ops">Crimson Ops</string>
+    <string name="app_theme_monochrome_ghost">Monochrome Ghost</string>
+    <string name="app_theme_nord_frost">Nord Frost</string>
+    <string name="app_theme_dracula">Dracula</string>
+    <string name="app_theme_catppuccin_mocha">Catppuccin Mocha</string>
+    <string name="app_theme_material_you">Material You</string>
 </resources>
