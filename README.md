@@ -114,9 +114,8 @@ app/build/outputs/apk/playProd/release/SecureSignal-<version>-arm64-v8a.apk
 - **In-App Behavior:** Mandatory update prompt on startup when a newer `versionCode` is published (fails open if offline), plus manual **Check for updates** in **Settings → Help/About**. Downloads `release.apk`, verifies SHA-256 against `latest.json`, and launches Android's package installer.
 - **1-Command Publish:**
   ```bash
-  ./scripts/publish_update.sh --bump --build  # bump versionCode + build + atomic upload + verify
-  ./scripts/publish_update.sh --build         # build + atomic upload + live HTTPS verify
-  ./scripts/publish_update.sh           # upload existing release build
+  ./scripts/publish_update.sh                 # bump versionCode + build + atomic upload + verify (all-in-one)
+  ./scripts/publish_update.sh --no-bump --no-build  # upload existing release build only
   ```
 
 ## Installing & Upgrading

@@ -4,15 +4,18 @@ set -euo pipefail
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_DIR"
 
-BUILD_FIRST=false
-BUMP_HOTFIX=false
+# Default: bump versionCode + build + atomic publish + verify in one command.
+BUMP_HOTFIX=true
+BUILD_FIRST=true
 
 for arg in "$@"; do
   case "$arg" in
-    --build) BUILD_FIRST=true ;;
-    --bump)  BUMP_HOTFIX=true ;;
+    --no-bump)  BUMP_HOTFIX=false ;;
+    --no-build) BUILD_FIRST=false ;;
+    --bump)     BUMP_HOTFIX=true ;;
+    --build)    BUILD_FIRST=true ;;
     *)
-      echo "Usage: $0 [--bump] [--build]" >&2
+      echo "Usage: $0 [--no-bump] [--no-build]" >&2
       exit 1
       ;;
   esac
@@ -49,7 +52,7 @@ META_FILE="$RELEASE_DIR/output-metadata.json"
 APK_FILE="$(ls -1 "$RELEASE_DIR"/SecureSignal-*-arm64-v8a.apk | head -n 1)"
 
 if [[ ! -f "$META_FILE" || ! -f "$APK_FILE" ]]; then
-  echo "[publish] ERROR: Missing $META_FILE or release APK. Run with --build first." >&2
+  echo "[publish] ERROR: Missing $META_FILE or release APK." >&2
   exit 1
 fi
 
