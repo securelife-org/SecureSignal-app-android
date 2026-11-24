@@ -66,7 +66,7 @@ fun PasskeySetupScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.PasskeySetupScreen__passkeys),
     onNavigationClick = { onEvent(PasskeySetupEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
     snackbarHost = {
       Snackbars.Host(

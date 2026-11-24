@@ -72,7 +72,7 @@ fun ChatLengthLimitSettingsScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.preferences__conversation_length_limit),
     onNavigationClick = { onEvent(ChatLengthLimitSettingsEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
     modifier = modifier
   ) { contentPadding ->

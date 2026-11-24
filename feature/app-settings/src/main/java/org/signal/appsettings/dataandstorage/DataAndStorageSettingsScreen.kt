@@ -62,7 +62,7 @@ fun DataAndStorageSettingsScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.preferences__data_and_storage),
     onNavigationClick = { onEvent(DataAndStorageSettingsEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
     modifier = modifier,
     expandableTitle = true

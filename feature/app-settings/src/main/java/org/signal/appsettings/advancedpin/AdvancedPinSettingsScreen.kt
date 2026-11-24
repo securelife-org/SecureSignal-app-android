@@ -46,7 +46,7 @@ fun AdvancedPinSettingsScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.preferences__advanced_pin_settings_title),
     onNavigationClick = { onEvent(AdvancedPinSettingsEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
     snackbarHost = {
       Snackbars.Host(

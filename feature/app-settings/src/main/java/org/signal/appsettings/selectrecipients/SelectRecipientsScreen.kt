@@ -52,7 +52,7 @@ fun SelectRecipientsScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.SelectRecipientsScreen__allowed_notifications),
     onNavigationClick = { onEvent(SelectRecipientsEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     modifier = modifier
   ) { contentPadding ->
     Box(

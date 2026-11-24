@@ -111,8 +111,8 @@ object Dialogs {
   const val TEST_TAG_TIME_PICKER_DIAL = "time-picker-dial"
 
   object Defaults {
-    val shape: Shape @Composable get() = RoundedCornerShape(28.dp)
-    val containerColor: Color @Composable get() = SignalTheme.colors.colorSurface1
+    val shape: Shape @Composable get() = RoundedCornerShape(16.dp)
+    val containerColor: Color @Composable get() = IosColors.sheetContainer()
     val iconContentColor: Color @Composable get() = MaterialTheme.colorScheme.onSurface
     val titleContentColor: Color @Composable get() = MaterialTheme.colorScheme.onSurface
     val textContentColor: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant

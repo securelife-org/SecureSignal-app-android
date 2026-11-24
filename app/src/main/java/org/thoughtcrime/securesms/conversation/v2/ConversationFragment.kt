@@ -2293,7 +2293,7 @@ class ConversationFragment :
 
   private fun updateNavigationIconForNormal(isFullScreenPane: Boolean) {
     if (!resources.isSplitPane() || isFullScreenPane) {
-      binding.toolbar.setNavigationIcon(CoreUiR.drawable.symbol_arrow_start_24)
+      binding.toolbar.setNavigationIcon(CoreUiR.drawable.symbol_chevron_left_ios_24)
       binding.toolbar.navigationIcon?.setTint(
         ContextCompat.getColor(
           requireContext(),

@@ -69,7 +69,7 @@ fun UsernameLinkQrColorPickerScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.UsernameLinkSettings_color_picker_app_bar_title),
     onNavigationClick = { onEvent(UsernameLinkQrColorPickerEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
     modifier = modifier
   ) { contentPadding ->

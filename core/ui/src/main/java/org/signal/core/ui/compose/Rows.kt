@@ -395,16 +395,10 @@ object Rows {
             modifier = Modifier.minimumInteractiveComponentSize()
           )
         } else {
-          Switch(
+          IosSwitch(
             checked = state.checked,
             enabled = state.enabled,
-            onCheckedChange = state.onCheckChanged,
-            colors = SwitchDefaults.colors(
-              checkedTrackColor = MaterialTheme.colorScheme.primary,
-              uncheckedBorderColor = MaterialTheme.colorScheme.outline,
-              uncheckedIconColor = MaterialTheme.colorScheme.outline,
-              uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
-            )
+            onCheckedChange = state.onCheckChanged
           )
         }
       }
@@ -428,7 +422,8 @@ object Rows {
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     onDisabledClick: (() -> Unit)? = null,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    showChevron: Boolean = false
   ) {
     TextRow(
       text = remember(text) { text?.let { AnnotatedString(text) } },
@@ -440,7 +435,8 @@ object Rows {
       onClick = onClick,
       onLongClick = onLongClick,
       onDisabledClick = onDisabledClick,
-      enabled = enabled
+      enabled = enabled,
+      showChevron = showChevron
     )
   }
 
@@ -458,7 +454,8 @@ object Rows {
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     onDisabledClick: (() -> Unit)? = null,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    showChevron: Boolean = false
   ) {
     TextRow(
       text = {
@@ -468,6 +465,10 @@ object Rows {
           textColor = foregroundTint,
           enabled = enabled
         )
+        if (showChevron) {
+          Spacer(modifier = Modifier.width(8.dp))
+          IosChevron()
+        }
       },
       icon = if (icon != null) {
         {

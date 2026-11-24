@@ -78,7 +78,7 @@ fun TotpSetupScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.TotpSetupScreen__set_up_your_authenticator_app),
     onNavigationClick = { onEvent(TotpSetupEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
     snackbarHost = {
       Snackbars.Host(

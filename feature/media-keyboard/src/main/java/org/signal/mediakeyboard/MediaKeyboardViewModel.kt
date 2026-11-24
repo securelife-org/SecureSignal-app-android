@@ -61,7 +61,7 @@ class MediaKeyboardViewModel(
   ) {
     when (event) {
       is MediaKeyboardScreenEvents.Initialize -> {
-        val offered = MediaKeyboardTab.entries.filter { it != MediaKeyboardTab.GIF || RemoteConfig.gifSearchAvailable }
+        val offered = MediaKeyboardTab.entries.filter { it != MediaKeyboardTab.GIF }
         stateEmitter(state.copy(offeredTabs = offered, initialized = true))
       }
       is MediaKeyboardScreenEvents.TabSelected -> {

@@ -95,14 +95,19 @@ object TransitionSpecs {
    * @param pop reverses the direction, for navigating back.
    */
   fun paneShift(density: Density, layoutDirection: LayoutDirection, pop: Boolean = false): ContentTransform {
-    val offset = with(density) { PANE_SHIFT_OFFSET.roundToPx() }
     val direction = if (layoutDirection == LayoutDirection.Rtl) -1 else 1
-    val sign = if (pop) -1 else 1
-    val slideSpec = paneShiftSpec<IntOffset>()
-    val fadeSpec = paneShiftSpec<Float>()
+    val slideSpec: FiniteAnimationSpec<IntOffset> = tween(durationMillis = 300, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f))
+    val fadeSpec: FiniteAnimationSpec<Float> = tween(durationMillis = 300, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f))
 
-    return slideInHorizontally(animationSpec = slideSpec) { offset * sign * direction } + fadeIn(animationSpec = fadeSpec) togetherWith
-      slideOutHorizontally(animationSpec = slideSpec) { -offset * sign * direction } + fadeOut(animationSpec = fadeSpec)
+    return if (!pop) {
+      slideInHorizontally(animationSpec = slideSpec) { fullWidth -> fullWidth * direction } togetherWith
+        slideOutHorizontally(animationSpec = slideSpec) { fullWidth -> -(fullWidth * 28 / 100) * direction } +
+        fadeOut(animationSpec = fadeSpec, targetAlpha = 0.85f)
+    } else {
+      slideInHorizontally(animationSpec = slideSpec) { fullWidth -> -(fullWidth * 28 / 100) * direction } +
+        fadeIn(animationSpec = fadeSpec, initialAlpha = 0.85f) togetherWith
+        slideOutHorizontally(animationSpec = slideSpec) { fullWidth -> fullWidth * direction }
+    }
   }
 
   /**

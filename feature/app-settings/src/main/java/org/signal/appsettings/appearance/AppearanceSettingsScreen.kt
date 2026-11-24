@@ -104,7 +104,7 @@ fun AppearanceSettingsScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.preferences__appearance),
     onNavigationClick = { onEvent(AppearanceSettingsEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     modifier = modifier,
     expandableTitle = true
   ) { paddingValues ->

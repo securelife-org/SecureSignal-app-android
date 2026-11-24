@@ -33,6 +33,7 @@ class BadgeImageView @JvmOverloads constructor(
     }
 
     isClickable = false
+    visibility = GONE
   }
 
   constructor(context: Context, badgeImageSize: BadgeImageSize) : this(context) {
@@ -73,6 +74,8 @@ class BadgeImageView @JvmOverloads constructor(
   }
 
   fun setBadge(badge: Badge?, requestManager: RequestManager) {
+    visibility = GONE
+    return
     if (badge != null) {
       requestManager
         .load(badge)

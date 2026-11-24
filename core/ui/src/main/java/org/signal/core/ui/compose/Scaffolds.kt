@@ -8,6 +8,7 @@ package org.signal.core.ui.compose
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -309,16 +310,19 @@ object Scaffolds {
     actions: @Composable RowScope.() -> Unit = {},
     scrollBehavior: TopAppBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
   ) {
-    TopAppBar(
-      title = { titleContent(scrollBehavior.state.contentOffset, title) },
-      navigationIcon = navigationIconContent,
-      scrollBehavior = scrollBehavior,
-      colors = TopAppBarDefaults.topAppBarColors(
-        containerColor = containerColor,
-        scrolledContainerColor = SignalTheme.colors.colorSurface2
-      ),
-      actions = actions
-    )
+    Column {
+      TopAppBar(
+        title = { titleContent(scrollBehavior.state.contentOffset, title) },
+        navigationIcon = navigationIconContent,
+        scrollBehavior = scrollBehavior,
+        colors = TopAppBarDefaults.topAppBarColors(
+          containerColor = containerColor,
+          scrolledContainerColor = containerColor
+        ),
+        actions = actions
+      )
+      IosHairlineDivider()
+    }
   }
 
   /**
@@ -344,7 +348,7 @@ object Scaffolds {
         DefaultTopAppBar(
           title = if (!isSplitPane) title else "",
           titleContent = { _, titleText -> Text(text = titleText, style = MaterialTheme.typography.titleLarge) },
-          navigationIcon = SignalIcons.ArrowStart.imageVector,
+          navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
           navigationContentDescription = stringResource(R.string.DefaultTopAppBar__navigate_up_content_description),
           onNavigationClick = onNavigateUpClick,
           actions = { topAppBarActions() }

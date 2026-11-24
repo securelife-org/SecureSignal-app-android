@@ -117,7 +117,7 @@ fun PrivacySettingsScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.PrivacySettingsScreen__privacy),
     onNavigationClick = { onEvent(PrivacySettingsEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
     snackbarHost = {
       Snackbars.Host(
@@ -468,17 +468,6 @@ private fun IncognitoKeyboardDisclaimer(onEvent: (PrivacySettingsEvent) -> Unit)
   Text(
     text = buildAnnotatedString {
       append(stringResource(R.string.preferences__this_setting_is_not_a_guarantee))
-      append(" ")
-
-      withLink(
-        LinkAnnotation.Clickable(
-          tag = "learn-more",
-          styles = TextLinkStyles(style = SpanStyle(color = MaterialTheme.colorScheme.onSurface)),
-          linkInteractionListener = { onEvent(PrivacySettingsEvent.IncognitoKeyboardLearnMoreClicked) }
-        )
-      ) {
-        append(stringResource(R.string.PrivacySettingsScreen__learn_more))
-      }
     },
     style = MaterialTheme.typography.bodyMedium,
     color = MaterialTheme.colorScheme.onSurfaceVariant,

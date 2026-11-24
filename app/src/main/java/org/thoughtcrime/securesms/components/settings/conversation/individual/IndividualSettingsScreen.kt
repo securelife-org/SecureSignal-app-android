@@ -88,7 +88,7 @@ fun IndividualSettingsScreen(
         subhead = state.recipient.combinedAboutAndEmoji,
         showVerifiedBadge = state.recipient.showVerified,
         showSystemContactBadge = state.recipient.isSystemContact,
-        badges = state.recipient.badges,
+        badges = emptyList(),
         onAvatarClick = { onEvent(IndividualSettingsEvent.AvatarClicked) },
         onBadgeClick = { onEvent(IndividualSettingsEvent.BadgeClicked(it)) },
         onNameClick = { onEvent(IndividualSettingsEvent.HeadlineClicked) },
@@ -236,7 +236,7 @@ private fun LazyListScope.badgeSection(
 
   item {
     BadgeRow(
-      badges = state.recipient.badges,
+      badges = emptyList(),
       onBadgeClick = { onEvent(IndividualSettingsEvent.BadgeClicked(it)) }
     )
   }

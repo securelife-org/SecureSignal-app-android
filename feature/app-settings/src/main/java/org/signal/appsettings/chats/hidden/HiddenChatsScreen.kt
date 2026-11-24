@@ -57,7 +57,7 @@ fun HiddenChatsScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.HiddenChatsScreen__title),
     onNavigationClick = { onEvent(HiddenChatsEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
     actions = {
       if (!state.isLoading && state.hiddenChats.isNotEmpty()) {

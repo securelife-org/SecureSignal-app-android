@@ -93,7 +93,7 @@ fun ScreenLockSettingsScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.preferences_app_protection__screen_lock),
     onNavigationClick = { onEvent(ScreenLockSettingsEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
     modifier = modifier
   ) { paddingValues ->

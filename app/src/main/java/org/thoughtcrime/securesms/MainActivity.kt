@@ -1131,6 +1131,17 @@ class MainActivity :
 
   inner class ToolbarCallback : MainToolbarCallback {
 
+    override fun onCameraClick() {
+      onCameraClick(toolbarViewModel.state.value.destination, false)
+    }
+
+    override fun onComposeClick() {
+      when (toolbarViewModel.state.value.destination) {
+        MainListRoute.Calls -> startActivity(NewCallActivity.createIntent(this@MainActivity))
+        else -> startActivity(NewConversationActivity.createIntent(this@MainActivity))
+      }
+    }
+
     override fun onTitleLongClick() {
       startActivity(org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity.hiddenChats(this@MainActivity))
     }

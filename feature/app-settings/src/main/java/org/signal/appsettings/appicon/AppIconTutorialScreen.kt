@@ -54,7 +54,7 @@ fun AppIconTutorialScreen(
   Scaffolds.Settings(
     title = "",
     onNavigationClick = { onEvent(AppIconTutorialEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
     modifier = modifier
   ) { contentPadding ->

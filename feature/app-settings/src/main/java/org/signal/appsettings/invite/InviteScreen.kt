@@ -58,7 +58,7 @@ fun InviteScreen(
   Scaffolds.Settings(
     title = stringResource(id = R.string.InviteScreen__invite_friends),
     onNavigationClick = { onEvent(InviteEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(id = CoreUiR.string.CloseButton__content_description),
     modifier = modifier,
     expandableTitle = true

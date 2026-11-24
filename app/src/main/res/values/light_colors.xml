@@ -214,4 +214,7 @@
     <color name="release_notes_header_background">#FFF6F7FF</color>
     <color name="release_notes_toolbar_scrolled">#FFEAEDF8</color>
     <color name="release_notes_toolbar_transparent">#00EAEDF8</color>
+    <color name="ios_hairline_divider">#FFE5E5EA</color>
+    <color name="ios_composer_fill">#FFF2F2F7</color>
+    <color name="ios_composer_stroke">#FFE5E5EA</color>
 </resources>

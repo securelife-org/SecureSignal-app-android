@@ -166,7 +166,7 @@ fun AvatarPreviewScreen(
             modifier = Modifier.testTag(AvatarPreviewTestTags.BUTTON_BACK)
           ) {
             Icon(
-              imageVector = SignalIcons.ArrowStart.imageVector,
+              imageVector = SignalIcons.ChevronLeftIos.imageVector,
               contentDescription = stringResource(CoreUiR.string.DefaultTopAppBar__navigate_up_content_description)
             )
           }

@@ -68,7 +68,7 @@ fun ManageStorageSettingsScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.preferences__storage),
     onNavigationClick = { onEvent(ManageStorageSettingsEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
     snackbarHost = {
       Snackbars.Host(

@@ -100,7 +100,7 @@ fun NotificationsSettingsScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.NotificationsSettingsScreen__notifications),
     onNavigationClick = { onEvent(NotificationsSettingsEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     snackbarHost = {
       Snackbars.Host(
         message = state.snackbar.message(),
@@ -272,7 +272,7 @@ fun NotificationsSettingsScreen(
         item {
           Rows.TextRow(
             text = stringResource(R.string.preferences__customize),
-            label = stringResource(R.string.preferences__change_sound_and_vibration),
+            label = stringResource(R.string.preferences__sound),
             enabled = messages.notificationsEnabled,
             onClick = { onEvent(NotificationsSettingsEvent.CustomizeClicked) },
             modifier = Modifier.testTag(NotificationsSettingsTestTags.ROW_CUSTOMIZE)

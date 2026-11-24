@@ -18,6 +18,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
@@ -54,6 +58,8 @@ import com.airbnb.lottie.compose.rememberLottieDynamicProperties
 import com.airbnb.lottie.compose.rememberLottieDynamicProperty
 import org.signal.core.ui.compose.DayNightPreviews
 import org.signal.core.ui.compose.Previews
+import org.signal.core.ui.compose.IosHairlineDivider
+import org.signal.core.ui.compose.theme.LocalOledBlackModeEnabled
 import org.signal.core.ui.compose.theme.SignalTheme
 import org.thoughtcrime.securesms.R
 
@@ -67,12 +73,23 @@ fun MainNavigationBar(
   state: MainNavigationBarState,
   onDestinationSelected: (MainListRoute) -> Unit
 ) {
-  NavigationBar(
-    containerColor = SignalTheme.colors.colorSurface2,
-    contentColor = MaterialTheme.colorScheme.onSurface,
-    modifier = Modifier.height(if (state.compact) 48.dp else 80.dp),
-    windowInsets = WindowInsets(0, 0, 0, 0)
-  ) {
+  val isOledBlack = LocalOledBlackModeEnabled.current
+  val barBg = if (isOledBlack) Color.Black else MaterialTheme.colorScheme.background
+  val itemColors = NavigationBarItemDefaults.colors(
+    selectedIconColor = MaterialTheme.colorScheme.primary,
+    selectedTextColor = MaterialTheme.colorScheme.primary,
+    indicatorColor = Color.Transparent,
+    unselectedIconColor = Color(0xFF8E8E93),
+    unselectedTextColor = Color(0xFF8E8E93)
+  )
+  Column(modifier = Modifier.background(barBg)) {
+    IosHairlineDivider()
+    NavigationBar(
+      containerColor = barBg,
+      contentColor = MaterialTheme.colorScheme.onSurface,
+      modifier = Modifier.height(if (state.compact) 46.dp else 58.dp),
+      windowInsets = WindowInsets(0, 0, 0, 0)
+    ) {
     state.destinations.forEach { destination ->
       val badgeCount = when (destination) {
         MainListRoute.Archive -> error("Not supported")
@@ -84,6 +101,7 @@ fun MainNavigationBar(
       val selected = state.currentListLocation == destination
       NavigationBarItem(
         selected = selected,
+        colors = itemColors,
         icon = {
           NavigationDestinationIcon(
             destination = destination,
@@ -99,6 +117,7 @@ fun MainNavigationBar(
         modifier = Modifier.drawNavigationBarBadge(count = badgeCount, compact = state.compact)
       )
     }
+  }
   }
 }
 

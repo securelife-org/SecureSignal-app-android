@@ -84,7 +84,7 @@ fun AppIconSelectionScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.preferences__app_icon),
     onNavigationClick = { onEvent(AppIconSelectionEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
     modifier = modifier,
     expandableTitle = true

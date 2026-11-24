@@ -82,7 +82,7 @@ fun ChatsSettingsScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.preferences_chats__chats),
     onNavigationClick = { onEvent(ChatsSettingsEvents.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(R.string.ChatsSettingsScreen__go_back),
     snackbarHost = {
       Snackbars.Host(snackbarHostState)

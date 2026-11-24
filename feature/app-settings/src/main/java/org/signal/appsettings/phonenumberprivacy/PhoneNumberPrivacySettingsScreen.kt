@@ -51,7 +51,7 @@ fun PhoneNumberPrivacySettingsScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.preferences_app_protection__phone_number),
     onNavigationClick = { onEvent(PhoneNumberPrivacySettingsEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     snackbarHost = {
       Snackbars.Host(
         message = state.snackbar.message(),

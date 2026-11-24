@@ -22,7 +22,12 @@ import androidx.compose.ui.tooling.preview.PreviewWrapper
 import org.signal.appsettings.AppSettingsLazyColumn
 import org.signal.appsettings.R
 import org.signal.core.ui.compose.DayNightPreviews
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.dp
 import org.signal.core.ui.compose.Dividers
+import org.signal.core.ui.compose.IosGroupedSection
+import org.signal.core.ui.compose.IosHairlineDivider
 import org.signal.core.ui.compose.Rows
 import org.signal.core.ui.compose.Rows.TextAndLabel
 import org.signal.core.ui.compose.Scaffolds
@@ -54,7 +59,7 @@ fun HelpSettingsScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.preferences__help),
     onNavigationClick = { onEvent(HelpSettingsEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
     snackbarHost = {
       Snackbars.Host(
@@ -70,36 +75,29 @@ fun HelpSettingsScreen(
       modifier = Modifier.testTag(HelpSettingsTestTags.SCROLLER)
     ) {
       item {
-        Rows.TextRow(
-          text = stringResource(R.string.HelpSettingsFragment__version),
-          label = state.versionName,
-          onLongClick = { onEvent(HelpSettingsEvent.VersionLongClicked) },
-          modifier = Modifier.testTag(HelpSettingsTestTags.ROW_VERSION)
-        )
-      }
-
-      item {
-        Rows.TextRow(
-          text = stringResource(R.string.HelpSettingsFragment__check_for_updates),
-          label = state.versionName.takeIf { it.isNotBlank() }?.let { "v$it" },
-          onClick = { onEvent(HelpSettingsEvent.CheckForUpdatesClicked) }
-        )
-      }
-
-      item {
-        Rows.TextRow(
-          text = stringResource(R.string.HelpSettingsFragment__debug_log),
-          onClick = { onEvent(HelpSettingsEvent.DebugLogClicked) },
-          modifier = Modifier.testTag(HelpSettingsTestTags.ROW_DEBUG_LOG)
-        )
-      }
-
-      item {
-        Rows.TextRow(
-          text = stringResource(R.string.HelpSettingsFragment__licenses),
-          onClick = { onEvent(HelpSettingsEvent.LicensesClicked) },
-          modifier = Modifier.testTag(HelpSettingsTestTags.ROW_LICENSES)
-        )
+        Spacer(modifier = Modifier.height(8.dp))
+        IosGroupedSection {
+          Rows.TextRow(
+            text = stringResource(R.string.HelpSettingsFragment__version),
+            label = state.versionName,
+            onLongClick = { onEvent(HelpSettingsEvent.VersionLongClicked) },
+            modifier = Modifier.testTag(HelpSettingsTestTags.ROW_VERSION)
+          )
+          IosHairlineDivider(startIndent = 16.dp)
+          Rows.TextRow(
+            text = stringResource(R.string.HelpSettingsFragment__check_for_updates),
+            label = state.versionName.takeIf { it.isNotBlank() }?.let { "v$it" },
+            onClick = { onEvent(HelpSettingsEvent.CheckForUpdatesClicked) },
+            showChevron = true
+          )
+          IosHairlineDivider(startIndent = 16.dp)
+          Rows.TextRow(
+            text = stringResource(R.string.HelpSettingsFragment__licenses),
+            onClick = { onEvent(HelpSettingsEvent.LicensesClicked) },
+            showChevron = true,
+            modifier = Modifier.testTag(HelpSettingsTestTags.ROW_LICENSES)
+          )
+        }
       }
 
       item {
@@ -128,8 +126,7 @@ private fun LegalNotice() {
     TextAndLabel(
       label = listOf(
         stringResource(R.string.HelpFragment__copyright_signal_messenger),
-        stringResource(R.string.HelpFragment__licenced_under_the_agplv3),
-        stringResource(R.string.HelpSettingsFragment__signal_is_a_501c3)
+        stringResource(R.string.HelpFragment__licenced_under_the_agplv3)
       ).joinToString("\n")
     )
   }

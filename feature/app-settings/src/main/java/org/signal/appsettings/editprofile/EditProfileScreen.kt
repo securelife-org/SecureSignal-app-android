@@ -100,7 +100,7 @@ fun EditProfileScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.EditProfileScreen__profile),
     onNavigationClick = { onEvent(EditProfileEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     snackbarHost = {
       Snackbars.Host(
         message = state.snackbar.message(),

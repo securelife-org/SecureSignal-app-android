@@ -22,6 +22,9 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -39,7 +42,9 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -74,6 +79,8 @@ import org.signal.core.ui.compose.DayNightPreviews
 import org.signal.core.ui.compose.DropdownMenus
 import org.signal.core.ui.compose.IconButtons
 import org.signal.core.ui.compose.Previews
+import org.signal.core.ui.compose.IosColors
+import org.signal.core.ui.compose.IosHairlineDivider
 import org.signal.core.ui.compose.SignalIcons
 import org.signal.core.ui.compose.TextFields
 import org.signal.core.ui.compose.Tooltips
@@ -93,6 +100,8 @@ import org.signal.core.ui.R as CoreUiR
 
 interface MainToolbarCallback {
   fun onTitleLongClick() = Unit
+  fun onCameraClick() = Unit
+  fun onComposeClick() = Unit
   fun onNewGroupClick()
   fun onClearPassphraseClick()
   fun onMarkReadClick()
@@ -388,10 +397,12 @@ private fun PrimaryToolbar(
   enabled: Boolean = true,
   onSearchButtonPositioned: (Float) -> Unit
 ) {
-  TopAppBar(
-    colors = TopAppBarDefaults.topAppBarColors(
-      containerColor = state.toolbarColor ?: MaterialTheme.colorScheme.surface
-    ),
+  val barContainerColor = state.toolbarColor ?: MaterialTheme.colorScheme.background
+  Column(modifier = Modifier.background(barContainerColor)) {
+    CenterAlignedTopAppBar(
+      colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+        containerColor = barContainerColor
+      ),
     navigationIcon = {
       val contentDescription = stringResource(R.string.conversation_list_settings_shortcut)
       Box(
@@ -463,16 +474,22 @@ private fun PrimaryToolbar(
         }
       }
 
-      IconButtons.IconButton(
-        onClick = callback::onSearchClick,
-        modifier = Modifier.onPlaced {
-          onSearchButtonPositioned(it.positionInWindow().x + (it.size.width / 2f))
+      if (state.destination == MainListRoute.Chats) {
+        IconButtons.IconButton(onClick = callback::onCameraClick) {
+          Icon(
+            painter = painterResource(R.drawable.ic_camera_outline_24),
+            contentDescription = "Camera"
+          )
         }
-      ) {
-        Icon(
-          imageVector = SignalIcons.Search.imageVector,
-          contentDescription = stringResource(R.string.conversation_list_search_description)
-        )
+      }
+
+      if (state.destination == MainListRoute.Chats || state.destination == MainListRoute.Calls) {
+        IconButtons.IconButton(onClick = callback::onComposeClick) {
+          Icon(
+            painter = painterResource(R.drawable.ic_compose_24),
+            contentDescription = "New message"
+          )
+        }
       }
 
       val controller = remember { DropdownMenus.MenuController() }
@@ -496,6 +513,41 @@ private fun PrimaryToolbar(
       }
     }
   )
+
+    if (enabled && (state.destination == MainListRoute.Chats || state.destination == MainListRoute.Calls)) {
+      Box(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(start = 16.dp, end = 16.dp, bottom = 10.dp)
+          .height(38.dp)
+          .clip(RoundedCornerShape(12.dp))
+          .background(IosColors.secondaryFill())
+          .onPlaced {
+            onSearchButtonPositioned(it.positionInWindow().x + (it.size.width / 2f))
+          }
+          .clickable(onClick = callback::onSearchClick)
+          .padding(horizontal = 12.dp),
+        contentAlignment = Alignment.CenterStart
+      ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+          Icon(
+            imageVector = SignalIcons.Search.imageVector,
+            contentDescription = null,
+            tint = Color(0xFF8E8E93),
+            modifier = Modifier.size(18.dp)
+          )
+          Spacer(modifier = Modifier.width(8.dp))
+          Text(
+            text = stringResource(state.searchHint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color(0xFF8E8E93)
+          )
+        }
+      }
+    }
+
+    IosHairlineDivider()
+  }
 }
 
 @Composable

@@ -72,7 +72,7 @@ fun DeleteAccountWithNumberScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.preferences__delete_account),
     onNavigationClick = { onEvent(DeleteAccountEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
     snackbarHost = {
       Snackbars.Host(

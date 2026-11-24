@@ -105,7 +105,7 @@ fun UsernameEditScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.UsernameEditFragment_username),
     onNavigationClick = { onEvent(UsernameEditEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     snackbarHost = {
       Snackbars.Host(
         message = state.snackbar.message(),

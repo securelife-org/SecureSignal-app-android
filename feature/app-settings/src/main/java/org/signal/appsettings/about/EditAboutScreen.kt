@@ -98,7 +98,7 @@ fun EditAboutScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.EditAboutFragment_about),
     onNavigationClick = { onEvent(EditAboutEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     snackbarHost = {
       Snackbars.Host(
         message = state.snackbar.message(),

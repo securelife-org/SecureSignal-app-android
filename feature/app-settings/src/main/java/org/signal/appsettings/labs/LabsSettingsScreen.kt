@@ -54,7 +54,7 @@ fun LabsSettingsScreen(
   Scaffolds.Settings(
     title = "Labs",
     navigationContentDescription = "Go back",
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     onNavigationClick = { onEvent(LabsSettingsEvent.NavigateBackClicked) },
     modifier = modifier,
     expandableTitle = true

@@ -205,11 +205,12 @@
         <item name="android:textColor">@color/text_color_light_theme</item>
         <item name="android:textColorSecondary">@color/text_color_secondary_light_theme</item>
         <item name="android:windowBackground">@color/signal_colorBackground</item>
+        <item name="android:windowAnimationStyle">@style/IosActivityAnimation</item>
         <item name="android:windowContentOverlay">@null</item>
         <item name="alertDialogTheme">@style/AppCompatAlertDialogStyleLight</item>
         <item name="android:alertDialogTheme">@style/AppCompatDialogStyleLight</item>
-        <item name="homeAsUpIndicator">@drawable/symbol_arrow_start_24</item>
-        <item name="android:homeAsUpIndicator">@drawable/symbol_arrow_start_24</item>
+        <item name="homeAsUpIndicator">@drawable/symbol_chevron_left_ios_24</item>
+        <item name="android:homeAsUpIndicator">@drawable/symbol_chevron_left_ios_24</item>
 
         <item name="settingsToolbarStyle">@style/TextSecure.LightActionBar.Settings</item>
 
@@ -305,11 +306,12 @@
         <item name="android:textColorSecondary">@color/text_color_secondary_dark_theme</item>
         <item name="android:colorControlHighlight" tools:ignore="NewApi">@color/transparent_white_10</item>
         <item name="android:windowBackground">@color/signal_colorBackground</item>
+        <item name="android:windowAnimationStyle">@style/IosActivityAnimation</item>
         <item name="android:windowContentOverlay">@null</item>
         <item name="alertDialogTheme">@style/AppCompatAlertDialogStyleDark</item>
         <item name="android:alertDialogTheme">@style/AppCompatDialogStyleDark</item>
-        <item name="homeAsUpIndicator">@drawable/symbol_arrow_start_24</item>
-        <item name="android:homeAsUpIndicator">@drawable/symbol_arrow_start_24</item>
+        <item name="homeAsUpIndicator">@drawable/symbol_chevron_left_ios_24</item>
+        <item name="android:homeAsUpIndicator">@drawable/symbol_chevron_left_ios_24</item>
 
         <item name="settingsToolbarStyle">@style/TextSecure.DarkActionBar.Settings</item>
 
@@ -375,38 +377,38 @@
 
     <style name="TextSecure.LightNoActionBar.DarkToolbar" parent="TextSecure.LightNoActionBar">
         <item name="android:windowLightStatusBar" tools:ignore="NewApi">false</item>
-        <item name="homeAsUpIndicator">@drawable/ic_arrow_left_conversation_24</item>
-        <item name="android:homeAsUpIndicator">@drawable/ic_arrow_left_conversation_24</item>
-        <item name="collapseIcon">@drawable/ic_arrow_left_conversation_24</item>
-        <item name="android:collapseIcon" tools:ignore="NewApi">@drawable/ic_arrow_left_conversation_24</item>
+        <item name="homeAsUpIndicator">@drawable/symbol_chevron_left_ios_24</item>
+        <item name="android:homeAsUpIndicator">@drawable/symbol_chevron_left_ios_24</item>
+        <item name="collapseIcon">@drawable/symbol_chevron_left_ios_24</item>
+        <item name="android:collapseIcon" tools:ignore="NewApi">@drawable/symbol_chevron_left_ios_24</item>
     </style>
 
     <style name="TextSecure.DarkNoActionBar.DarkToolbar" parent="TextSecure.DarkNoActionBar">
         <item name="android:windowLightStatusBar" tools:ignore="NewApi">false</item>
-        <item name="homeAsUpIndicator">@drawable/ic_arrow_left_conversation_24</item>
-        <item name="android:homeAsUpIndicator">@drawable/ic_arrow_left_conversation_24</item>
-        <item name="collapseIcon">@drawable/ic_arrow_left_conversation_24</item>
-        <item name="android:collapseIcon" tools:ignore="NewApi">@drawable/ic_arrow_left_conversation_24</item>
+        <item name="homeAsUpIndicator">@drawable/symbol_chevron_left_ios_24</item>
+        <item name="android:homeAsUpIndicator">@drawable/symbol_chevron_left_ios_24</item>
+        <item name="collapseIcon">@drawable/symbol_chevron_left_ios_24</item>
+        <item name="android:collapseIcon" tools:ignore="NewApi">@drawable/symbol_chevron_left_ios_24</item>
     </style>
 
     <style name="TextSecure.LightTheme.Conversation">
         <item name="android:actionBarStyle">@style/TextSecure.DarkActionBar.Conversation</item>
         <item name="actionBarStyle">@style/TextSecure.DarkActionBar.Conversation</item>
         <item name="android:windowLightStatusBar" tools:ignore="NewApi">false</item>
-        <item name="homeAsUpIndicator">@drawable/ic_arrow_left_conversation_24</item>
-        <item name="android:homeAsUpIndicator">@drawable/ic_arrow_left_conversation_24</item>
-        <item name="collapseIcon">@drawable/ic_arrow_left_conversation_24</item>
-        <item name="android:collapseIcon" tools:ignore="NewApi">@drawable/ic_arrow_left_conversation_24</item>
+        <item name="homeAsUpIndicator">@drawable/symbol_chevron_left_ios_24</item>
+        <item name="android:homeAsUpIndicator">@drawable/symbol_chevron_left_ios_24</item>
+        <item name="collapseIcon">@drawable/symbol_chevron_left_ios_24</item>
+        <item name="android:collapseIcon" tools:ignore="NewApi">@drawable/symbol_chevron_left_ios_24</item>
     </style>
 
     <style name="TextSecure.DarkTheme.Conversation">
         <item name="android:actionBarStyle">@style/TextSecure.DarkActionBar.Conversation</item>
         <item name="actionBarStyle">@style/TextSecure.DarkActionBar.Conversation</item>
         <item name="android:windowLightStatusBar" tools:ignore="NewApi">false</item>
-        <item name="homeAsUpIndicator">@drawable/ic_arrow_left_conversation_24</item>
-        <item name="android:homeAsUpIndicator">@drawable/ic_arrow_left_conversation_24</item>
-        <item name="collapseIcon">@drawable/ic_arrow_left_conversation_24</item>
-        <item name="android:collapseIcon" tools:ignore="NewApi">@drawable/ic_arrow_left_conversation_24</item>
+        <item name="homeAsUpIndicator">@drawable/symbol_chevron_left_ios_24</item>
+        <item name="android:homeAsUpIndicator">@drawable/symbol_chevron_left_ios_24</item>
+        <item name="collapseIcon">@drawable/symbol_chevron_left_ios_24</item>
+        <item name="android:collapseIcon" tools:ignore="NewApi">@drawable/symbol_chevron_left_ios_24</item>
     </style>
 
     <style name="TextSecure.DarkTheme.WebRTCCall">
@@ -634,5 +636,11 @@
         <item name="colorControlNormal">@color/signal_accent_primary</item>
         <item name="colorControlHighlight">@color/signal_accent_primary</item>
         <item name="colorControlActivated">@color/signal_accent_primary</item>
+    </style>
+    <style name="IosActivityAnimation" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/ios_slide_in_right</item>
+        <item name="android:activityOpenExitAnimation">@anim/ios_slide_out_left</item>
+        <item name="android:activityCloseEnterAnimation">@anim/ios_slide_in_left</item>
+        <item name="android:activityCloseExitAnimation">@anim/ios_slide_out_right</item>
     </style>
 </resources>

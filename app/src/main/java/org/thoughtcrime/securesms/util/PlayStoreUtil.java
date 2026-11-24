@@ -14,11 +14,7 @@ public final class PlayStoreUtil {
   private PlayStoreUtil() {}
 
   public static void openPlayStoreOrOurApkDownloadPage(@NonNull Context context) {
-    if (BuildConfig.MANAGES_APP_UPDATES) {
-      CommunicationActions.openBrowserLink(context, "https://signal.org/android/apk");
-    } else {
-      openPlayStore(context);
-    }
+    SelfUpdateManager.checkManually(context);
   }
 
   public static void openPlayStoreHome(@NonNull Context context) {

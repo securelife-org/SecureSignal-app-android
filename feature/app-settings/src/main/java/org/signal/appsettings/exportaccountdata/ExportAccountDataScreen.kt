@@ -53,7 +53,7 @@ fun ExportAccountDataScreen(
   Scaffolds.Settings(
     title = stringResource(id = R.string.AccountSettingsFragment__request_account_data),
     onNavigationClick = { onEvent(ExportAccountDataEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(id = CoreUiR.string.CloseButton__content_description)
   ) { contentPadding ->
     AppSettingsLazyColumn(

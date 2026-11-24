@@ -9,6 +9,15 @@
     android:clipChildren="false"
     android:clipToPadding="false">
 
+    <View
+        android:id="@+id/input_panel_top_hairline"
+        android:layout_width="0dp"
+        android:layout_height="0.5dp"
+        android:background="@color/ios_hairline_divider"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/input_panel_sticker_suggestion"
         android:layout_width="0dp"

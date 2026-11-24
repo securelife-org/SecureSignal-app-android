@@ -46,7 +46,7 @@ fun KeepMessagesSettingsScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.preferences__keep_messages),
     onNavigationClick = { onEvent(KeepMessagesSettingsEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
     modifier = modifier
   ) { contentPadding ->

@@ -65,7 +65,7 @@ fun AdvancedPrivacySettingsScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.preferences__advanced),
     onNavigationClick = { onEvent(AdvancedPrivacySettingsEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
     modifier = modifier,
     expandableTitle = true

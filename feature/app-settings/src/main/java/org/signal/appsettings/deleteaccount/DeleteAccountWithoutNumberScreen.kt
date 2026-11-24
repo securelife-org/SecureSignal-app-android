@@ -60,7 +60,7 @@ fun DeleteAccountWithoutNumberScreen(
   Scaffolds.Settings(
     title = "",
     onNavigationClick = { onEvent(DeleteAccountEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
     modifier = modifier
   ) { contentPadding ->

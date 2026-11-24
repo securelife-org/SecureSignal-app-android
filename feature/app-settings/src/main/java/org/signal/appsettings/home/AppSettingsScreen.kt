@@ -41,7 +41,11 @@ import org.signal.appsettings.R
 import org.signal.appsettings.appSettingsScreen
 import org.signal.appsettings.routes.AppSettingsRoute
 import org.signal.core.ui.compose.DayNightPreviews
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import org.signal.core.ui.compose.Dividers
+import org.signal.core.ui.compose.IosGroupedSection
+import org.signal.core.ui.compose.IosHairlineDivider
 import org.signal.core.ui.compose.IconButtons
 import org.signal.core.ui.compose.Rows
 import org.signal.core.ui.compose.Scaffolds
@@ -108,7 +112,7 @@ fun AppSettingsScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.AppSettingsScreen__settings),
     navigationContentDescription = stringResource(R.string.AppSettingsScreen__go_back),
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     onNavigationClick = { onEvent(AppSettingsEvent.NavigateBackClicked) },
     snackbarHost = {
       Snackbars.Host(
@@ -133,166 +137,126 @@ fun AppSettingsScreen(
       ) {
         if (state.profile != null) {
           item {
-            ProfileRow(
-              profile = state.profile,
-              avatar = avatar,
-              onEvent = onEvent,
-              modifier = Modifier.selectionHighlight(selectedRoute.isProfile())
-            )
-          }
-        }
-
-        if (state.backupFailureState != BackupFailureState.NONE) {
-          item {
-            Dividers.Default()
-
-            BackupWarningRow(
-              backupFailureState = state.backupFailureState,
-              onClick = { onEvent(AppSettingsEvent.BackupWarningClicked) }
-            )
-
-            Dividers.Default()
+            Spacer(modifier = Modifier.height(8.dp))
+            IosGroupedSection {
+              ProfileRow(
+                profile = state.profile,
+                avatar = avatar,
+                onEvent = onEvent,
+                modifier = Modifier.selectionHighlight(selectedRoute.isProfile())
+              )
+            }
           }
         }
 
         item {
-          Rows.TextRow(
-            text = stringResource(R.string.AccountSettingsFragment__account),
-            icon = SignalIcons.PersonCircle.painter,
-            onClick = { onEvent(AppSettingsEvent.AccountClicked) },
-            modifier = Modifier
-              .selectionHighlight(selectedRoute.isAccount())
-              .testTag(AppSettingsTestTags.ROW_ACCOUNT)
-          )
+          Spacer(modifier = Modifier.height(16.dp))
+          IosGroupedSection {
+            Rows.TextRow(
+              text = stringResource(R.string.AccountSettingsFragment__account),
+              icon = SignalIcons.PersonCircle.painter,
+              onClick = { onEvent(AppSettingsEvent.AccountClicked) },
+              showChevron = true,
+              modifier = Modifier
+                .selectionHighlight(selectedRoute.isAccount())
+                .testTag(AppSettingsTestTags.ROW_ACCOUNT)
+            )
+            if (state.isPrimaryDevice) {
+              IosHairlineDivider(startIndent = 56.dp)
+              Rows.TextRow(
+                text = stringResource(R.string.AppSettingsScreen__linked_devices),
+                icon = SignalIcons.Devices.painter,
+                onClick = { onEvent(AppSettingsEvent.LinkedDevicesClicked) },
+                enabled = state.isRegisteredAndUpToDate,
+                showChevron = true,
+                modifier = Modifier
+                  .selectionHighlight(selectedRoute is AppSettingsRoute.LinkDeviceRoute)
+                  .testTag(AppSettingsTestTags.ROW_LINKED_DEVICES)
+              )
+            }
+          }
         }
 
-        if (state.isPrimaryDevice) {
-          item {
+        item {
+          Spacer(modifier = Modifier.height(16.dp))
+          IosGroupedSection {
             Rows.TextRow(
-              text = stringResource(R.string.AppSettingsScreen__linked_devices),
-              icon = SignalIcons.Devices.painter,
-              onClick = { onEvent(AppSettingsEvent.LinkedDevicesClicked) },
+              text = stringResource(R.string.preferences__appearance),
+              icon = SignalIcons.Appearance.painter,
+              onClick = { onEvent(AppSettingsEvent.AppearanceClicked) },
+              showChevron = true,
+              modifier = Modifier
+                .selectionHighlight(selectedRoute is AppSettingsRoute.AppearanceRoute)
+                .testTag(AppSettingsTestTags.ROW_APPEARANCE)
+            )
+            IosHairlineDivider(startIndent = 56.dp)
+            Rows.TextRow(
+              text = stringResource(R.string.preferences_chats__chats),
+              icon = SignalIcons.Chat.painter,
+              onClick = { onEvent(AppSettingsEvent.ChatsClicked) },
               enabled = state.isRegisteredAndUpToDate,
+              showChevron = true,
               modifier = Modifier
-                .selectionHighlight(selectedRoute is AppSettingsRoute.LinkDeviceRoute)
-                .testTag(AppSettingsTestTags.ROW_LINKED_DEVICES)
+                .selectionHighlight(selectedRoute is AppSettingsRoute.ChatsRoute || selectedRoute is AppSettingsRoute.ChatFoldersRoute)
+                .testTag(AppSettingsTestTags.ROW_CHATS)
             )
-          }
-        }
-
-        item {
-          Dividers.Default()
-        }
-
-        item {
-          Rows.TextRow(
-            text = stringResource(R.string.preferences__appearance),
-            icon = SignalIcons.Appearance.painter,
-            onClick = { onEvent(AppSettingsEvent.AppearanceClicked) },
-            modifier = Modifier
-              .selectionHighlight(selectedRoute is AppSettingsRoute.AppearanceRoute)
-              .testTag(AppSettingsTestTags.ROW_APPEARANCE)
-          )
-        }
-
-        item {
-          Rows.TextRow(
-            text = stringResource(R.string.preferences_chats__chats),
-            icon = SignalIcons.Chat.painter,
-            onClick = { onEvent(AppSettingsEvent.ChatsClicked) },
-            enabled = state.isRegisteredAndUpToDate,
-            modifier = Modifier
-              .selectionHighlight(selectedRoute is AppSettingsRoute.ChatsRoute || selectedRoute is AppSettingsRoute.ChatFoldersRoute)
-              .testTag(AppSettingsTestTags.ROW_CHATS)
-          )
-        }
-
-        item {
-          Rows.TextRow(
-            text = stringResource(R.string.AppSettingsScreen__notifications),
-            icon = SignalIcons.Bell.painter,
-            onClick = { onEvent(AppSettingsEvent.NotificationsClicked) },
-            enabled = state.isRegisteredAndUpToDate,
-            modifier = Modifier
-              .selectionHighlight(selectedRoute is AppSettingsRoute.NotificationsRoute)
-              .testTag(AppSettingsTestTags.ROW_NOTIFICATIONS)
-          )
-        }
-
-        item {
-          Rows.TextRow(
-            text = stringResource(R.string.preferences__privacy),
-            icon = SignalIcons.Lock.painter,
-            onClick = { onEvent(AppSettingsEvent.PrivacyClicked) },
-            enabled = state.isRegisteredAndUpToDate,
-            modifier = Modifier
-              .selectionHighlight(selectedRoute is AppSettingsRoute.PrivacyRoute)
-              .testTag(AppSettingsTestTags.ROW_PRIVACY)
-          )
-        }
-
-
-
-        item {
-          Rows.TextRow(
-            text = stringResource(R.string.preferences__data_and_storage),
-            icon = SignalIcons.Data.painter,
-            onClick = { onEvent(AppSettingsEvent.DataAndStorageClicked) },
-            modifier = Modifier
-              .selectionHighlight(selectedRoute is AppSettingsRoute.DataAndStorageRoute)
-              .testTag(AppSettingsTestTags.ROW_DATA_AND_STORAGE)
-          )
-        }
-
-        if (state.showAppUpdates) {
-          item {
+            IosHairlineDivider(startIndent = 56.dp)
             Rows.TextRow(
-              text = "App updates",
-              icon = SignalIcons.Calendar.painter,
-              onClick = { onEvent(AppSettingsEvent.AppUpdatesClicked) },
+              text = stringResource(R.string.AppSettingsScreen__notifications),
+              icon = SignalIcons.Bell.painter,
+              onClick = { onEvent(AppSettingsEvent.NotificationsClicked) },
+              enabled = state.isRegisteredAndUpToDate,
+              showChevron = true,
               modifier = Modifier
-                .selectionHighlight(selectedRoute == AppSettingsRoute.AppUpdates)
-                .testTag(AppSettingsTestTags.ROW_APP_UPDATES)
+                .selectionHighlight(selectedRoute is AppSettingsRoute.NotificationsRoute)
+                .testTag(AppSettingsTestTags.ROW_NOTIFICATIONS)
+            )
+            IosHairlineDivider(startIndent = 56.dp)
+            Rows.TextRow(
+              text = stringResource(R.string.preferences__privacy),
+              icon = SignalIcons.Lock.painter,
+              onClick = { onEvent(AppSettingsEvent.PrivacyClicked) },
+              enabled = state.isRegisteredAndUpToDate,
+              showChevron = true,
+              modifier = Modifier
+                .selectionHighlight(selectedRoute is AppSettingsRoute.PrivacyRoute)
+                .testTag(AppSettingsTestTags.ROW_PRIVACY)
+            )
+            IosHairlineDivider(startIndent = 56.dp)
+            Rows.TextRow(
+              text = stringResource(R.string.preferences__data_and_storage),
+              icon = SignalIcons.Data.painter,
+              onClick = { onEvent(AppSettingsEvent.DataAndStorageClicked) },
+              showChevron = true,
+              modifier = Modifier
+                .selectionHighlight(selectedRoute is AppSettingsRoute.DataAndStorageRoute)
+                .testTag(AppSettingsTestTags.ROW_DATA_AND_STORAGE)
             )
           }
         }
 
-        if (state.isPrimaryDevice && state.showPayments) {
-          item {
-            Dividers.Default()
-          }
-
-          item {
-            PaymentsRow(
-              unreadPaymentsCount = state.unreadPaymentsCount,
-              onClick = { onEvent(AppSettingsEvent.PaymentsClicked) },
-              modifier = Modifier.selectionHighlight(selectedRoute == AppSettingsRoute.Payments)
+        item {
+          Spacer(modifier = Modifier.height(16.dp))
+          IosGroupedSection {
+            Rows.TextRow(
+              text = stringResource(R.string.HelpSettingsFragment__check_for_updates),
+              label = state.appVersionName.takeIf { it.isNotBlank() }?.let { "v$it" },
+              icon = SignalIcons.Info.painter,
+              onClick = { onEvent(AppSettingsEvent.CheckForUpdatesClicked) },
+              showChevron = true
+            )
+            IosHairlineDivider(startIndent = 56.dp)
+            Rows.TextRow(
+              text = stringResource(R.string.preferences__help),
+              icon = SignalIcons.Help.painter,
+              onClick = { onEvent(AppSettingsEvent.HelpClicked) },
+              showChevron = true,
+              modifier = Modifier
+                .selectionHighlight(selectedRoute is AppSettingsRoute.HelpRoute)
+                .testTag(AppSettingsTestTags.ROW_HELP)
             )
           }
-        }
-
-        item {
-          Dividers.Default()
-        }
-
-        item {
-          Rows.TextRow(
-            text = stringResource(R.string.HelpSettingsFragment__check_for_updates),
-            label = state.appVersionName.takeIf { it.isNotBlank() }?.let { "v$it" },
-            icon = SignalIcons.Info.painter,
-            onClick = { onEvent(AppSettingsEvent.CheckForUpdatesClicked) }
-          )
-        }
-
-        item {
-          Rows.TextRow(
-            text = stringResource(R.string.preferences__help),
-            icon = SignalIcons.Help.painter,
-            onClick = { onEvent(AppSettingsEvent.HelpClicked) },
-            modifier = Modifier
-              .selectionHighlight(selectedRoute is AppSettingsRoute.HelpRoute)
-              .testTag(AppSettingsTestTags.ROW_HELP)
-          )
+          Spacer(modifier = Modifier.height(24.dp))
         }
 
         if (state.showInternalPreferences) {

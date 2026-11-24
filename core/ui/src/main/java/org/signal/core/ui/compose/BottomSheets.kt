@@ -51,7 +51,7 @@ object BottomSheets {
     sheetState: SheetState = rememberModalBottomSheetState(),
     properties: ModalBottomSheetProperties = ModalBottomSheetProperties(),
     dragHandle: @Composable (() -> Unit)? = { Handle() },
-    containerColor: Color = BottomSheetDefaults.ContainerColor,
+    containerColor: Color = IosColors.sheetContainer(),
     contentWindowInsets: @Composable () -> WindowInsets = { BottomSheetDefaults.windowInsets },
     content: @Composable ColumnScope.() -> Unit
   ) {
@@ -80,6 +80,7 @@ object BottomSheets {
       sheetState = sheetState,
       properties = properties,
       dragHandle = dragHandle,
+      shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
       containerColor = containerColor,
       contentWindowInsets = contentWindowInsets
     ) {
@@ -98,10 +99,10 @@ object BottomSheets {
   fun Handle(modifier: Modifier = Modifier) {
     Box(
       modifier = modifier
-        .size(width = 48.dp, height = 22.dp)
-        .padding(vertical = 10.dp)
+        .size(width = 36.dp, height = 18.dp)
+        .padding(vertical = 7.dp)
         .clip(RoundedCornerShape(1000.dp))
-        .background(MaterialTheme.colorScheme.outline)
+        .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f))
     )
   }
 }

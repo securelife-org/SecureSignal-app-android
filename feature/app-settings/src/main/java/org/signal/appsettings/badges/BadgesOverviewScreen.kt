@@ -49,7 +49,7 @@ fun BadgesOverviewScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.BadgesOverviewScreen__badges),
     onNavigationClick = { onEvent(BadgesOverviewEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     snackbarHost = {
       Snackbars.Host(
         message = state.snackbar.message(),

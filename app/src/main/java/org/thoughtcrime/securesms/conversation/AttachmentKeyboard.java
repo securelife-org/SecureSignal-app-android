@@ -38,8 +38,7 @@ public class AttachmentKeyboard extends FrameLayout implements InputAwareLayout.
       AttachmentKeyboardButton.GALLERY,
       AttachmentKeyboardButton.FILE,
       AttachmentKeyboardButton.POLL,
-      AttachmentKeyboardButton.CONTACT,
-      AttachmentKeyboardButton.PAYMENT
+      AttachmentKeyboardButton.CONTACT
   );
 
   private View                            container;

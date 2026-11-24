@@ -44,7 +44,7 @@ fun MutedNotificationsScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.MutedNotificationsFragment__while),
     onNavigationClick = { onEvent(MutedNotificationsEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
     modifier = modifier,
     expandableTitle = true

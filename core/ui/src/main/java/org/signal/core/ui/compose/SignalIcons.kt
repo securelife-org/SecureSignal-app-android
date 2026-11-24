@@ -57,6 +57,7 @@ enum class SignalIcons(private val icon: SignalIcon) : SignalIcon by icon {
   Check(icon(R.drawable.symbol_check_24)),
   CheckCircle(icon(R.drawable.symbol_check_circle_24)),
   ChevronRight(icon(R.drawable.symbol_chevron_right_24)),
+  ChevronLeftIos(icon(R.drawable.symbol_chevron_left_ios_24)),
   Color(icon(R.drawable.symbol_color_24)),
   Copy(icon(R.drawable.symbol_copy_android_24)),
   CropLock(icon(R.drawable.symbol_crop_lock_24)),

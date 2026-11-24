@@ -123,7 +123,7 @@ fun AccountSettingsScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.AccountSettingsFragment__account),
     onNavigationClick = { onEvent(AccountSettingsEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
     snackbarHost = {
       Snackbars.Host(
@@ -627,17 +627,6 @@ private fun SectionFooter(
   Text(
     text = buildAnnotatedString {
       append(text)
-      append(" ")
-
-      withLink(
-        LinkAnnotation.Clickable(
-          tag = "learn-more",
-          styles = TextLinkStyles(style = SpanStyle(color = MaterialTheme.colorScheme.primary)),
-          linkInteractionListener = { onEvent(AccountSettingsEvent.LearnMoreClicked(url)) }
-        )
-      ) {
-        append(stringResource(R.string.AccountSettingsFragment__learn_more))
-      }
     },
     style = MaterialTheme.typography.bodyMedium,
     color = MaterialTheme.colorScheme.onSurfaceVariant,

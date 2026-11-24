@@ -210,6 +210,9 @@ public class CommunicationActions {
   }
 
   public static void openBrowserLink(@NonNull Context context, @NonNull String link) {
+    if (link.contains("support.signal.org") || link.contains("signal.org/donate") || link.contains("signal.org/android/apk")) {
+      return;
+    }
     LinkActions.openUrl(context, link, error -> {
       if (error instanceof OpenUrlError.NoBrowserFound) {
         Toast.makeText(context, R.string.CommunicationActions_no_browser_found, Toast.LENGTH_SHORT).show();

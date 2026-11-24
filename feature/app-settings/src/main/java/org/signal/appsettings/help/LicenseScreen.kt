@@ -41,7 +41,7 @@ fun LicenseScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.HelpSettingsFragment__licenses),
     onNavigationClick = { onEvent(LicenseEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
     modifier = modifier
   ) { contentPadding ->

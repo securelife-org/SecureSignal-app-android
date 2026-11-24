@@ -71,7 +71,7 @@ fun TwoFactorNameEntryScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.TwoFactorNameEntryScreen__choose_a_name),
     onNavigationClick = { onEvent(TwoFactorNameEntryEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
     snackbarHost = {
       Snackbars.Host(

@@ -59,7 +59,7 @@ fun SelectFeaturedBadgeScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.SelectFeaturedBadgeScreen__featured_badge),
     onNavigationClick = { onEvent(SelectFeaturedBadgeEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = SignalIcons.ChevronLeftIos.imageVector,
     snackbarHost = {
       Snackbars.Host(
         message = state.snackbar.message(),
