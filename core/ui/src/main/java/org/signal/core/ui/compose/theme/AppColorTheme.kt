@@ -8,6 +8,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import org.signal.core.ui.CoreUiDependencies
 
 enum class AppColorTheme(
   val id: String,
@@ -168,9 +169,84 @@ enum class AppColorTheme(
     lightSurface = Color(0xFFFBFCFF),
     lightSurfaceVariant = Color(0xFFE7EBF3),
     bubbleAccentArgb = 0xFF00A846.toInt()
+  ),
+  CUSTOM(
+    id = "custom",
+    darkPrimary = Color(0xFF00E676),
+    darkPrimaryContainer = Color(0xFF1F2421),
+    darkOnPrimary = Color(0xFF000000),
+    darkOnPrimaryContainer = Color(0xFFE8EAED),
+    darkSurface = Color(0xFF121316),
+    darkSurfaceVariant = Color(0xFF202227),
+    lightPrimary = Color(0xFF00A846),
+    lightPrimaryContainer = Color(0xFFE2E6EA),
+    lightOnPrimary = Color(0xFFFFFFFF),
+    lightOnPrimaryContainer = Color(0xFF1B1B1D),
+    lightSurface = Color(0xFFFBFCFF),
+    lightSurfaceVariant = Color(0xFFE7EBF3),
+    bubbleAccentArgb = 0xFF00A846.toInt()
   );
 
+  fun resolvedPrimary(isDarkMode: Boolean, customHex: String = CoreUiDependencies.customAccentHex): Color {
+    if (this == CUSTOM) {
+      val parsed = parseHexColorOrNull(customHex)
+      if (parsed != null) return parsed
+    }
+    return if (isDarkMode) darkPrimary else lightPrimary
+  }
+
+  fun resolvedBubbleArgb(customHex: String = CoreUiDependencies.customAccentHex): Int {
+    if (this == CUSTOM) {
+      val parsed = parseHexColorOrNull(customHex)
+      if (parsed != null) {
+        return android.graphics.Color.argb(
+          255,
+          (parsed.red * 255).toInt(),
+          (parsed.green * 255).toInt(),
+          (parsed.blue * 255).toInt()
+        )
+      }
+    }
+    return bubbleAccentArgb
+  }
+
   fun toColorScheme(context: Context, isDarkMode: Boolean, oledBlackModeEnabled: Boolean): ColorScheme {
+    if (this == CUSTOM) {
+      val accent = resolvedPrimary(isDarkMode)
+      return if (isDarkMode) {
+        darkColorScheme(
+          primary = accent,
+          primaryContainer = accent.copy(alpha = 0.25f),
+          secondary = accent.copy(alpha = 0.85f),
+          secondaryContainer = darkSurfaceVariant,
+          surface = if (oledBlackModeEnabled) Color.Black else darkSurface,
+          surfaceVariant = if (oledBlackModeEnabled) Color(0xFF0A0A0D) else darkSurfaceVariant,
+          background = if (oledBlackModeEnabled) Color.Black else darkSurface,
+          onPrimary = Color.Black,
+          onPrimaryContainer = Color(0xFFE8EAED),
+          onSurface = Color(0xFFE8EAED),
+          onSurfaceVariant = Color(0xFFC2C6CC),
+          onBackground = Color(0xFFE8EAED),
+          surfaceTint = accent
+        )
+      } else {
+        lightColorScheme(
+          primary = accent,
+          primaryContainer = accent.copy(alpha = 0.18f),
+          secondary = accent.copy(alpha = 0.85f),
+          secondaryContainer = lightSurfaceVariant,
+          surface = lightSurface,
+          surfaceVariant = lightSurfaceVariant,
+          background = lightSurface,
+          onPrimary = Color.White,
+          onPrimaryContainer = Color(0xFF1B1B1D),
+          onSurface = Color(0xFF1B1B1D),
+          onSurfaceVariant = Color(0xFF545863),
+          onBackground = Color(0xFF1B1B1D),
+          surfaceTint = accent
+        )
+      }
+    }
     if (this == MATERIAL_YOU && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
       val dyn = if (isDarkMode) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
       return if (isDarkMode && oledBlackModeEnabled) {
@@ -232,6 +308,21 @@ enum class AppColorTheme(
   }
 
   companion object {
+    @JvmStatic
+    fun parseHexColorOrNull(hex: String?): Color? {
+      if (hex.isNullOrBlank()) return null
+      val normalized = if (hex.startsWith("#")) hex.trim() else "#${hex.trim()}"
+      return try {
+        if (normalized.length == 7 || normalized.length == 9) {
+          Color(android.graphics.Color.parseColor(normalized))
+        } else {
+          null
+        }
+      } catch (_: Throwable) {
+        null
+      }
+    }
+
     @JvmStatic
     fun fromId(id: String?): AppColorTheme {
       return entries.firstOrNull { it.id == id } ?: STEALTH_EMERALD

@@ -50,6 +50,9 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
     const val THEME = "settings.theme"
     const val OLED_BLACK_MODE_ENABLED = "settings.oled_black_mode_enabled"
     const val APP_COLOR_THEME = "settings.app_color_theme"
+    const val CUSTOM_ACCENT_HEX = "settings.custom_accent_hex"
+    const val BUBBLE_CORNER_STYLE = "settings.bubble_corner_style"
+    const val COMPACT_CHAT_LIST = "settings.compact_chat_list"
     const val SENDER_NAME_FORMAT = "settings.sender_name_format"
     const val DISGUISED_NOTIFICATION_TITLE = "settings.message.notification.disguised.title"
     const val DISGUISED_NOTIFICATION_BODY = "settings.message.notification.disguised.body"
@@ -167,6 +170,9 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
       THEME,
       OLED_BLACK_MODE_ENABLED,
       APP_COLOR_THEME,
+      CUSTOM_ACCENT_HEX,
+      BUBBLE_CORNER_STYLE,
+      COMPACT_CHAT_LIST,
       SENDER_NAME_FORMAT,
       DISGUISED_NOTIFICATION_TITLE,
       DISGUISED_NOTIFICATION_BODY,
@@ -373,6 +379,30 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
       putString(APP_COLOR_THEME, value)
       configurationSettingChanged.postValue(APP_COLOR_THEME)
     }
+
+  var customAccentHex: String
+    get() = getNonNullString(CUSTOM_ACCENT_HEX, "#00E676")
+    set(value) {
+      putString(CUSTOM_ACCENT_HEX, value)
+      configurationSettingChanged.postValue(CUSTOM_ACCENT_HEX)
+    }
+
+  var bubbleCornerStyle: String
+    get() = getNonNullString(BUBBLE_CORNER_STYLE, "rounded")
+    set(value) {
+      putString(BUBBLE_CORNER_STYLE, value)
+    }
+
+  var isCompactChatListEnabled: Boolean by booleanValue(COMPACT_CHAT_LIST, false)
+
+  fun getBubbleCornerRadiusPx(context: android.content.Context, defaultPx: Int): Int {
+    val dp = when (bubbleCornerStyle) {
+      "sharp" -> 6f
+      "pill" -> 24f
+      else -> return defaultPx
+    }
+    return (dp * context.resources.displayMetrics.density).toInt()
+  }
 
   var isOledBlackModeEnabled: Boolean
     get() = getBoolean(OLED_BLACK_MODE_ENABLED, true)

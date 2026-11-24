@@ -1724,7 +1724,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
                                    @NonNull Optional<MessageRecord> next,
                                    boolean isGroupThread)
   {
-    int defaultRadius  = readDimen(R.dimen.message_corner_radius);
+    int defaultRadius  = SignalStore.settings().getBubbleCornerRadiusPx(getContext(), readDimen(R.dimen.message_corner_radius));
     int collapseRadius = readDimen(R.dimen.message_corner_collapse_radius);
 
     int topStart    = defaultRadius;
@@ -1799,7 +1799,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
   }
 
   private void setLinkPreviewCorners(@NonNull MessageRecord current, @NonNull Optional<MessageRecord> previous, @NonNull Optional<MessageRecord> next, boolean isGroupThread, boolean bigImage) {
-    int defaultRadius  = readDimen(R.dimen.message_corner_radius);
+    int defaultRadius  = SignalStore.settings().getBubbleCornerRadiusPx(getContext(), readDimen(R.dimen.message_corner_radius));
     int collapseRadius = readDimen(R.dimen.message_corner_collapse_radius);
 
     if (bigImage || hasQuote(current)) {

@@ -29,4 +29,8 @@ object CoreUiDependenciesProvider : CoreUiDependencies.Provider {
   override fun provideAppColorTheme(): String {
     return SignalStore.settings.appColorTheme
   }
+
+  override fun provideCustomAccentHex(): String {
+    return SignalStore.settings.customAccentHex
+  }
 }

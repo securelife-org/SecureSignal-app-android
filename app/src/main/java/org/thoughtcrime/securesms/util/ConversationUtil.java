@@ -73,7 +73,7 @@ public final class ConversationUtil {
    * Enqueues a job to update the list of shortcuts.
    */
   public static void refreshRecipientShortcuts() {
-    ConversationShortcutUpdateJob.enqueue();
+    clearAllShortcuts(org.thoughtcrime.securesms.dependencies.AppDependencies.getApplication());
   }
 
   /**

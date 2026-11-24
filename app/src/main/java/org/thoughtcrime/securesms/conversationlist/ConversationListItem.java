@@ -158,6 +158,10 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
   @Override
   protected void onFinishInflate() {
     super.onFinishInflate();
+    if (org.thoughtcrime.securesms.keyvalue.SignalStore.settings().isCompactChatListEnabled()) {
+      int padV = (int) (6 * getResources().getDisplayMetrics().density);
+      setPadding(getPaddingLeft(), padV, getPaddingRight(), padV);
+    }
     this.subjectView             = findViewById(R.id.conversation_list_item_summary);
     this.typingView              = findViewById(R.id.conversation_list_item_typing_indicator);
     this.fromView                = findViewById(R.id.conversation_list_item_name);

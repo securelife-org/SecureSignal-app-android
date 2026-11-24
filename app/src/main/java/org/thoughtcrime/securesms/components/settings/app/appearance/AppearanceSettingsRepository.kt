@@ -42,6 +42,24 @@ object AppearanceSettingsRepository {
     SignalStore.settings.appColorTheme = theme.id
   }
 
+  fun getCustomAccentHex(): String = SignalStore.settings.customAccentHex
+
+  fun setCustomAccentHex(hex: String) {
+    SignalStore.settings.customAccentHex = hex
+  }
+
+  fun getBubbleCornerStyle(): String = SignalStore.settings.bubbleCornerStyle
+
+  fun setBubbleCornerStyle(style: String) {
+    SignalStore.settings.bubbleCornerStyle = style
+  }
+
+  fun isCompactChatListEnabled(): Boolean = SignalStore.settings.isCompactChatListEnabled
+
+  fun setCompactChatListEnabled(enabled: Boolean) {
+    SignalStore.settings.isCompactChatListEnabled = enabled
+  }
+
   fun isMaterialYouSupported(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
   fun isOledBlackModeEnabled(): Boolean = SignalStore.settings.isOledBlackModeEnabled

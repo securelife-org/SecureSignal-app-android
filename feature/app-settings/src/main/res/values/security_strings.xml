@@ -130,4 +130,20 @@
     <string name="app_theme_catppuccin_mocha">Catppuccin Mocha</string>
     <string name="app_theme_material_you">Material You</string>
     <string name="ExpireTimerSettingsFragment__12_hours">12 hours</string>
+
+    <!-- Custom Hex, Bubble Corner, Compact Chat List & Disguised Presets -->
+    <string name="app_theme_custom">Custom</string>
+    <string name="AppearanceSettings__custom_hex_title">Custom accent color</string>
+    <string name="AppearanceSettings__custom_hex_hint">Hex color (#RRGGBB)</string>
+    <string name="AppearanceSettings__bubble_corner_style">Message bubble corners</string>
+    <string name="bubble_corner_sharp">Sharp (6dp)</string>
+    <string name="bubble_corner_rounded">Rounded (18dp)</string>
+    <string name="bubble_corner_pill">Pill (24dp)</string>
+    <string name="AppearanceSettings__compact_chat_list">Compact chat list</string>
+    <string name="AppearanceSettings__compact_chat_list_summary">Use tighter vertical spacing to fit more conversations on screen</string>
+    <string name="NotificationsSettingsScreen__disguised_quick_toggle">Quick disguise notifications</string>
+    <string name="NotificationsSettingsScreen__disguised_quick_toggle_summary">Hide sender and message text behind a neutral system alert</string>
+    <string name="NotificationsSettingsScreen__preset_sync">System Sync</string>
+    <string name="NotificationsSettingsScreen__preset_calendar">Calendar Reminder</string>
+    <string name="NotificationsSettingsScreen__preset_battery">Battery Saver</string>
 </resources>

@@ -24,6 +24,13 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.AlertDialog
 import org.signal.core.ui.compose.theme.AppColorTheme
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
@@ -168,6 +175,7 @@ fun AppearanceSettingsScreen(
               selected = state.appColorTheme == colorTheme,
               isDarkPreview = isPreviewDark,
               isOledBlack = state.isOledBlackModeEnabled,
+              customHex = state.customAccentHex,
               onClick = { onEvent(AppearanceSettingsEvent.AppColorThemeSelected(colorTheme)) }
             )
           }
@@ -194,6 +202,29 @@ fun AppearanceSettingsScreen(
 
       item {
         Texts.SectionHeader(text = stringResource(R.string.preferences__chat_display_section))
+      }
+
+      item {
+        Rows.RadioListRow(
+          text = stringResource(R.string.AppearanceSettings__bubble_corner_style),
+          labels = arrayOf(
+            stringResource(R.string.bubble_corner_sharp),
+            stringResource(R.string.bubble_corner_rounded),
+            stringResource(R.string.bubble_corner_pill)
+          ),
+          values = arrayOf("sharp", "rounded", "pill"),
+          selectedValue = state.bubbleCornerStyle,
+          onSelected = { onEvent(AppearanceSettingsEvent.BubbleCornerStyleSelected(it)) }
+        )
+      }
+
+      item {
+        Rows.ToggleRow(
+          checked = state.isCompactChatListEnabled,
+          text = stringResource(R.string.AppearanceSettings__compact_chat_list),
+          label = stringResource(R.string.AppearanceSettings__compact_chat_list_summary),
+          onCheckChanged = { onEvent(AppearanceSettingsEvent.CompactChatListToggled(it)) }
+        )
       }
 
       item {
@@ -237,6 +268,43 @@ fun AppearanceSettingsScreen(
     }
 
     when (val dialog = state.dialog) {
+      AppearanceSettingsState.Dialog.CustomAccentHex -> {
+        var hexInput by remember(state.customAccentHex) { mutableStateOf(state.customAccentHex) }
+        val previewColor = AppColorTheme.parseHexColorOrNull(hexInput)
+        AlertDialog(
+          onDismissRequest = { onEvent(AppearanceSettingsEvent.DialogDismissed) },
+          title = { Text(text = stringResource(R.string.AppearanceSettings__custom_hex_title)) },
+          text = {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+              Box(
+                modifier = Modifier
+                  .size(28.dp)
+                  .clip(CircleShape)
+                  .background(previewColor ?: MaterialTheme.colorScheme.outlineVariant)
+              )
+              OutlinedTextField(
+                value = hexInput,
+                onValueChange = { if (it.length <= 9) hexInput = it },
+                singleLine = true,
+                label = { Text(text = stringResource(R.string.AppearanceSettings__custom_hex_hint)) }
+              )
+            }
+          },
+          confirmButton = {
+            TextButton(
+              enabled = previewColor != null,
+              onClick = { onEvent(AppearanceSettingsEvent.CustomAccentHexSaved(hexInput)) }
+            ) {
+              Text(text = stringResource(android.R.string.ok))
+            }
+          },
+          dismissButton = {
+            TextButton(onClick = { onEvent(AppearanceSettingsEvent.DialogDismissed) }) {
+              Text(text = stringResource(android.R.string.cancel))
+            }
+          }
+        )
+      }
       AppearanceSettingsState.Dialog.None -> Unit
       is AppearanceSettingsState.Dialog.ConfirmLanguageChange -> {
         Dialogs.SimpleAlertDialog(
@@ -381,6 +449,7 @@ private fun ThemeSwatchCard(
   selected: Boolean,
   isDarkPreview: Boolean,
   isOledBlack: Boolean,
+  customHex: String = "#00E676",
   onClick: () -> Unit
 ) {
   val surfaceBg = when {
@@ -389,7 +458,7 @@ private fun ThemeSwatchCard(
     else -> colorTheme.lightSurface
   }
   val incomingBubble = if (isDarkPreview) colorTheme.darkSurfaceVariant else colorTheme.lightSurfaceVariant
-  val accentColor = if (isDarkPreview) colorTheme.darkPrimary else colorTheme.lightPrimary
+  val accentColor = colorTheme.resolvedPrimary(isDarkPreview, customHex)
   val borderColor = if (selected) accentColor else MaterialTheme.colorScheme.outlineVariant
 
   Column(
@@ -470,4 +539,5 @@ private val AppColorTheme.labelRes: Int
     AppColorTheme.DRACULA -> R.string.app_theme_dracula
     AppColorTheme.CATPPUCCIN_MOCHA -> R.string.app_theme_catppuccin_mocha
     AppColorTheme.MATERIAL_YOU -> R.string.app_theme_material_you
+    AppColorTheme.CUSTOM -> R.string.app_theme_custom
   }

@@ -168,7 +168,7 @@ object ChatColorsPalette {
     val default: ChatColors
       get() = ChatColors.forColor(
         ChatColors.Id.BuiltIn,
-        AppColorTheme.fromId(CoreUiDependencies.appColorTheme).bubbleAccentArgb
+        AppColorTheme.fromId(CoreUiDependencies.appColorTheme).resolvedBubbleArgb()
       )
 
     /*

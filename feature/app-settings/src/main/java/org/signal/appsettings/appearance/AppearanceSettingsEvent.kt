@@ -26,6 +26,9 @@ sealed interface AppearanceSettingsEvent {
 
   /** The user picked a color theme preset. */
   data class AppColorThemeSelected(val appColorTheme: AppColorTheme) : AppearanceSettingsEvent
+  data class CustomAccentHexSaved(val hex: String) : AppearanceSettingsEvent
+  data class BubbleCornerStyleSelected(val style: String) : AppearanceSettingsEvent
+  data class CompactChatListToggled(val enabled: Boolean) : AppearanceSettingsEvent
 
   /** The user toggled True OLED Pitch Black mode. */
   data class OledBlackModeToggled(val enabled: Boolean) : AppearanceSettingsEvent

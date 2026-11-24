@@ -70,27 +70,6 @@ fun HelpSettingsScreen(
       modifier = Modifier.testTag(HelpSettingsTestTags.SCROLLER)
     ) {
       item {
-        Rows.LinkRow(
-          text = stringResource(R.string.HelpSettingsFragment__support_center),
-          icon = ImageVector.vectorResource(CoreUiR.drawable.symbol_open_20),
-          onClick = { onEvent(HelpSettingsEvent.SupportCenterClicked) },
-          modifier = Modifier.testTag(HelpSettingsTestTags.ROW_SUPPORT_CENTER)
-        )
-      }
-
-      item {
-        Rows.TextRow(
-          text = stringResource(R.string.HelpSettingsFragment__contact_us),
-          onClick = { onEvent(HelpSettingsEvent.ContactUsClicked) },
-          modifier = Modifier.testTag(HelpSettingsTestTags.ROW_CONTACT_US)
-        )
-      }
-
-      item {
-        Dividers.Default()
-      }
-
-      item {
         Rows.TextRow(
           text = stringResource(R.string.HelpSettingsFragment__version),
           label = state.versionName,
@@ -112,16 +91,6 @@ fun HelpSettingsScreen(
           text = stringResource(R.string.HelpSettingsFragment__licenses),
           onClick = { onEvent(HelpSettingsEvent.LicensesClicked) },
           modifier = Modifier.testTag(HelpSettingsTestTags.ROW_LICENSES)
-        )
-      }
-
-      item {
-        Rows.LinkRow(
-          text = stringResource(R.string.HelpSettingsFragment__terms_amp_privacy_policy),
-          textStyle = MaterialTheme.typography.bodyLarge.copy(hyphens = Hyphens.Auto),
-          icon = ImageVector.vectorResource(CoreUiR.drawable.symbol_open_20),
-          onClick = { onEvent(HelpSettingsEvent.TermsAndPrivacyPolicyClicked) },
-          modifier = Modifier.testTag(HelpSettingsTestTags.ROW_TERMS_AND_PRIVACY_POLICY)
         )
       }
 

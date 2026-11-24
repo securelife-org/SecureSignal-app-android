@@ -49,11 +49,15 @@ object CoreUiDependencies {
   val appColorTheme: String
     get() = if (this::_provider.isInitialized) _provider.provideAppColorTheme() else "stealth_emerald"
 
+  val customAccentHex: String
+    get() = if (this::_provider.isInitialized) _provider.provideCustomAccentHex() else "#00E676"
+
   interface Provider {
     fun providePackageId(): String
     fun provideIsIncognitoKeyboardEnabled(): Boolean
     fun provideIsScreenSecurityEnabled(): Boolean
     fun provideIsOledBlackModeEnabled(): Boolean = false
     fun provideAppColorTheme(): String = "stealth_emerald"
+    fun provideCustomAccentHex(): String = "#00E676"
   }
 }

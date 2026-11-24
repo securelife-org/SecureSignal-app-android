@@ -333,7 +333,7 @@ private fun AppIconSelectionScreenConfirmPreview() {
   AppIconSelectionScreen(
     state = AppIconSelectionState(
       currentIcon = AppIconPreset.DEFAULT,
-      dialog = AppIconSelectionState.Dialog.ConfirmIconChange(AppIconPreset.WEATHER)
+      dialog = AppIconSelectionState.Dialog.ConfirmIconChange(AppIconPreset.CALCULATOR)
     ),
     onEvent = {}
   )

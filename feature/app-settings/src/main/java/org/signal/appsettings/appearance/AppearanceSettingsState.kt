@@ -14,6 +14,9 @@ data class AppearanceSettingsState(
   val language: String = "zz",
   val theme: Theme = Theme.DARK,
   val appColorTheme: AppColorTheme = AppColorTheme.STEALTH_EMERALD,
+  val customAccentHex: String = "#00E676",
+  val bubbleCornerStyle: String = "rounded",
+  val isCompactChatListEnabled: Boolean = false,
   val isOledBlackModeEnabled: Boolean = true,
   val isMaterialYouSupported: Boolean = true,
   val senderNameFormat: SenderNameFormat = SenderNameFormat.DEFAULT,
@@ -53,6 +56,7 @@ data class AppearanceSettingsState(
   /** Whichever dialog the screen is showing, if any. */
   sealed interface Dialog {
     data object None : Dialog
+    data object CustomAccentHex : Dialog
 
     /** Warns that switching to [language] restarts the app. */
     data class ConfirmLanguageChange(val language: String) : Dialog

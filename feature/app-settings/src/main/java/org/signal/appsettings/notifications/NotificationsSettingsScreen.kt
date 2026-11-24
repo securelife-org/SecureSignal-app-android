@@ -17,6 +17,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -140,7 +146,40 @@ fun NotificationsSettingsScreen(
         )
       }
 
+      item {
+        Rows.ToggleRow(
+          checked = messages.messagePrivacy == "disguised",
+          text = stringResource(R.string.NotificationsSettingsScreen__disguised_quick_toggle),
+          label = stringResource(R.string.NotificationsSettingsScreen__disguised_quick_toggle_summary),
+          onCheckChanged = { enabled ->
+            onEvent(NotificationsSettingsEvent.MessagePrivacySelected(if (enabled) "disguised" else "name_and_message"))
+          }
+        )
+      }
+
       if (messages.messagePrivacy == "disguised") {
+        item {
+          Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+          ) {
+            listOf(
+              R.string.NotificationsSettingsScreen__preset_sync to ("System Sync" to "Background sync completed"),
+              R.string.NotificationsSettingsScreen__preset_calendar to ("Calendar" to "Upcoming reminder"),
+              R.string.NotificationsSettingsScreen__preset_battery to ("Device Care" to "Battery optimization complete")
+            ).forEach { (labelRes, pair) ->
+              FilterChip(
+                selected = messages.disguisedTitle == pair.first && messages.disguisedBody == pair.second,
+                onClick = {
+                  onEvent(NotificationsSettingsEvent.DisguisedTitleUpdated(pair.first))
+                  onEvent(NotificationsSettingsEvent.DisguisedBodyUpdated(pair.second))
+                },
+                label = { Text(text = stringResource(labelRes)) }
+              )
+            }
+          }
+        }
+
         item {
           Rows.TextRow(
             text = stringResource(R.string.NotificationsSettingsScreen__disguised_title),

@@ -60,9 +60,37 @@ class AppearanceSettingsViewModel(
       }
 
       is AppearanceSettingsEvent.AppColorThemeSelected -> {
-        AppearanceSettingsRepository.setAppColorTheme(event.appColorTheme)
-        _state.update { it.copy(appColorTheme = event.appColorTheme) }
+        if (event.appColorTheme == org.signal.core.ui.compose.theme.AppColorTheme.CUSTOM) {
+          _state.update { it.copy(dialog = AppearanceSettingsState.Dialog.CustomAccentHex) }
+        } else {
+          AppearanceSettingsRepository.setAppColorTheme(event.appColorTheme)
+          _state.update { it.copy(appColorTheme = event.appColorTheme) }
+          _actions.send(AppearanceSettingsAction.RecreateTheme)
+        }
+      }
+
+      is AppearanceSettingsEvent.CustomAccentHexSaved -> {
+        val normalized = if (event.hex.startsWith("#")) event.hex.trim() else "#${event.hex.trim()}"
+        AppearanceSettingsRepository.setCustomAccentHex(normalized)
+        AppearanceSettingsRepository.setAppColorTheme(org.signal.core.ui.compose.theme.AppColorTheme.CUSTOM)
+        _state.update {
+          it.copy(
+            appColorTheme = org.signal.core.ui.compose.theme.AppColorTheme.CUSTOM,
+            customAccentHex = normalized,
+            dialog = AppearanceSettingsState.Dialog.None
+          )
+        }
         _actions.send(AppearanceSettingsAction.RecreateTheme)
+      }
+
+      is AppearanceSettingsEvent.BubbleCornerStyleSelected -> {
+        AppearanceSettingsRepository.setBubbleCornerStyle(event.style)
+        _state.update { it.copy(bubbleCornerStyle = event.style) }
+      }
+
+      is AppearanceSettingsEvent.CompactChatListToggled -> {
+        AppearanceSettingsRepository.setCompactChatListEnabled(event.enabled)
+        _state.update { it.copy(isCompactChatListEnabled = event.enabled) }
       }
 
       is AppearanceSettingsEvent.OledBlackModeToggled -> {
@@ -109,6 +137,9 @@ class AppearanceSettingsViewModel(
       language = AppearanceSettingsRepository.getLanguage(),
       theme = AppearanceSettingsRepository.getTheme(),
       appColorTheme = AppearanceSettingsRepository.getAppColorTheme(),
+      customAccentHex = AppearanceSettingsRepository.getCustomAccentHex(),
+      bubbleCornerStyle = AppearanceSettingsRepository.getBubbleCornerStyle(),
+      isCompactChatListEnabled = AppearanceSettingsRepository.isCompactChatListEnabled(),
       isOledBlackModeEnabled = AppearanceSettingsRepository.isOledBlackModeEnabled(),
       isMaterialYouSupported = AppearanceSettingsRepository.isMaterialYouSupported(),
       senderNameFormat = AppearanceSettingsRepository.getSenderNameFormat(),

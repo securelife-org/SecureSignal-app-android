@@ -18,7 +18,7 @@ A hardened, de-bloated, multi-theme fork of **Signal-Android** (base **8.36.1**)
 
 ### 1. Visual Identity & 9-Theme System
 - **Custom Branding:** Emerald Shield & Lock adaptive launcher icon, matching splash screen, monochrome status-bar notification icon, and custom onboarding welcome screen.
-- **9 Full-Palette Themes** *(Settings → Appearance → Color theme)* with a horizontal visual swatch preview picker:
+- **10 Themes (9 Curated + Custom Hex `#RRGGBB`)** *(Settings → Appearance → Color theme)* with a horizontal visual swatch preview picker:
   1. **Stealth Emerald** *(default)*
   2. **Midnight Cyan**
   3. **Tactical Amber**
@@ -28,6 +28,7 @@ A hardened, de-bloated, multi-theme fork of **Signal-Android** (base **8.36.1**)
   7. **Dracula**
   8. **Catppuccin Mocha**
   9. **Material You** *(Android 12+)*
+  10. **Custom** *(any `#RRGGBB` accent hex)*
 - **Orthogonal True OLED Pitch Black:** Forces `#000000` dark surfaces and backgrounds while keeping your selected theme's accent and bubble colors.
 - **Full App Sync:** Themes apply across Compose screens, legacy XML views/dialogs, and default outgoing chat bubbles (while preserving any per-chat custom colors).
 
@@ -39,12 +40,16 @@ A hardened, de-bloated, multi-theme fork of **Signal-Android** (base **8.36.1**)
   - **Link Previews** **OFF**
   - **Disappearing Messages:** Strictly **12 hours** by default (no *Off* or `> 12h` options; incoming longer/off timers clamped to 12h locally)
   - **Phone Number Sharing:** Hidden (**Nobody**) by default
+  - **Auto-Download Media:** Disabled (**OFF**) on Mobile, Wi-Fi, and Roaming by default
+  - **Direct Share Shortcuts:** Disabled so recent contacts never leak to the Android Share sheet
 - **Camouflage App Icons:** Disguise the launcher icon and app name as *Calculator*, *Clock*, or *Calendar*.
 - **Disguised Notification Content:** Replace notification previews with customizable text (defaults to *"System Sync"* / *"Background sync completed"*).
 - **Hidden Chats:** Lock and hide selected conversations from the main chat list, unread badges, and notifications behind biometric/device authentication.
 - **Granular Inactivity Lock Timeout:** Includes *Immediately*, *15 seconds*, and *30 seconds* screen-lock options.
 - **Panic Lock / Quick Lock:** Toolbar lock action clears all active notifications and locks the app immediately.
 - **Duress Wipe PIN:** Optional 4–12 digit secondary PIN in **Settings → Privacy → Stealth & anti-forensics**. Entering it on unlock silently wipes local databases, media, and preferences, then exits.
+- **Message Bubble Corners & Compact Chat List:** Choose *Sharp (6dp)*, *Rounded (18dp)*, or *Pill (24dp)* bubbles, and toggle compact chat list spacing.
+- **Disguised Notification Presets:** 1-tap toggle and quick presets (*System Sync*, *Calendar Reminder*, *Battery Saver*).
 - **Sender Name Display Format:** Choose between Signal default, first name only, username first, first name + last initial, or system contact name first.
 
 ### 3. Calls & Media

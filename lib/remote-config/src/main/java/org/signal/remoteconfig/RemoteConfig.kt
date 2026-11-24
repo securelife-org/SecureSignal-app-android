@@ -1141,7 +1141,7 @@ object RemoteConfig {
   @get:JvmName("gifSearchAvailable")
   val gifSearchAvailable: Boolean by remoteBoolean(
     key = "global.gifSearch",
-    defaultValue = true,
+    defaultValue = false,
     hotSwappable = true
   )
 
