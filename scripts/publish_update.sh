@@ -5,12 +5,42 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_DIR"
 
 BUILD_FIRST=false
-if [[ "${1:-}" == "--build" ]]; then
-  BUILD_FIRST=true
+BUMP_HOTFIX=false
+
+for arg in "$@"; do
+  case "$arg" in
+    --build) BUILD_FIRST=true ;;
+    --bump)  BUMP_HOTFIX=true ;;
+    *)
+      echo "Usage: $0 [--bump] [--build]" >&2
+      exit 1
+      ;;
+  esac
+done
+
+if [[ "$BUMP_HOTFIX" == "true" ]]; then
+  python3 - <<'PY'
+from pathlib import Path
+import re
+
+p = Path('app/build.gradle.kts')
+s = p.read_text()
+m = re.search(r'^val currentHotfixVersion = (\d+)$', s, flags=re.MULTILINE)
+if not m:
+    raise SystemExit("Could not find 'val currentHotfixVersion = <N>' in app/build.gradle.kts")
+old_v = int(m.group(1))
+if old_v >= 89:
+    raise SystemExit(f"currentHotfixVersion={old_v} reached max slot (89); bump canonicalVersionCode instead.")
+new_v = old_v + 1
+s = s[:m.start(1)] + str(new_v) + s[m.end(1):]
+p.write_text(s)
+print(f"[publish] Bumped currentHotfixVersion: {old_v} -> {new_v}")
+PY
 fi
 
 if [[ "$BUILD_FIRST" == "true" ]]; then
   echo "[publish] Building playProdRelease APK..."
+  rm -f app/build/outputs/apk/playProd/release/SecureSignal-*-arm64-v8a.apk
   ./gradlew :Signal-Android:assemblePlayProdRelease --console=plain
 fi
 
