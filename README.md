@@ -1,70 +1,82 @@
-# Signal Android
+# SecureSignal
 
-Signal is a simple, powerful, and secure messenger that uses your phone's data connection (WiFi/4G/5G) to communicate securely.
+A hardened, de-bloated, privacy-focused custom build of **Signal-Android** (currently based on **8.36.1**), fully compatible with official Signal servers and future upstream Signal updates.
 
-Millions of people use Signal every day for free and instantaneous communication anywhere in the world. Send and receive high-fidelity messages, participate in HD voice/video calls, and explore a growing set of new features that help you stay connected. 
+---
 
-Signal’s advanced privacy-preserving technology is always enabled, so you can focus on sharing the moments that matter with the people who matter to you.
+## Key Features & Customizations
 
-Currently available on the [Play Store](https://play.google.com/store/apps/details?id=org.thoughtcrime.securesms) and [signal.org](https://signal.org/android/apk/).
+### Visual Identity & Defaults
+- **Stealth Emerald & Obsidian Theme:** Custom emerald/obsidian palette, custom geometric shield & lock adaptive launcher icon, matching splash screen, and monochrome status-bar notification icon.
+- **Hardened Fresh-Install Defaults:**
+  - **Dark Theme** + **True OLED Pitch Black** (`#000000`) enabled by default
+  - **Screen Security** (block screenshots & recent-apps preview) **ON**
+  - **Incognito Keyboard** **ON**
+  - **Link Previews** **OFF**
+- **Trimmed Locales:** Built with `en`, `fr`, and `ar` resources (`arm64-v8a` only) for a smaller, cleaner APK.
 
-<a href='https://play.google.com/store/apps/details?id=org.thoughtcrime.securesms&pcampaignid=MKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1'><img alt='Get it on Google Play' src='https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png' height='80px'/></a>
+### Stealth, Privacy & Anti-Forensics
+- **Camouflage App Icons:** Disguise the launcher icon and label as *Calculator*, *Clock*, or *Calendar*.
+- **Disguised Notification Content:** Replace notification text with customizable disguised titles/bodies (default: *"System Sync"*).
+- **Hidden Chats:** Hide selected conversations from the main list, unread badges, and notifications behind biometric/device lock.
+- **Granular Inactivity Screen Lock:** Includes *Immediately*, *15 seconds*, and *30 seconds* lock timeouts.
+- **Panic Lock / Quick Lock:** Toolbar lock action clears all active notifications and immediately locks the app.
+- **Duress Wipe PIN:** Optional secondary PIN in **Settings → Privacy**; entering it on unlock silently wipes local databases, media, and preferences, then exits.
+- **Local Anti-Delete:** Optional toggle in **Settings → Privacy** to preserve incoming messages even if the sender triggers a remote delete.
+- **Sender Name Display Format:** Customize how sender names appear in chats.
 
-Also available on [iOS](https://github.com/signalapp/signal-ios) and [Desktop](https://github.com/signalapp/signal-desktop).
+### Calls & Media
+- **Call Preferences & In-Call Network Stats HUD:** View connection type (Wi-Fi/Cellular/VPN), Direct vs. Relayed mode, and bandwidth status; configure default self-view PiP corner, remember dragged position, mirror front camera, keep camera on when screen is off, screen-share Fit/Fill framing, proximity sensor behavior, and custom call disconnect tones.
+- **Video PiP Auto-Trigger:** Automatically shrink playing videos into Picture-in-Picture when leaving the viewer.
+- **Local Media Cache Cleaner:** Clear temporary thumbnails/caches in **Manage Storage** without deleting messages or saved attachments.
 
-## Contributing Bug Reports
-We use GitHub for bug tracking. Please search the existing issues for your bug and create a new one if the issue is not yet tracked!
+### Stripped / Disabled Upstream Features
+- **Removed:** Stories, MobileCoin Payments, Donations / Badges / Google Play Billing, Paid Signal Cloud Backups / Archive UI (local encrypted backups are preserved), Megaphones & Surveys, and remote `debuglogs.org` uploads (debug logs remain local-only).
 
-https://github.com/signalapp/Signal-Android/issues
+---
 
-## Joining the Beta
-Want to live life on the bleeding edge and help out with testing?
+## Building for Production
 
-You can subscribe to Signal Android Beta releases here:
-https://play.google.com/apps/testing/org.thoughtcrime.securesms
+### Prerequisites
+- JDK 21
+- Android SDK (configured in `local.properties` via `sdk.dir=...`)
 
-If you're interested in a life of peace and tranquility, stick with the standard releases.
+### Release Signing (`local.properties`, gitignored)
+Add your release keystore credentials to `local.properties` (or export them as environment variables):
 
-## Contributing Translations
-Interested in helping translate Signal? Contribute here:
+```properties
+sdk.dir=/path/to/Android/Sdk
+STORE_FILE=/path/to/securesignal-release.keystore
+STORE_PASSWORD=your_store_password
+KEY_ALIAS=securesignal
+KEY_PASSWORD=your_key_password
+```
 
-https://community.signalusers.org/c/translation-feedback/
+### Build Command
+```bash
+./gradlew :Signal-Android:assemblePlayProdRelease --console=plain
+```
 
-## Contributing Code
+Output APK (`arm64-v8a`, R8-minified, resource-shrunk, signed):
+```text
+app/build/outputs/apk/playProd/release/SecureSignal-<version>-arm64-v8a.apk
+```
 
-If you're new to the Signal codebase, we recommend going through our issues and picking out a simple bug to fix in order to get yourself familiar. Also please have a look at the [CONTRIBUTING.md](https://github.com/signalapp/Signal-Android/blob/main/CONTRIBUTING.md), that might answer some of your questions.
+---
 
-For larger changes and feature ideas, we ask that you propose it on the [unofficial Community Forum](https://community.signalusers.org) for a high-level discussion with the wider community before implementation.
+## Syncing with Official Signal Updates
 
-## Contributing Ideas
-Have something you want to say about Signal projects or want to be part of the conversation? Get involved in the [community forum](https://community.signalusers.org).
+The `upstream` remote tracks `https://github.com/signalapp/Signal-Android.git`.
 
-Help
-====
-## Support
-For troubleshooting and questions, please visit our support center!
+When a new official Signal release tag (e.g. `v8.37.0`) is published:
 
-https://support.signal.org/
-
-## Documentation
-Looking for documentation? Check out the wiki!
-
-https://github.com/signalapp/Signal-Android/wiki
-
-# Legal things
-## Cryptography Notice
-
-This distribution includes cryptographic software. The country in which you currently reside may have restrictions on the import, possession, use, and/or re-export to another country, of encryption software.
-BEFORE using any encryption software, please check your country's laws, regulations and policies concerning the import, possession, or use, and re-export of encryption software, to see if this is permitted.
-See <http://www.wassenaar.org/> for more information.
-
-The U.S. Government Department of Commerce, Bureau of Industry and Security (BIS), has classified this software as Export Commodity Control Number (ECCN) 5D002.C.1, which includes information security software using or performing cryptographic functions with asymmetric algorithms.
-The form and manner of this distribution makes it eligible for export under the License Exception ENC Technology Software Unrestricted (TSU) exception (see the BIS Export Administration Regulations, Section 740.13) for both object code and source code.
-
-## License
-
-Copyright 2013 Signal Messenger, LLC
-
-Licensed under the GNU AGPLv3: https://www.gnu.org/licenses/agpl-3.0.html
-
-Google Play and the Google Play logo are trademarks of Google LLC.
+1. Fetch upstream tags and commits:
+   ```bash
+   git fetch upstream --tags
+   ```
+2. Apply upstream changes onto `main` (e.g., via diff/patch between the current base tag and the new tag, or merging into an update branch):
+   ```bash
+   git checkout -b update/8.37.0
+   git diff v8.36.1..v8.37.0 | git apply --3way
+   ```
+3. Resolve any conflicts, test with `./gradlew :Signal-Android:assemblePlayProdRelease --console=plain`, merge back to `main`, and publish a new GitHub Release.
