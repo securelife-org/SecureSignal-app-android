@@ -101,8 +101,8 @@ private val typography = Typography().run {
 }
 
 private val lightColorScheme = lightColorScheme(
-  primary = Color(0xFF2C58C3),
-  primaryContainer = Color(0xFFD2DFFB),
+  primary = Color(0xFF00A846),
+  primaryContainer = Color(0xFFC8F7DC),
   secondary = Color(0xFF586071),
   secondaryContainer = Color(0xFFDCE5F9),
   surface = Color(0xFFFBFCFF),
@@ -113,7 +113,7 @@ private val lightColorScheme = lightColorScheme(
   error = Color(0xFFBA1B1B),
   errorContainer = Color(0xFFFFDAD4),
   onPrimary = Color(0xFFFFFFFF),
-  onPrimaryContainer = Color(0xFF051845),
+  onPrimaryContainer = Color(0xFF003914),
   onSecondary = Color(0xFFFFFFFF),
   onSecondaryContainer = Color(0xFF151D2C),
   onSurface = Color(0xFF1B1B1D),
@@ -194,8 +194,8 @@ private val oledDarkExtendedColors = darkExtendedColors.copy(
 )
 
 private val darkColorScheme = darkColorScheme(
-  primary = Color(0xFFB6C5FA),
-  primaryContainer = Color(0xFF464B5C),
+  primary = Color(0xFF00E676),
+  primaryContainer = Color(0xFF004D25),
   secondary = Color(0xFFC1C6DD),
   secondaryContainer = Color(0xFF414659),
   surface = Color(0xFF1B1C1F),
@@ -205,8 +205,8 @@ private val darkColorScheme = darkColorScheme(
   background = Color(0xFF1B1C1F),
   error = Color(0xFFFFB4A9),
   errorContainer = Color(0xFF930006),
-  onPrimary = Color(0xFF1E2438),
-  onPrimaryContainer = Color(0xFFDBE1FC),
+  onPrimary = Color(0xFF00210D),
+  onPrimaryContainer = Color(0xFFB9F6CA),
   onSecondary = Color(0xFF2A3042),
   onSecondaryContainer = Color(0xFFDCE1F9),
   onSurface = Color(0xFFE2E1E5),

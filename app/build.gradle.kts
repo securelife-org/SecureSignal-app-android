@@ -333,13 +333,15 @@ android {
     buildConfigField("boolean", "LINK_DEVICE_UX_ENABLED", "false")
 
 
-    resourceConfigurations += listOf()
+    androidResources {
+      localeFilters += listOf("en", "fr", "ar")
+    }
 
     splits {
       abi {
         isEnable = !project.hasProperty("generateBaselineProfile")
         reset()
-        include("armeabi-v7a", "arm64-v8a")
+        include("arm64-v8a")
         isUniversalApk = false
       }
     }
@@ -1215,7 +1217,9 @@ abstract class RenameApkTask : DefaultTask() {
     transformationRequest.get().submit(this) { artifact ->
       val originalFile = File(artifact.outputFile)
       val versionName = artifact.versionName?.substringBefore(" |")
-      val newName = if (!versionName.isNullOrEmpty()) {
+      val newName = if (!versionName.isNullOrEmpty() && originalFile.name.contains("release")) {
+        "SecureSignal-$versionName-arm64-v8a.apk"
+      } else if (!versionName.isNullOrEmpty()) {
         originalFile.name.replace(".apk", "-$versionName.apk")
       } else {
         originalFile.name

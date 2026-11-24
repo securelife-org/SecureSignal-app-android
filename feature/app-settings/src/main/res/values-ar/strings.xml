@@ -45,11 +45,11 @@
     <!-- Account setting that allows user to request and export their signal account data -->
     <string name="AccountSettingsFragment__request_account_data">بيانات حسابك</string>
     <!-- Section header for the Signal Login section of account settings -->
-    <string name="AccountSettingsFragment__signal_login">Signal Login</string>
+    <string name="AccountSettingsFragment__signal_login">SecureSignal Login</string>
     <!-- Title of the card that opens the user\'s Signal Login account and recovery keys -->
     <string name="AccountSettingsFragment__account_and_recovery">الحساب والاستعادة</string>
     <!-- Description of what a Signal Login is, shown below the Signal Login card -->
-    <string name="AccountSettingsFragment__your_signal_login_is_used_to_recover">تُستخدَم بيانات Signal Login الخاصة بك لاسترداد حسابك واستعادته. احتفِظ بهذه المفاتيح مُخزَّنة بأمان في مدير كلمات المرور الذي تثق به.</string>
+    <string name="AccountSettingsFragment__your_signal_login_is_used_to_recover">تُستخدَم بيانات SecureSignal Login الخاصة بك لاسترداد حسابك واستعادته. احتفِظ بهذه المفاتيح مُخزَّنة بأمان في مدير كلمات المرور الذي تثق به.</string>
     <!-- Section header for the two-factor authentication section of account settings -->
     <string name="AccountSettingsFragment__two_factor_authentication">المصادقة الثنائية</string>
     <!-- Row that opens the menu of second factors the user can add -->
@@ -109,9 +109,9 @@
     <!-- Title of the sheet explaining that the device screen lock is needed before a two-factor authentication method can be removed -->
     <string name="AccountSettingsFragment__to_remove_this_method_confirm_its_you">لإزالة هذه الوسيلة، قُم بتأكيد هوّيتك</string>
     <!-- Title of the device screen lock prompt shown before the Signal Login details can be viewed -->
-    <string name="AccountSettingsFragment__unlock_to_view_signal_login">إلغاء القفل لعرض Signal Login</string>
+    <string name="AccountSettingsFragment__unlock_to_view_signal_login">إلغاء القفل لعرض SecureSignal Login</string>
     <!-- Title of the sheet explaining that the device screen lock is needed before the Signal Login details can be viewed -->
-    <string name="AccountSettingsFragment__to_view_your_signal_login_confirm_its_you">لعرض Signal Login الخاص بك، قُم بتأكيد هوّيتك</string>
+    <string name="AccountSettingsFragment__to_view_your_signal_login_confirm_its_you">لعرض SecureSignal Login الخاص بك، قُم بتأكيد هوّيتك</string>
     <!-- Title of the device screen lock prompt shown before the delete account flow can be opened -->
     <string name="AccountSettingsFragment__unlock_to_confirm_its_you">ألغِ القفل لتأكيد هويتك</string>
     <!-- Title of the sheet explaining that the device screen lock is needed before the delete account flow can be opened -->
@@ -131,7 +131,7 @@
     <!-- Toast shown when an authenticator app couldn\'t be removed -->
     <string name="AccountSettingsFragment__couldnt_remove_authenticator_app">تعذَّر حذف تطبيق المصادقة. تحقَّق من اتصالك بالشبكة ثم حاوِل مُجدَّدًا.</string>
     <!-- Description of two-factor authentication, shown below the two-factor authentication list -->
-    <string name="AccountSettingsFragment__use_a_second_form_of_authentication">استخدِم وسيلة مصادقة ثانية لحماية حسابك عند استخدام Signal Login الخاص بك على جهاز جديد.</string>
+    <string name="AccountSettingsFragment__use_a_second_form_of_authentication">استخدِم وسيلة مصادقة ثانية لحماية حسابك عند استخدام SecureSignal Login الخاص بك على جهاز جديد.</string>
     <!-- Clickable text that takes the user to a support article -->
     <string name="AccountSettingsFragment__learn_more">اعرف المزيد</string>
 

@@ -145,7 +145,7 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
 
   public override fun onFirstEverAppLaunch() {
     if (!store.containsKey(LINK_PREVIEWS)) {
-      isLinkPreviewsEnabled = true
+      isLinkPreviewsEnabled = false
     }
     if (!store.containsKey(BACKUPS_SCHEDULE_HOUR)) {
       // Initialize backup time to a 5min interval between 1-5am
@@ -361,7 +361,7 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
     }
 
   var theme: Theme
-    get() = Theme.deserialize(getNonNullString(THEME, if (DynamicTheme.systemThemeAvailable()) "system" else "light"))
+    get() = Theme.deserialize(getNonNullString(THEME, "dark"))
     set(value) {
       putString(THEME, value.serialize())
       configurationSettingChanged.postValue(THEME)
@@ -369,7 +369,7 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
 
 
   var isOledBlackModeEnabled: Boolean
-    get() = getBoolean(OLED_BLACK_MODE_ENABLED, false)
+    get() = getBoolean(OLED_BLACK_MODE_ENABLED, true)
     set(value) {
       putBoolean(OLED_BLACK_MODE_ENABLED, value)
       configurationSettingChanged.postValue(OLED_BLACK_MODE_ENABLED)
@@ -596,12 +596,12 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
 
   var screenLockTimeout: Long by longValue(SCREEN_LOCK_TIMEOUT, 0)
 
-  var isScreenSecurityEnabled: Boolean by booleanValue(SCREEN_SECURITY_ENABLED, false)
+  var isScreenSecurityEnabled: Boolean by booleanValue(SCREEN_SECURITY_ENABLED, true)
 
   /** When the user last turned screen security back off after it was automatically enabled due to an assistant app, or 0 if never. */
   var assistantScreenSecurityDeclinedAt: Long by longValue(ASSISTANT_SCREEN_SECURITY_DECLINED_AT, 0)
 
-  var isIncognitoKeyboardEnabled: Boolean by booleanValue(INCOGNITO_KEYBOARD_ENABLED, false)
+  var isIncognitoKeyboardEnabled: Boolean by booleanValue(INCOGNITO_KEYBOARD_ENABLED, true)
 
   var isReadReceiptsEnabled: Boolean by booleanValue(READ_RECEIPTS_ENABLED, false)
 
