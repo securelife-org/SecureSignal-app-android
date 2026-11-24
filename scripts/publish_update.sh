@@ -4,13 +4,31 @@ set -euo pipefail
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_DIR"
 
-# Default: bump versionCode + build + upload APK (R2 if configured, else Proxmox) + atomic latest.json + verify.
+# Modes:
+#   default    : bump + build + upload APK + update latest.json (all-in-one)
+#   --stage    : bump + build + upload versioned APK to R2 (does NOT update latest.json yet,
+#                so you can install & Play-Protect-scan on your phone first without notifying others)
+#   --promote  : takes <1s — updates latest.json on Proxmox to roll out the staged build to everyone
 BUMP_HOTFIX=true
 BUILD_FIRST=true
+UPLOAD_APK=true
+UPDATE_MANIFEST=true
 CHANGELOG_NOTES=()
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --stage)
+      UPLOAD_APK=true
+      UPDATE_MANIFEST=false
+      shift
+      ;;
+    --promote)
+      BUMP_HOTFIX=false
+      BUILD_FIRST=false
+      UPLOAD_APK=false
+      UPDATE_MANIFEST=true
+      shift
+      ;;
     --no-bump)  BUMP_HOTFIX=false; shift ;;
     --no-build) BUILD_FIRST=false; shift ;;
     --bump)     BUMP_HOTFIX=true; shift ;;
@@ -19,8 +37,25 @@ while [[ $# -gt 0 ]]; do
       CHANGELOG_NOTES+=("$2")
       shift 2
       ;;
+    -h|--help)
+      cat <<'HELP'
+Usage: ./scripts/publish_update.sh [OPTIONS]
+
+Modes:
+  (default)     Bump versionCode, build release APK, upload to R2, and publish latest.json
+  --stage       Bump, build, and upload versioned APK to R2 WITHOUT updating latest.json yet
+                (install & Play-Protect-scan on your own phone first; zero impact on other users)
+  --promote     Publish latest.json on Proxmox for the already-staged build (<1s)
+
+Options:
+  --no-bump     Skip incrementing currentHotfixVersion
+  --no-build    Reuse existing playProdRelease APK
+  --note "..."  Add a changelog bullet (repeatable; defaults to latest git commit subject)
+HELP
+      exit 0
+      ;;
     *)
-      echo "Usage: $0 [--no-bump] [--no-build] [--note \"Change 1\" --note \"Change 2\"]" >&2
+      echo "Unknown option: $1 (try --help)" >&2
       exit 1
       ;;
   esac
@@ -79,16 +114,36 @@ if [[ -f "$R2_ENV" ]]; then
   set -a
   source "$R2_ENV"
   set +a
-  APK_URL="${R2_PUBLIC_BASE%/}/release.apk"
-  echo "[publish] Uploading release.apk to Cloudflare R2 (${VERSION_NAME} / ${VERSION_CODE}, sha256=${SHA256})..."
-  python3 "$REPO_DIR/scripts/r2_upload.py" "$APK_FILE" "release.apk" "application/vnd.android.package-archive"
+  R2_KEY="releases/release-${VERSION_CODE}.apk"
+  APK_URL="${R2_PUBLIC_BASE%/}/${R2_KEY}"
+  if [[ "$UPLOAD_APK" == "true" ]]; then
+    echo "[publish] Uploading ${R2_KEY} to Cloudflare R2 (${VERSION_NAME} / ${VERSION_CODE}, sha256=${SHA256})..."
+    python3 "$REPO_DIR/scripts/r2_upload.py" "$APK_FILE" "$R2_KEY" "application/vnd.android.package-archive"
+  fi
 else
   APK_URL="${PUBLIC_BASE}/release.apk"
-  echo "[publish] Uploading release.apk to Proxmox LXC (${VERSION_NAME} / ${VERSION_CODE}, sha256=${SHA256})..."
-  scp -i "$SSH_KEY" -o BatchMode=yes "$APK_FILE" "${LXC_HOST}:/var/www/updates/release.apk.tmp"
-  ssh -i "$SSH_KEY" -o BatchMode=yes "$LXC_HOST" \
-    "chmod 644 /var/www/updates/release.apk.tmp && mv -f /var/www/updates/release.apk.tmp /var/www/updates/release.apk"
+  if [[ "$UPLOAD_APK" == "true" ]]; then
+    echo "[publish] Uploading release.apk to Proxmox LXC (${VERSION_NAME} / ${VERSION_CODE}, sha256=${SHA256})..."
+    scp -i "$SSH_KEY" -o BatchMode=yes "$APK_FILE" "${LXC_HOST}:/var/www/updates/release.apk.tmp"
+    ssh -i "$SSH_KEY" -o BatchMode=yes "$LXC_HOST" \
+      "chmod 644 /var/www/updates/release.apk.tmp && mv -f /var/www/updates/release.apk.tmp /var/www/updates/release.apk"
+  fi
 fi
+
+if [[ "$UPDATE_MANIFEST" == "false" ]]; then
+  echo ""
+  echo "[stage] Build ${VERSION_NAME} (${VERSION_CODE}) staged on Cloudflare R2!"
+  echo "[stage] Download & Play-Protect-scan on your phone first:"
+  echo "        ${APK_URL}"
+  echo "[stage] SHA-256: ${SHA256}"
+  echo "[stage] Once Play Protect marks it safe, roll out to everyone in <1s with:"
+  echo "        ./scripts/publish_update.sh --promote --note \"Your changelog bullet\""
+  exit 0
+fi
+
+# Verify APK is live at APK_URL before promoting latest.json
+echo "[publish] Verifying APK at ${APK_URL}..."
+curl -fsSI "$APK_URL" | grep -iE '^(HTTP/|content-length:|content-type:)'
 
 TMP_JSON="$(mktemp)"
 trap 'rm -f "$TMP_JSON"' EXIT
@@ -117,8 +172,7 @@ scp -i "$SSH_KEY" -o BatchMode=yes "$TMP_JSON" "${LXC_HOST}:/var/www/updates/lat
 ssh -i "$SSH_KEY" -o BatchMode=yes "$LXC_HOST" \
   "chmod 644 /var/www/updates/latest.json.tmp && mv -f /var/www/updates/latest.json.tmp /var/www/updates/latest.json"
 
-echo "[publish] Verifying public HTTPS endpoints..."
+echo "[publish] Verifying public latest.json..."
 curl -fsS "${PUBLIC_BASE}/latest.json"
 echo ""
-curl -fsSI "$APK_URL" | grep -iE '^(HTTP/|content-length:|content-type:)'
 echo "[publish] Done!"
