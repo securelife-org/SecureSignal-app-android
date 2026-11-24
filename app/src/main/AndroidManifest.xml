@@ -1511,5 +1511,12 @@
             <receiver
             android:name=".util.SelfUpdateInstallReceiver"
             android:exported="false" />
+        <receiver
+            android:name=".util.SelfUpdateReplacedReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

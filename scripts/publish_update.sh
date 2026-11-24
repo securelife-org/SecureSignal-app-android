@@ -7,15 +7,20 @@ cd "$REPO_DIR"
 # Default: bump versionCode + build + atomic publish + verify in one command.
 BUMP_HOTFIX=true
 BUILD_FIRST=true
+CHANGELOG_NOTES=()
 
-for arg in "$@"; do
-  case "$arg" in
-    --no-bump)  BUMP_HOTFIX=false ;;
-    --no-build) BUILD_FIRST=false ;;
-    --bump)     BUMP_HOTFIX=true ;;
-    --build)    BUILD_FIRST=true ;;
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --no-bump)  BUMP_HOTFIX=false; shift ;;
+    --no-build) BUILD_FIRST=false; shift ;;
+    --bump)     BUMP_HOTFIX=true; shift ;;
+    --build)    BUILD_FIRST=true; shift ;;
+    --note)
+      CHANGELOG_NOTES+=("$2")
+      shift 2
+      ;;
     *)
-      echo "Usage: $0 [--no-bump] [--no-build]" >&2
+      echo "Usage: $0 [--no-bump] [--no-build] [--note \"Change 1\" --note \"Change 2\"]" >&2
       exit 1
       ;;
   esac
@@ -63,16 +68,32 @@ PUBLIC_BASE="https://homelab-1.tailefcb89.ts.net:10000/updates"
 LXC_HOST="${UPDATES_LXC_HOST:-root@192.168.100.71}"
 SSH_KEY="${UPDATES_SSH_KEY:-$HOME/.ssh/updates_deploy_ed25519}"
 
+if [[ ${#CHANGELOG_NOTES[@]} -eq 0 ]]; then
+  LAST_MSG="$(git log -1 --pretty=%s 2>/dev/null || echo "Performance and security improvements")"
+  CHANGELOG_NOTES=("$LAST_MSG")
+fi
+
 TMP_JSON="$(mktemp)"
 trap 'rm -f "$TMP_JSON"' EXIT
-cat > "$TMP_JSON" <<JSON
-{
-  "versionCode": ${VERSION_CODE},
-  "versionName": "${VERSION_NAME}",
-  "sha256": "${SHA256}",
-  "apkUrl": "${PUBLIC_BASE}/release.apk"
+python3 - "$VERSION_CODE" "$VERSION_NAME" "$SHA256" "${PUBLIC_BASE}/release.apk" "$TMP_JSON" "${CHANGELOG_NOTES[@]}" <<'PY'
+import json, sys
+version_code = int(sys.argv[1])
+version_name = sys.argv[2]
+sha256 = sys.argv[3]
+apk_url = sys.argv[4]
+out_path = sys.argv[5]
+changelog = sys.argv[6:]
+payload = {
+    "versionCode": version_code,
+    "versionName": version_name,
+    "sha256": sha256,
+    "apkUrl": apk_url,
+    "changelog": changelog,
 }
-JSON
+with open(out_path, "w") as f:
+    json.dump(payload, f, indent=2)
+    f.write("\n")
+PY
 
 echo "[publish] Uploading release.apk (${VERSION_NAME} / ${VERSION_CODE}, sha256=${SHA256})..."
 scp -i "$SSH_KEY" -o BatchMode=yes "$APK_FILE" "${LXC_HOST}:/var/www/updates/release.apk.tmp"

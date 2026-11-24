@@ -35,7 +35,7 @@ class SelfUpdateInstallReceiver : BroadcastReceiver() {
       PackageInstaller.STATUS_SUCCESS -> {
         Log.i(TAG, "Self-update installed successfully")
         File(context.cacheDir, "updates").deleteRecursively()
-        Toast.makeText(context, "SecureSignal updated successfully", Toast.LENGTH_SHORT).show()
+        SelfUpdateReplacedReceiver.relaunchOrNotify(context)
       }
       PackageInstaller.STATUS_FAILURE_ABORTED -> {
         Log.i(TAG, "Self-update aborted by user")
