@@ -53,6 +53,23 @@ class AppSettingsViewModel(
     refresh()
 
     viewModelScope.launch {
+      org.thoughtcrime.securesms.util.SelfUpdateManager.uiState.collect { updateState ->
+        val label = when (updateState) {
+          is org.thoughtcrime.securesms.util.SelfUpdateManager.UpdateUiState.Checking -> "Checking…"
+          is org.thoughtcrime.securesms.util.SelfUpdateManager.UpdateUiState.Downloading ->
+            "Downloading ${org.thoughtcrime.securesms.util.SelfUpdateManager.formatProgressShort(updateState.progress)}"
+          is org.thoughtcrime.securesms.util.SelfUpdateManager.UpdateUiState.Verifying -> "Verifying…"
+          is org.thoughtcrime.securesms.util.SelfUpdateManager.UpdateUiState.ReadyToInstall ->
+            "Ready to install (v${updateState.info.versionName})"
+          is org.thoughtcrime.securesms.util.SelfUpdateManager.UpdateUiState.Installing -> "Installing…"
+          is org.thoughtcrime.securesms.util.SelfUpdateManager.UpdateUiState.Failed -> "Update failed • Tap to retry"
+          org.thoughtcrime.securesms.util.SelfUpdateManager.UpdateUiState.Idle -> null
+        }
+        _state.update { it.copy(updateStatusLabel = label) }
+      }
+    }
+
+    viewModelScope.launch {
       AppSettingsRepository.observeProfile().collect { profile -> _state.update { it.copy(profile = profile) } }
     }
 

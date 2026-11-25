@@ -24,6 +24,7 @@ data class AppSettingsState(
   val showPayments: Boolean = false,
   val showAppUpdates: Boolean = false,
   val appVersionName: String = "",
+  val updateStatusLabel: String? = null,
   val backupFailureState: BackupFailureState = BackupFailureState.NONE,
   val snackbar: Snackbar = Snackbar.None
 ) {

@@ -77,6 +77,7 @@ fun MainBottomChrome(
     // iOS layout: Camera and Compose actions live in the top-right MainToolbar
 
     if (state.mainToolbarMode == MainToolbarMode.FULL) {
+      SelfUpdateBannerPill()
       MainMegaphoneContainer(
         state = state.megaphoneState,
         controller = megaphoneActionController,

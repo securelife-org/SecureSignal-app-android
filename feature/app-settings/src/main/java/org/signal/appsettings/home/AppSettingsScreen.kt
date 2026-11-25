@@ -240,7 +240,7 @@ fun AppSettingsScreen(
           IosGroupedSection {
             Rows.TextRow(
               text = stringResource(R.string.HelpSettingsFragment__check_for_updates),
-              label = state.appVersionName.takeIf { it.isNotBlank() }?.let { "v$it" },
+              label = state.updateStatusLabel ?: state.appVersionName.takeIf { it.isNotBlank() }?.let { "v$it" },
               icon = SignalIcons.Info.painter,
               onClick = { onEvent(AppSettingsEvent.CheckForUpdatesClicked) },
               showChevron = true

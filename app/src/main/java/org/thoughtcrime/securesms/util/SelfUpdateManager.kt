@@ -1,6 +1,8 @@
 package org.thoughtcrime.securesms.util
 
 import android.app.Activity
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -13,8 +15,12 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.app.NotificationCompat
 import androidx.core.content.FileProvider
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
@@ -22,6 +28,7 @@ import org.signal.core.util.ThreadUtil
 import org.signal.core.util.concurrent.SignalExecutors
 import org.signal.core.util.logging.Log
 import org.thoughtcrime.securesms.BuildConfig
+import org.thoughtcrime.securesms.R
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -36,6 +43,8 @@ object SelfUpdateManager {
   private const val KEY_LAST_SEEN_VERSION_CODE = "last_seen_version_code"
   private const val KEY_PENDING_CHANGELOG_VERSION = "pending_changelog_version"
   private const val KEY_PENDING_CHANGELOG_TEXT = "pending_changelog_text"
+  private const val PROGRESS_CHANNEL_ID = "self_update_progress"
+  private const val PROGRESS_NOTIFICATION_ID = 94822
 
   private val startupChecked = AtomicBoolean(false)
   private val downloadLock = Any()
@@ -47,6 +56,25 @@ object SelfUpdateManager {
   private var lastProgress: DownloadProgress? = null
 
   private val progressListeners = CopyOnWriteArrayList<DownloadListener>()
+
+  sealed interface UpdateUiState {
+    data object Idle : UpdateUiState
+    data object Checking : UpdateUiState
+    data class Downloading(
+      val info: UpdateInfo,
+      val progress: DownloadProgress
+    ) : UpdateUiState
+    data class Verifying(val info: UpdateInfo) : UpdateUiState
+    data class ReadyToInstall(val info: UpdateInfo, val apkFile: File) : UpdateUiState
+    data class Installing(val info: UpdateInfo) : UpdateUiState
+    data class Failed(val message: String, val info: UpdateInfo? = null) : UpdateUiState
+  }
+
+  private val _uiState = MutableStateFlow<UpdateUiState>(UpdateUiState.Idle)
+  val uiState: StateFlow<UpdateUiState> = _uiState.asStateFlow()
+
+  private val _bannerDismissed = MutableStateFlow(false)
+  val bannerDismissed: StateFlow<Boolean> = _bannerDismissed.asStateFlow()
 
   data class DownloadProgress(
     val percent: Int,
@@ -78,6 +106,22 @@ object SelfUpdateManager {
   )
 
   @JvmStatic
+  fun dismissBanner() {
+    _bannerDismissed.value = true
+  }
+
+  @JvmStatic
+  fun onBannerOrRowClicked(activity: Activity) {
+    when (val current = _uiState.value) {
+      is UpdateUiState.Downloading -> showDownloadDialog(activity, current.info, mandatory = false, autoStart = true)
+      is UpdateUiState.Verifying -> Toast.makeText(activity, "Verifying update checksum…", Toast.LENGTH_SHORT).show()
+      is UpdateUiState.ReadyToInstall -> installNow(activity, current.info, current.apkFile)
+      is UpdateUiState.Installing -> Toast.makeText(activity, "Installing update…", Toast.LENGTH_SHORT).show()
+      else -> checkManually(activity)
+    }
+  }
+
+  @JvmStatic
   fun checkOnStartup(activity: Activity) {
     SelfUpdateReplacedReceiver.cancelUpdatedNotification(activity)
     showChangelogIfUpdated(activity)
@@ -88,26 +132,24 @@ object SelfUpdateManager {
       val info = fetchUpdateInfo() ?: return@execute
       if (info.versionCode <= BuildConfig.VERSION_CODE) {
         File(appCtx.cacheDir, "updates").deleteRecursively()
+        cancelProgressNotification(appCtx)
+        _uiState.value = UpdateUiState.Idle
         return@execute
       }
 
-      // Silently pre-download in the background (shared single-flight; no duplicate downloads)
+      _bannerDismissed.value = false
+      val cached = getVerifiedCachedApk(appCtx, info.sha256)
+      if (cached != null) {
+        _uiState.value = UpdateUiState.ReadyToInstall(info, cached)
+        return@execute
+      }
+
+      // Silently pre-download in the background while user chats; live progress flows to uiState & notification
       startOrAttachDownload(appCtx, info, object : DownloadListener {
         override fun onProgress(progress: DownloadProgress) = Unit
-        override fun onComplete(apkFile: File) {
-          ThreadUtil.runOnMain {
-            if (!activity.isFinishing && !activity.isDestroyed) {
-              showReadyToInstallDialog(activity, info, apkFile, mandatory = false)
-            }
-          }
-        }
+        override fun onComplete(apkFile: File) = Unit
         override fun onError(error: Throwable) {
-          Log.w(TAG, "Silent pre-download failed; falling back to interactive dialog", error)
-          ThreadUtil.runOnMain {
-            if (!activity.isFinishing && !activity.isDestroyed) {
-              showDownloadDialog(activity, info, mandatory = false, autoStart = false)
-            }
-          }
+          Log.w(TAG, "Silent pre-download failed", error)
         }
       })
     }
@@ -172,10 +214,33 @@ object SelfUpdateManager {
   fun checkManually(context: Context) {
     val activity = context as? Activity
     val appCtx = context.applicationContext
+
+    when (val current = _uiState.value) {
+      is UpdateUiState.Downloading -> {
+        if (activity != null && !activity.isFinishing && !activity.isDestroyed) {
+          showDownloadDialog(activity, current.info, mandatory = false, autoStart = true)
+        }
+        return
+      }
+      is UpdateUiState.ReadyToInstall -> {
+        if (activity != null && !activity.isFinishing && !activity.isDestroyed) {
+          showReadyToInstallDialog(activity, current.info, current.apkFile, mandatory = false)
+        }
+        return
+      }
+      is UpdateUiState.Installing -> {
+        Toast.makeText(context, "Installing update…", Toast.LENGTH_SHORT).show()
+        return
+      }
+      else -> Unit
+    }
+
+    _uiState.value = UpdateUiState.Checking
     Toast.makeText(context, "Checking for updates…", Toast.LENGTH_SHORT).show()
     SignalExecutors.UNBOUNDED.execute {
       val info = fetchUpdateInfo()
       if (info == null) {
+        _uiState.value = UpdateUiState.Idle
         ThreadUtil.runOnMain {
           Toast.makeText(context, "Unable to reach update server.", Toast.LENGTH_SHORT).show()
         }
@@ -183,13 +248,19 @@ object SelfUpdateManager {
       }
       if (info.versionCode <= BuildConfig.VERSION_CODE) {
         File(appCtx.cacheDir, "updates").deleteRecursively()
+        cancelProgressNotification(appCtx)
+        _uiState.value = UpdateUiState.Idle
         ThreadUtil.runOnMain {
           Toast.makeText(context, "You are on the latest version (${BuildConfig.VERSION_NAME}).", Toast.LENGTH_SHORT).show()
         }
         return@execute
       }
 
+      _bannerDismissed.value = false
       val cached = getVerifiedCachedApk(appCtx, info.sha256)
+      if (cached != null) {
+        _uiState.value = UpdateUiState.ReadyToInstall(info, cached)
+      }
       val alreadyDownloading = activeDownloadSha.equals(info.sha256, ignoreCase = true)
       ThreadUtil.runOnMain {
         if (activity != null && !activity.isFinishing && !activity.isDestroyed) {
@@ -247,6 +318,32 @@ object SelfUpdateManager {
     return "$header\n\nWhat's new:\n$bullets"
   }
 
+  fun installNow(activity: Activity, info: UpdateInfo, apkFile: File) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !activity.packageManager.canRequestPackageInstalls()) {
+      Toast.makeText(activity, "Allow SecureSignal to install updates, then tap Update now", Toast.LENGTH_LONG).show()
+      val permIntent = Intent(
+        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+        Uri.parse("package:${activity.packageName}")
+      )
+      activity.startActivity(permIntent)
+      return
+    }
+
+    savePendingChangelog(activity.applicationContext, info)
+    _uiState.value = UpdateUiState.Installing(info)
+    SignalExecutors.UNBOUNDED.execute {
+      try {
+        installViaPackageInstaller(activity.applicationContext, apkFile)
+      } catch (e: Throwable) {
+        Log.w(TAG, "PackageInstaller failed; falling back to ACTION_VIEW", e)
+        _uiState.value = UpdateUiState.ReadyToInstall(info, apkFile)
+        ThreadUtil.runOnMain {
+          launchFallbackInstaller(activity, apkFile)
+        }
+      }
+    }
+  }
+
   private fun showReadyToInstallDialog(activity: Activity, info: UpdateInfo, apkFile: File, mandatory: Boolean) {
     val msg = formatChangelogMessage(
       "SecureSignal v${info.versionName} is downloaded and verified.",
@@ -278,26 +375,22 @@ object SelfUpdateManager {
         return@setOnClickListener
       }
 
-      savePendingChangelog(activity.applicationContext, info)
       btn.isEnabled = false
       btn.text = "Installing…"
-      SignalExecutors.UNBOUNDED.execute {
-        try {
-          installViaPackageInstaller(activity.applicationContext, apkFile)
-          ThreadUtil.runOnMain {
-            btn.isEnabled = true
-            btn.text = "Update now"
-          }
-        } catch (e: Throwable) {
-          Log.w(TAG, "PackageInstaller failed; falling back to ACTION_VIEW", e)
-          ThreadUtil.runOnMain {
-            btn.isEnabled = true
-            btn.text = "Update now"
-            launchFallbackInstaller(activity, apkFile)
-          }
-        }
-      }
+      installNow(activity, info, apkFile)
+      dialog.dismiss()
     }
+  }
+
+  fun formatProgressShort(p: DownloadProgress): String {
+    val speedStr = if (p.speedBytesPerSec >= 1024 * 1024) {
+      String.format("%.1f MB/s", p.speedBytesPerSec / (1024.0 * 1024.0))
+    } else if (p.speedBytesPerSec > 0) {
+      String.format("%d KB/s", p.speedBytesPerSec / 1024)
+    } else {
+      "…"
+    }
+    return "${p.percent}% • $speedStr"
   }
 
   private fun formatProgressText(p: DownloadProgress): String {
@@ -409,6 +502,8 @@ object SelfUpdateManager {
   private fun startOrAttachDownload(context: Context, info: UpdateInfo, listener: DownloadListener) {
     val cached = getVerifiedCachedApk(context, info.sha256)
     if (cached != null) {
+      _uiState.value = UpdateUiState.ReadyToInstall(info, cached)
+      cancelProgressNotification(context)
       listener.onComplete(cached)
       return
     }
@@ -421,7 +516,8 @@ object SelfUpdateManager {
         lastProgress?.let { listener.onProgress(it) }
       } else {
         activeDownloadSha = info.sha256
-        lastProgress = null
+        lastProgress = DownloadProgress(0, 0L, 0L, 0L)
+        _uiState.value = UpdateUiState.Downloading(info, lastProgress!!)
         shouldStartNew = true
       }
     }
@@ -432,10 +528,14 @@ object SelfUpdateManager {
       try {
         val apkFile = downloadAndVerifyApk(context, info) { progress ->
           lastProgress = progress
+          _uiState.value = UpdateUiState.Downloading(info, progress)
+          updateProgressNotification(context, info, progress)
           for (l in progressListeners) {
             l.onProgress(progress)
           }
         }
+        cancelProgressNotification(context)
+        _uiState.value = UpdateUiState.ReadyToInstall(info, apkFile)
         val listeners: List<DownloadListener>
         synchronized(downloadLock) {
           activeDownloadSha = null
@@ -447,6 +547,8 @@ object SelfUpdateManager {
           l.onComplete(apkFile)
         }
       } catch (e: Throwable) {
+        cancelProgressNotification(context)
+        _uiState.value = UpdateUiState.Failed(e.message ?: "Download failed", info)
         val listeners: List<DownloadListener>
         synchronized(downloadLock) {
           activeDownloadSha = null
@@ -458,6 +560,39 @@ object SelfUpdateManager {
           l.onError(e)
         }
       }
+    }
+  }
+
+  private fun updateProgressNotification(context: Context, info: UpdateInfo, progress: DownloadProgress) {
+    try {
+      val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val ch = NotificationChannel(PROGRESS_CHANNEL_ID, "Update Downloads", NotificationManager.IMPORTANCE_LOW).apply {
+          enableVibration(false)
+          setVibrationPattern(longArrayOf(0))
+          setSound(null, null)
+        }
+        nm.createNotificationChannel(ch)
+      }
+      val notif = NotificationCompat.Builder(context, PROGRESS_CHANNEL_ID)
+        .setSmallIcon(R.drawable.ic_notification)
+        .setContentTitle("Downloading SecureSignal v${info.versionName}")
+        .setContentText(formatProgressShort(progress))
+        .setProgress(100, progress.percent, progress.totalBytes <= 0)
+        .setOngoing(true)
+        .setOnlyAlertOnce(true)
+        .setSilent(true)
+        .build()
+      nm.notify(PROGRESS_NOTIFICATION_ID, notif)
+    } catch (_: Throwable) {
+    }
+  }
+
+  private fun cancelProgressNotification(context: Context) {
+    try {
+      val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+      nm?.cancel(PROGRESS_NOTIFICATION_ID)
+    } catch (_: Throwable) {
     }
   }
 
@@ -521,6 +656,7 @@ object SelfUpdateManager {
       }
     }
 
+    _uiState.value = UpdateUiState.Verifying(info)
     val actualSha256 = digest.digest().joinToString("") { "%02x".format(it) }
     if (!actualSha256.equals(info.sha256, ignoreCase = true)) {
       tempFile.delete()
