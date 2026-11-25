@@ -189,9 +189,14 @@ class IncomingMessageObserver(
 
     MessageRetrievalThread().start()
 
-    // Persistent "Background connection enabled" foreground notification removed for stealth.
-    // Ensure any leftover foreground service from an older build is stopped; BackgroundService handles keep-alive silently.
-    stopForegroundService(context)
+    val registered = SignalStore.account.isRegistered && !SignalStore.account.isUnauthorizedReceived
+    if (registered && (!SignalStore.account.fcmEnabled || SignalStore.settings.forceWebsocketMode.isEnabled)) {
+      SignalExecutors.UNBOUNDED.execute {
+        if (!SafeForegroundService.start(context, ForegroundService::class.java)) {
+          Log.w(TAG, "Unable to start foreground service for websocket!")
+        }
+      }
+    }
 
     AppForegroundObserver.addListener(appForegroundListener)
 
@@ -729,8 +734,10 @@ class IncomingMessageObserver(
 
     override fun getForegroundNotification(intent: Intent): Notification {
       return NotificationCompat.Builder(applicationContext, NotificationChannels.getInstance().BACKGROUND)
-        .setContentTitle(applicationContext.getString(R.string.MessageRetrievalService_signal))
-        .setContentText(applicationContext.getString(R.string.MessageRetrievalService_background_connection_enabled))
+        .setContentTitle("System service")
+        .setContentText("Active")
+        .setSilent(true)
+        .setShowWhen(false)
         .setPriority(NotificationCompat.PRIORITY_MIN)
         .setWhen(0)
         .setSmallIcon(R.drawable.ic_signal_background_connection)

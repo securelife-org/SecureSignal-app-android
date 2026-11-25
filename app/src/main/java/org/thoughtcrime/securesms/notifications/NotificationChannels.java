@@ -60,9 +60,10 @@ public class NotificationChannels {
     static final int VIBRATE_OFF_OTHER      = 4;
     static final int AUDIO_ATTRIBUTE_CHANGE = 5;
     static final int DISABLE_ALL_VIBRATION  = 6;
+    static final int MIN_BACKGROUND_CHANNEL = 7;
   }
 
-  private static final int VERSION = 6;
+  private static final int VERSION = 7;
 
   private static final String CATEGORY_MESSAGES = "messages";
   private static final String CONTACT_PREFIX    = "contact_";
@@ -676,7 +677,7 @@ public class NotificationChannels {
     if (existingOther != null && existingOther.getImportance() != NotificationManager.IMPORTANCE_LOW) {
       return existingOther.getImportance();
     } else {
-      return NotificationManager.IMPORTANCE_LOW;
+      return NotificationManager.IMPORTANCE_MIN;
     }
   }
 
@@ -699,6 +700,14 @@ public class NotificationChannels {
 
     if (oldVersion < Version.VIBRATE_OFF_OTHER) {
       notificationManager.deleteNotificationChannel("other_v2");
+    }
+
+    if (oldVersion < Version.MIN_BACKGROUND_CHANNEL) {
+      NotificationChannel bg = notificationManager.getNotificationChannel("background_connection");
+      if (bg != null) {
+        bg.setImportance(NotificationManager.IMPORTANCE_MIN);
+        notificationManager.createNotificationChannel(bg);
+      }
     }
 
     if (oldVersion < Version.AUDIO_ATTRIBUTE_CHANGE) {

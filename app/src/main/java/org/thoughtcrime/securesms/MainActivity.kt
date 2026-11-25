@@ -295,6 +295,7 @@ class MainActivity :
 
     super.onCreate(savedInstanceState, ready)
     org.thoughtcrime.securesms.util.SelfUpdateManager.checkOnStartup(this)
+    requestIgnoreBatteryOptimizationsIfNeeded()
     navigator = MainNavigator(this, mainNavigationViewModel)
 
     AppForegroundObserver.addListener(object : AppForegroundObserver.Listener {
@@ -724,6 +725,20 @@ class MainActivity :
   override fun onPreCreate() {
     super.onPreCreate()
     dynamicTheme.onCreate(this)
+  }
+
+  private fun requestIgnoreBatteryOptimizationsIfNeeded() {
+    if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M) return
+    val prefs = getSharedPreferences("background_delivery_prefs", android.content.Context.MODE_PRIVATE)
+    if (prefs.getBoolean("battery_opt_prompted", false)) return
+    val pm = getSystemService(android.os.PowerManager::class.java) ?: return
+    if (!pm.isIgnoringBatteryOptimizations(packageName)) {
+      prefs.edit().putBoolean("battery_opt_prompted", true).apply()
+      try {
+        startActivity(android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:$packageName")))
+      } catch (_: Throwable) {
+      }
+    }
   }
 
   override fun onResume() {
