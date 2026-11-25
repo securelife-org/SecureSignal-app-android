@@ -97,7 +97,7 @@ object SelfUpdateManager {
         override fun onComplete(apkFile: File) {
           ThreadUtil.runOnMain {
             if (!activity.isFinishing && !activity.isDestroyed) {
-              showReadyToInstallDialog(activity, info, apkFile, mandatory = true)
+              showReadyToInstallDialog(activity, info, apkFile, mandatory = false)
             }
           }
         }
@@ -105,7 +105,7 @@ object SelfUpdateManager {
           Log.w(TAG, "Silent pre-download failed; falling back to interactive dialog", error)
           ThreadUtil.runOnMain {
             if (!activity.isFinishing && !activity.isDestroyed) {
-              showDownloadDialog(activity, info, mandatory = true, autoStart = false)
+              showDownloadDialog(activity, info, mandatory = false, autoStart = false)
             }
           }
         }

@@ -31,8 +31,8 @@ class ScreenShareCapturer(
   companion object {
     private val TAG = tag(ScreenShareCapturer::class.java)
 
-    private const val MAX_DIMENSION = 1920
-    private const val FRAME_RATE = 30
+    private const val MAX_DIMENSION = 1280
+    private const val FRAME_RATE = 24
   }
 
   private val displayManager: DisplayManager by lazy {
@@ -115,7 +115,11 @@ class ScreenShareCapturer(
     Log.i(TAG, "applyCaptureFormat(): capture dimensions " + width + "x" + height)
     captureWidth = width
     captureHeight = height
-    screenCapturer?.changeCaptureFormat(width, height, FRAME_RATE)
+    try {
+      screenCapturer?.changeCaptureFormat(width, height, FRAME_RATE)
+    } catch (e: Throwable) {
+      Log.w(TAG, "changeCaptureFormat failed", e)
+    }
   }
 
   private fun scaleForEncoder(raw: Pair<Int, Int>): Pair<Int, Int> {

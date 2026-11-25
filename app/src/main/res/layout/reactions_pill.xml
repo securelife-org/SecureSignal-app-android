@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:orientation="horizontal"
     android:layout_width="wrap_content"
-    android:layout_height="26dp"
+    android:layout_height="30dp"
     android:layout_marginStart="1dp"
     android:layout_marginEnd="1dp"
     android:paddingStart="7dp"
@@ -14,8 +14,8 @@
 
   <org.thoughtcrime.securesms.components.emoji.EmojiImageView
       android:id="@+id/reactions_pill_emoji"
-      android:layout_width="17dp"
-      android:layout_height="17dp" />
+      android:layout_width="21dp"
+      android:layout_height="21dp" />
 
   <Space
       android:id="@+id/reactions_pill_spacer"

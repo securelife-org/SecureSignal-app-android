@@ -374,7 +374,7 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
   var isPreferSystemContactPhotos: Boolean by booleanValue(PREFER_SYSTEM_CONTACT_PHOTOS, false)
 
   var callDataMode: CallDataMode
-    get() = CallDataMode.fromCode(getInteger(CALL_DATA_MODE, CallDataMode.HIGH_ALWAYS.code))
+    get() = CallDataMode.fromCode(getInteger(CALL_DATA_MODE, CallDataMode.HIGH_ON_WIFI.code))
     set(value) {
       putInteger(CALL_DATA_MODE, value.code)
     }

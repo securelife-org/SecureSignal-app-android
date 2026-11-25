@@ -72,7 +72,9 @@ object RingRtcDynamicConfiguration {
 
   @JvmStatic
   fun getMinimumCaptureFps(): Int {
-    return SignalStore.internal.callingMinimumCaptureFps.coerceAtLeast(0)
+    val internalFps = SignalStore.internal.callingMinimumCaptureFps
+    if (internalFps > 0) return internalFps
+    return if (org.thoughtcrime.securesms.util.NetworkUtil.isConnectedWifi(org.thoughtcrime.securesms.dependencies.AppDependencies.application)) 20 else 15
   }
 
   private fun getSoCInfo(): Pair<String, String> {

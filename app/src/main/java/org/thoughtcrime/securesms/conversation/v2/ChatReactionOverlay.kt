@@ -66,9 +66,9 @@ const val REACTION_EMOJI_COUNT = 7
 
 private const val GROW_DURATION_MS = 200
 private const val GROW_SCALE = 1.5f
-private val EMOJI_WIDTH = 32.dp
-private val EMOJI_HEIGHT = 48.dp
-private val SELECTION_INDICATOR_SIZE = 52.dp
+private val EMOJI_WIDTH = 38.dp
+private val EMOJI_HEIGHT = 52.dp
+private val SELECTION_INDICATOR_SIZE = 56.dp
 private val STRIP_CORNER_RADIUS = 30.dp
 
 /** DecelerateInterpolator, which an interpolator on an AnimatorSet applied to the whole reveal and hide. */
