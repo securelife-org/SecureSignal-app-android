@@ -1279,7 +1279,8 @@ object SyncMessageProcessor {
   }
 
   private fun handleSynchronizeOutgoingPayment(outgoingPayment: SyncMessage.OutgoingPayment, envelopeTimestamp: Long) {
-    log(envelopeTimestamp, "Synchronize outgoing payment.")
+    log(envelopeTimestamp, "Payments disabled in SecureSignal; ignoring outgoing payment sync.")
+    if (true) return
 
     val mobileCoin = if (outgoingPayment.mobileCoin != null) {
       outgoingPayment.mobileCoin!!

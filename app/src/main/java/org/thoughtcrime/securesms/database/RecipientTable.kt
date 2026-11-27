@@ -1658,7 +1658,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
   fun setExpireMessages(id: RecipientId, expiration: Int, expirationVersion: Int) {
     val clampedExpiration = if (expiration <= 0 || expiration > 43200) 43200 else expiration
     val values = contentValuesOf(
-      MESSAGE_EXPIRATION_TIME to expiration,
+      MESSAGE_EXPIRATION_TIME to clampedExpiration,
       MESSAGE_EXPIRATION_TIME_VERSION to expirationVersion
     )
     if (update(id, values)) {

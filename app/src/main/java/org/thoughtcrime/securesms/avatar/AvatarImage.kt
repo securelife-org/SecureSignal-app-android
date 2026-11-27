@@ -9,10 +9,13 @@ import android.view.ViewGroup
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
@@ -24,6 +27,7 @@ import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.AvatarImageView
 import org.thoughtcrime.securesms.conversation.colors.AvatarColor
 import org.thoughtcrime.securesms.database.model.ProfileAvatarFileDetails
+import org.thoughtcrime.securesms.keyvalue.SignalStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.rememberRecipientField
 
@@ -58,6 +62,12 @@ fun AvatarImage(
     )
   } else {
     val context = LocalContext.current
+    val shapeKey = SignalStore.settings.avatarShape
+    val avatarShape: Shape = when (shapeKey) {
+      "squircle" -> RoundedCornerShape(percent = 28)
+      "square" -> RoundedCornerShape(percent = 14)
+      else -> CircleShape
+    }
     val avatarImageState by rememberRecipientField(recipientId) {
       AvatarImageState(
         getDisplayName(context),
@@ -74,7 +84,9 @@ fun AvatarImage(
           this.contentDescription = contentDescription
         }
       },
-      modifier = modifier.background(color = Color.Transparent, shape = CircleShape)
+      modifier = modifier
+        .clip(avatarShape)
+        .background(color = Color.Transparent, shape = avatarShape)
     ) {
       if (useProfile) {
         it.setAvatarUsingProfile(avatarImageState.self)

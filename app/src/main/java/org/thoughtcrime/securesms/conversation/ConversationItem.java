@@ -970,13 +970,44 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
     bodyText.setTextColor(colorizer.getIncomingBodyTextColor(context, hasWallpaper));
     bodyText.setLinkTextColor(colorizer.getIncomingBodyTextColor(context, hasWallpaper));
 
+    String bubbleFillStyle = SignalStore.settings().getBubbleFillStyle();
     if (messageRecord.isOutgoing() && !messageRecord.isRemoteDelete()) {
-      bodyBubble.getBackground().setColorFilter(recipient.getChatColors().getChatBubbleColorFilter());
-      bodyText.setTextColor(colorizer.getOutgoingBodyTextColor(context));
-      bodyText.setLinkTextColor(colorizer.getOutgoingBodyTextColor(context));
-      footer.setTextColor(colorizer.getOutgoingFooterTextColor(context));
-      footer.setIconColor(colorizer.getOutgoingFooterIconColor(context));
-      footer.setRevealDotColor(colorizer.getOutgoingFooterIconColor(context));
+      if ("tinted".equals(bubbleFillStyle)) {
+        int accent = recipient.getChatColors().asSingleColor();
+        int baseBg = ContextCompat.getColor(context, R.color.signal_background_primary);
+        int tintedColor = androidx.core.graphics.ColorUtils.compositeColors(
+            androidx.core.graphics.ColorUtils.setAlphaComponent(accent, 0x3D),
+            baseBg
+        );
+        bodyBubble.getBackground().setColorFilter(tintedColor, PorterDuff.Mode.SRC_IN);
+        int textColor = colorizer.getIncomingBodyTextColor(context, false);
+        int footerColor = colorizer.getIncomingFooterTextColor(context, false);
+        bodyText.setTextColor(textColor);
+        bodyText.setLinkTextColor(accent);
+        footer.setTextColor(footerColor);
+        footer.setIconColor(footerColor);
+        footer.setRevealDotColor(footerColor);
+      } else if ("outlined".equals(bubbleFillStyle)) {
+        int accent = recipient.getChatColors().asSingleColor();
+        int outlineFill = hasWallpaper
+            ? androidx.core.graphics.ColorUtils.setAlphaComponent(ContextCompat.getColor(context, R.color.signal_background_primary), 0xCC)
+            : Color.TRANSPARENT;
+        bodyBubble.getBackground().setColorFilter(outlineFill, PorterDuff.Mode.SRC_IN);
+        int textColor = colorizer.getIncomingBodyTextColor(context, hasWallpaper);
+        int footerColor = colorizer.getIncomingFooterTextColor(context, hasWallpaper);
+        bodyText.setTextColor(textColor);
+        bodyText.setLinkTextColor(accent);
+        footer.setTextColor(footerColor);
+        footer.setIconColor(footerColor);
+        footer.setRevealDotColor(footerColor);
+      } else {
+        bodyBubble.getBackground().setColorFilter(recipient.getChatColors().getChatBubbleColorFilter());
+        bodyText.setTextColor(colorizer.getOutgoingBodyTextColor(context));
+        bodyText.setLinkTextColor(colorizer.getOutgoingBodyTextColor(context));
+        footer.setTextColor(colorizer.getOutgoingFooterTextColor(context));
+        footer.setIconColor(colorizer.getOutgoingFooterIconColor(context));
+        footer.setRevealDotColor(colorizer.getOutgoingFooterIconColor(context));
+      }
       footer.setOnlyShowSendingStatus(false, messageRecord);
     } else if (messageRecord.isRemoteDelete()) {
       if (messageRecord.isOutgoing() && hasWallpaper) {
@@ -1013,7 +1044,13 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
       footer.setOnlyShowSendingStatus(false, messageRecord);
     }
 
-    outliner.setColor(ContextCompat.getColor(context, R.color.signal_text_secondary));
+    if (messageRecord.isOutgoing() && !messageRecord.isRemoteDelete() && "outlined".equals(bubbleFillStyle)) {
+      outliner.setColor(recipient.getChatColors().asSingleColor());
+      outliner.setStrokeWidth(1.5f * context.getResources().getDisplayMetrics().density);
+    } else {
+      outliner.setColor(ContextCompat.getColor(context, R.color.signal_text_secondary));
+      outliner.setStrokeWidth(ViewUtil.dpToPx(1));
+    }
 
     pulseOutliner.setColor(ContextCompat.getColor(getContext(), R.color.signal_inverse_transparent));
     pulseOutliner.setStrokeWidth(ViewUtil.dpToPx(4));
@@ -1085,6 +1122,9 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
   }
 
   private boolean shouldDrawBodyBubbleOutline(MessageRecord messageRecord, boolean hasWallpaper) {
+    if (messageRecord.isOutgoing() && !messageRecord.isRemoteDelete() && "outlined".equals(SignalStore.settings().getBubbleFillStyle())) {
+      return true;
+    }
     if (hasWallpaper) {
       return false;
     } else {
@@ -2558,6 +2598,10 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
 
   @Override
   public @NonNull ProjectionList getColorizerProjections(@NonNull ViewGroup coordinateRoot) {
+    if (!"solid".equals(SignalStore.settings().getBubbleFillStyle())) {
+      colorizerProjections.clear();
+      return colorizerProjections;
+    }
     return getSnapshotProjections(coordinateRoot, true, true);
   }
 

@@ -132,6 +132,8 @@ fun rememberBiometricsAuthentication(
     val pending = pendingHolder.take()
     if (result == BiometricDeviceAuthentication.AUTHENTICATED) {
       pending?.onAuthenticated?.invoke()
+    } else {
+      pending?.onAuthenticationFailed?.invoke()
     }
   }
 

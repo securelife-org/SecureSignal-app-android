@@ -53,6 +53,8 @@ public final class PaymentTransactionCheckJob extends BaseJob {
 
   @Override
   protected void onRun() throws Exception {
+    Log.w(TAG, "Payments disabled in SecureSignal; skipping job");
+    if (true) return;
     PaymentTable paymentDatabase = SignalDatabase.payments();
 
     PaymentTable.PaymentTransaction payment = paymentDatabase.getPayment(uuid);

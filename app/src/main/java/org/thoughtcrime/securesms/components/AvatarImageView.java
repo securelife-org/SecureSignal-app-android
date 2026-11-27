@@ -65,6 +65,7 @@ public final class AvatarImageView extends AppCompatImageView {
   private boolean         inverted;
   private OnClickListener listener;
   private boolean         blurred;
+  private String          lastAvatarShape;
   private ChatColors      chatColors;
   private String          initials;
   private FixedSizeTarget fixedSizeTarget;
@@ -171,6 +172,12 @@ public final class AvatarImageView extends AppCompatImageView {
       return;
     }
 
+    applyAvatarShapeOutline();
+    String currentShape = org.thoughtcrime.securesms.keyvalue.SignalStore.settings().getAvatarShape();
+    boolean shapeChanged = !Objects.equals(currentShape, lastAvatarShape);
+    lastAvatarShape = currentShape;
+    boolean isCircleShape = !"squircle".equals(currentShape) && !"square".equals(currentShape);
+
     if (recipient != null) {
       RecipientContactPhoto photo = (recipient.isSelf() && avatarOptions.useSelfProfileAvatar) ? new RecipientContactPhoto(recipient,
                                                                                                                            new ProfileContactPhoto(Recipient.self()))
@@ -180,7 +187,7 @@ public final class AvatarImageView extends AppCompatImageView {
       ChatColors chatColors = recipient.getChatColors();
       String     initials   = NameUtil.getAbbreviation(recipient.getDisplayName(getContext()));
 
-      if (!photo.equals(recipientContactPhoto) || shouldBlur != blurred || !Objects.equals(chatColors, this.chatColors) || !Objects.equals(initials, this.initials)) {
+      if (shapeChanged || !photo.equals(recipientContactPhoto) || shouldBlur != blurred || !Objects.equals(chatColors, this.chatColors) || !Objects.equals(initials, this.initials)) {
         requestManager.clear(this);
         this.chatColors       = chatColors;
         this.initials         = initials;
@@ -205,14 +212,15 @@ public final class AvatarImageView extends AppCompatImageView {
         boolean  shouldShowBlurGradient = avatarOptions.useBlurGradient && (!recipient.getShouldShowAvatarByDefault() || inProgressDownload);
         boolean  shouldHaveAvatar       = recipient.getHasAvatar();
         boolean  hasAvatar              = AvatarHelper.hasAvatar(getContext(), recipient.getId()) || (photo.contactPhoto instanceof SystemContactPhoto);
-        Drawable fallback               = new FallbackAvatarDrawable(getContext(), activeFallbackPhotoProvider.getFallbackAvatar(recipient)).circleCrop();
+        FallbackAvatarDrawable rawFallback = new FallbackAvatarDrawable(getContext(), activeFallbackPhotoProvider.getFallbackAvatar(recipient));
+        Drawable fallback               = isCircleShape ? rawFallback.circleCrop() : rawFallback;
 
         if (fixedSizeTarget != null) {
           requestManager.clear(fixedSizeTarget);
         }
 
         if (photo.contactPhoto != null && hasAvatar && !shouldBlur) {
-          List<Transformation<Bitmap>> transforms = Collections.singletonList(new CircleCrop());
+          List<Transformation<Bitmap>> transforms = Collections.singletonList(isCircleShape ? new CircleCrop() : new com.bumptech.glide.load.resource.bitmap.CenterCrop());
 
           RequestBuilder<Drawable> request = requestManager.load(photo.contactPhoto)
                                                            .fallback(fallback)
@@ -275,16 +283,24 @@ public final class AvatarImageView extends AppCompatImageView {
 
   public void setImageBytesForGroup(@Nullable byte[] avatarBytes, @NonNull AvatarColor color)
   {
-    Drawable fallback = new FallbackAvatarDrawable(getContext(), new FallbackAvatar.Resource.Group(color)).circleCrop();
+    applyAvatarShapeOutline();
+    String currentShape = org.thoughtcrime.securesms.keyvalue.SignalStore.settings().getAvatarShape();
+    boolean isCircleShape = !"squircle".equals(currentShape) && !"square".equals(currentShape);
+    FallbackAvatarDrawable rawFallback = new FallbackAvatarDrawable(getContext(), new FallbackAvatar.Resource.Group(color));
+    Drawable fallback = isCircleShape ? rawFallback.circleCrop() : rawFallback;
 
-    Glide.with(this)
+    RequestBuilder<Drawable> req = Glide.with(this)
          .load(avatarBytes)
          .dontAnimate()
          .fallback(fallback)
          .error(fallback)
-         .diskCacheStrategy(DiskCacheStrategy.ALL)
-         .circleCrop()
-         .into(this);
+         .diskCacheStrategy(DiskCacheStrategy.ALL);
+    if (isCircleShape) {
+      req = req.circleCrop();
+    } else {
+      req = req.centerCrop();
+    }
+    req.into(this);
   }
 
   public void setNonAvatarImageResource(@DrawableRes int imageResource) {
@@ -408,15 +424,20 @@ public final class AvatarImageView extends AppCompatImageView {
   private void applyAvatarShapeOutline() {
     String shape = org.thoughtcrime.securesms.keyvalue.SignalStore.settings().getAvatarShape();
     if ("squircle".equals(shape) || "square".equals(shape)) {
-      final float radiusDp = "squircle".equals(shape) ? 12f : 4f;
+      final float fraction = "squircle".equals(shape) ? 0.28f : 0.14f;
       setClipToOutline(true);
       setOutlineProvider(new android.view.ViewOutlineProvider() {
         @Override
         public void getOutline(android.view.View view, android.graphics.Outline outline) {
-          float r = radiusDp * view.getResources().getDisplayMetrics().density;
-          outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), r);
+          int w = view.getWidth();
+          int h = view.getHeight();
+          float r = Math.min(w, h) * fraction;
+          outline.setRoundRect(0, 0, w, h, r);
         }
       });
+    } else {
+      setClipToOutline(false);
+      setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
     }
   }
 

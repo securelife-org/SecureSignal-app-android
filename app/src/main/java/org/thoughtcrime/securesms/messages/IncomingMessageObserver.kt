@@ -189,14 +189,7 @@ class IncomingMessageObserver(
 
     MessageRetrievalThread().start()
 
-    val registered = SignalStore.account.isRegistered && !SignalStore.account.isUnauthorizedReceived
-    if (registered && (!SignalStore.account.fcmEnabled || SignalStore.settings.forceWebsocketMode.isEnabled)) {
-      SignalExecutors.UNBOUNDED.execute {
-        if (!SafeForegroundService.start(context, ForegroundService::class.java)) {
-          Log.w(TAG, "Unable to start foreground service for websocket!")
-        }
-      }
-    }
+    ensureForegroundServiceStarted()
 
     AppForegroundObserver.addListener(appForegroundListener)
 
@@ -224,7 +217,19 @@ class IncomingMessageObserver(
     }
   }
 
+  private fun ensureForegroundServiceStarted() {
+    val registered = SignalStore.account.isRegistered && !SignalStore.account.isUnauthorizedReceived
+    if (registered && (!SignalStore.account.fcmEnabled || SignalStore.settings.forceWebsocketMode.isEnabled)) {
+      SignalExecutors.UNBOUNDED.execute {
+        if (!SafeForegroundService.start(context, ForegroundService::class.java)) {
+          Log.w(TAG, "Unable to start foreground service for websocket!")
+        }
+      }
+    }
+  }
+
   fun notifyRegistrationStateChanged() {
+    ensureForegroundServiceStarted()
     notifyConnectionConditionsChanged()
   }
 
@@ -731,6 +736,14 @@ class IncomingMessageObserver(
   class ForegroundService : SafeForegroundService() {
     override val tag: String = TAG
     override val notificationId: Int = NotificationIds.INCOMING_MESSAGE_OBSERVER
+
+    override fun serviceType(intent: Intent): Int {
+      return if (android.os.Build.VERSION.SDK_INT >= 34) {
+        android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING
+      } else {
+        0
+      }
+    }
 
     override fun getForegroundNotification(intent: Intent): Notification {
       return NotificationCompat.Builder(applicationContext, NotificationChannels.getInstance().BACKGROUND)

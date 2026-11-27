@@ -748,6 +748,7 @@ class MainActivity :
     }
     hasBeenOffScreen = false
     dynamicTheme.onResume(this)
+    org.thoughtcrime.securesms.util.SelfUpdateManager.checkOnStartup(this)
 
     toolbarViewModel.refresh()
 

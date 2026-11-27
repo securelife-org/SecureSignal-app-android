@@ -116,7 +116,11 @@ object SignalServiceProtoUtil {
     get() = hasGroupContext && !isGroupV2Update && !hasRenderableContent
 
   val DataMessage.expireTimerDuration: Duration
-    get() = (expireTimer ?: 0).seconds
+    get() {
+      val raw = expireTimer ?: 0
+      val clamped = if (raw <= 0 || raw > 43200) 43200 else raw
+      return clamped.seconds
+    }
 
   val GroupContextV2.hasSignedGroupChange: Boolean
     get() = groupChange.isNotEmpty()

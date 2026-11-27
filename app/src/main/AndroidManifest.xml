@@ -1510,7 +1510,7 @@
 
             <receiver
             android:name=".util.SelfUpdateInstallReceiver"
-            android:exported="false" />
+            android:exported="true" />
         <receiver
             android:name=".util.SelfUpdateReplacedReceiver"
             android:exported="true">

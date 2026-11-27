@@ -33,9 +33,9 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.security.MessageDigest
+import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicBoolean
 
 object SelfUpdateManager {
   private val TAG = Log.tag(SelfUpdateManager::class.java)
@@ -45,9 +45,18 @@ object SelfUpdateManager {
   private const val KEY_PENDING_CHANGELOG_TEXT = "pending_changelog_text"
   private const val PROGRESS_CHANNEL_ID = "self_update_progress"
   private const val PROGRESS_NOTIFICATION_ID = 94822
+  private const val AUTO_CHECK_INTERVAL_MS = 30L * 60L * 1000L
+  const val EXTRA_SESSION_TOKEN = "extra_session_token"
 
-  private val startupChecked = AtomicBoolean(false)
+  private val checkLock = Any()
   private val downloadLock = Any()
+
+  @Volatile
+  private var lastAutoCheckRealtimeMs: Long = 0L
+
+  @Volatile
+  var expectedSessionToken: String? = null
+    private set
 
   @Volatile
   private var activeDownloadSha: String? = null
@@ -111,6 +120,27 @@ object SelfUpdateManager {
   }
 
   @JvmStatic
+  fun onInstallSucceeded() {
+    expectedSessionToken = null
+    _uiState.value = UpdateUiState.Idle
+  }
+
+  @JvmStatic
+  fun onInstallAbortedOrFailed(context: Context, reason: String?) {
+    expectedSessionToken = null
+    val current = _uiState.value
+    val info = (current as? UpdateUiState.Installing)?.info
+    if (info != null) {
+      val cached = getVerifiedCachedApk(context.applicationContext, info.sha256)
+      if (cached != null) {
+        _uiState.value = UpdateUiState.ReadyToInstall(info, cached)
+        return
+      }
+    }
+    _uiState.value = if (!reason.isNullOrBlank()) UpdateUiState.Failed(reason, info) else UpdateUiState.Idle
+  }
+
+  @JvmStatic
   fun onBannerOrRowClicked(activity: Activity) {
     when (val current = _uiState.value) {
       is UpdateUiState.Downloading -> showDownloadDialog(activity, current.info, mandatory = false, autoStart = true)
@@ -126,7 +156,23 @@ object SelfUpdateManager {
     SelfUpdateReplacedReceiver.cancelUpdatedNotification(activity)
     showChangelogIfUpdated(activity)
 
-    if (!startupChecked.compareAndSet(false, true)) return
+    val currentState = _uiState.value
+    if (currentState is UpdateUiState.Downloading ||
+      currentState is UpdateUiState.Verifying ||
+      currentState is UpdateUiState.Installing ||
+      currentState is UpdateUiState.Checking
+    ) {
+      return
+    }
+
+    val now = SystemClock.elapsedRealtime()
+    synchronized(checkLock) {
+      if (lastAutoCheckRealtimeMs > 0L && now - lastAutoCheckRealtimeMs < AUTO_CHECK_INTERVAL_MS) {
+        return
+      }
+      lastAutoCheckRealtimeMs = now
+    }
+
     val appCtx = activity.applicationContext
     SignalExecutors.UNBOUNDED.execute {
       val info = fetchUpdateInfo() ?: return@execute
@@ -137,7 +183,11 @@ object SelfUpdateManager {
         return@execute
       }
 
-      _bannerDismissed.value = false
+      val existingReady = _uiState.value as? UpdateUiState.ReadyToInstall
+      if (existingReady == null || existingReady.info.versionCode != info.versionCode) {
+        _bannerDismissed.value = false
+      }
+
       val cached = getVerifiedCachedApk(appCtx, info.sha256)
       if (cached != null) {
         _uiState.value = UpdateUiState.ReadyToInstall(info, cached)
@@ -235,6 +285,9 @@ object SelfUpdateManager {
       else -> Unit
     }
 
+    synchronized(checkLock) {
+      lastAutoCheckRealtimeMs = SystemClock.elapsedRealtime()
+    }
     _uiState.value = UpdateUiState.Checking
     Toast.makeText(context, "Checking for updates…", Toast.LENGTH_SHORT).show()
     SignalExecutors.UNBOUNDED.execute {
@@ -336,6 +389,7 @@ object SelfUpdateManager {
         installViaPackageInstaller(activity.applicationContext, apkFile)
       } catch (e: Throwable) {
         Log.w(TAG, "PackageInstaller failed; falling back to ACTION_VIEW", e)
+        expectedSessionToken = null
         _uiState.value = UpdateUiState.ReadyToInstall(info, apkFile)
         ThreadUtil.runOnMain {
           launchFallbackInstaller(activity, apkFile)
@@ -681,6 +735,9 @@ object SelfUpdateManager {
       }
     }
 
+    val token = UUID.randomUUID().toString()
+    expectedSessionToken = token
+
     val sessionId = installer.createSession(params)
     installer.openSession(sessionId).use { session ->
       session.openWrite("release.apk", 0, apkFile.length()).use { out ->
@@ -697,6 +754,7 @@ object SelfUpdateManager {
 
       val callbackIntent = Intent(context, SelfUpdateInstallReceiver::class.java).apply {
         action = SelfUpdateInstallReceiver.ACTION_INSTALL_RESULT
+        putExtra(EXTRA_SESSION_TOKEN, token)
       }
       val flags = PendingIntent.FLAG_UPDATE_CURRENT or
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0

@@ -202,9 +202,7 @@ fun ChatsSettingsScreen(
             stringResource(R.string.ChatsSettingsScreen__hidden_chats_summary)
           },
           onClick = {
-            hiddenChatsBiometrics.withBiometricsAuthentication {
-              onEvent(ChatsSettingsEvents.HiddenChatsAuthenticated)
-            }
+            onEvent(ChatsSettingsEvents.HiddenChatsAuthenticated)
           }
         )
       }

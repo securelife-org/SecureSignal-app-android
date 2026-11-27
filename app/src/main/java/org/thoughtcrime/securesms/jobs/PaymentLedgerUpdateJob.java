@@ -57,6 +57,8 @@ public final class PaymentLedgerUpdateJob extends BaseJob {
 
   @Override
   protected void onRun() throws IOException, RetryLaterException, FogSyncException {
+    Log.w(TAG, "Payments disabled in SecureSignal; skipping job");
+    if (true) return;
     if (!SignalStore.payments().mobileCoinPaymentsEnabled()) {
       Log.w(TAG, "Payments are not enabled");
       return;

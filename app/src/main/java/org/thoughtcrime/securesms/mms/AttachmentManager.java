@@ -275,6 +275,7 @@ public class AttachmentManager {
   }
 
   public static void selectLocation(Fragment fragment, int requestCode, @ColorInt int chatColor) {
+    if (true) return;
     if (Permissions.hasAny(fragment.requireContext(), Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) {
       PlacePickerActivity.startActivityForResultAtCurrentLocation(fragment, requestCode, chatColor);
     } else {
