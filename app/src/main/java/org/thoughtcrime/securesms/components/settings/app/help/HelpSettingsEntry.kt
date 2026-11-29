@@ -29,7 +29,7 @@ fun HelpSettingsEntry(parentEventEmitter: (AppSettingsNavigationEvent) -> Unit) 
   val context = LocalContext.current
   val supportCenterUrl = stringResource(R.string.support_center_url)
   val termsAndPrivacyPolicyUrl = stringResource(R.string.terms_and_privacy_policy_url)
-  val viewModel: HelpSettingsViewModel = viewModel { HelpSettingsViewModel(versionName = BuildConfig.VERSION_NAME, parentEventEmitter = parentEventEmitter) }
+  val viewModel: HelpSettingsViewModel = viewModel { HelpSettingsViewModel(versionName = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", parentEventEmitter = parentEventEmitter) }
   val state by viewModel.state.collectAsStateWithLifecycle()
 
   CollectActions(viewModel.actions) { action ->

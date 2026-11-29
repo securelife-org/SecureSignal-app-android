@@ -45,7 +45,7 @@ object SelfUpdateManager {
   private const val KEY_PENDING_CHANGELOG_TEXT = "pending_changelog_text"
   private const val PROGRESS_CHANNEL_ID = "self_update_progress"
   private const val PROGRESS_NOTIFICATION_ID = 94822
-  private const val AUTO_CHECK_INTERVAL_MS = 30L * 60L * 1000L
+  private const val AUTO_CHECK_DEBOUNCE_MS = 4_000L
   const val EXTRA_SESSION_TOKEN = "extra_session_token"
 
   private val checkLock = Any()
@@ -167,7 +167,7 @@ object SelfUpdateManager {
 
     val now = SystemClock.elapsedRealtime()
     synchronized(checkLock) {
-      if (lastAutoCheckRealtimeMs > 0L && now - lastAutoCheckRealtimeMs < AUTO_CHECK_INTERVAL_MS) {
+      if (lastAutoCheckRealtimeMs > 0L && now - lastAutoCheckRealtimeMs < AUTO_CHECK_DEBOUNCE_MS) {
         return
       }
       lastAutoCheckRealtimeMs = now
@@ -332,8 +332,8 @@ object SelfUpdateManager {
       val baseUrl = BuildConfig.SELF_UPDATE_BASE_URL.trimEnd('/')
       if (baseUrl.isEmpty()) return null
       val request = Request.Builder()
-        .url("$baseUrl/latest.json")
-        .header("Cache-Control", "no-cache")
+        .url("$baseUrl/latest.json?t=${System.currentTimeMillis()}")
+        .header("Cache-Control", "no-cache, no-store")
         .build()
       httpClient.newCall(request).execute().use { response ->
         if (!response.isSuccessful) {

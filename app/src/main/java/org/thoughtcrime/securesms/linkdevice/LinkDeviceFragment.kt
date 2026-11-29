@@ -221,6 +221,10 @@ fun LinkDeviceEntry(parentEventEmitter: (AppSettingsNavigationEvent) -> Unit) {
       onSyncFailureIgnored = { viewModel.onSyncErrorIgnored() },
       onSyncFailureLearnMore = { Toast.makeText(context, R.string.LinkDeviceFragment__sync_failure_body_unretryable, Toast.LENGTH_LONG).show() },
       onSyncFailureContactSupport = { viewModel.onSyncErrorContactSupport() },
+      onSyncContinueInBackground = {
+        viewModel.onContinueInBackground()
+        parentEventEmitter.navigateBack()
+      },
       onSyncCancelled = { viewModel.onSyncCancelled() },
       onEditDevice = { device ->
         viewModel.setDeviceToEdit(device)
@@ -264,6 +268,7 @@ fun DeviceListScreen(
   onSyncFailureIgnored: () -> Unit = {},
   onSyncFailureLearnMore: () -> Unit = {},
   onSyncFailureContactSupport: () -> Unit = {},
+  onSyncContinueInBackground: () -> Unit = {},
   onSyncCancelled: () -> Unit = {},
   onEditDevice: (Device) -> Unit = {},
   onDialogDismissed: () -> Unit = {},
@@ -283,11 +288,14 @@ fun DeviceListScreen(
         Dialogs.IndeterminateProgressDialog(stringResource(id = R.string.DeviceListActivity_unlinking_device))
       }
       is DialogState.SyncingMessages -> {
-        Dialogs.IndeterminateProgressDialog(
-          message = stringResource(id = R.string.LinkDeviceFragment__syncing_messages),
-          caption = stringResource(id = R.string.LinkDeviceFragment__do_not_close),
+        Dialogs.SimpleAlertDialog(
+          title = stringResource(id = R.string.LinkDeviceFragment__syncing_messages),
+          body = "Transferring your chat history in the background. You can keep texting while this finishes.",
+          confirm = "Keep texting",
+          onConfirm = onSyncContinueInBackground,
           dismiss = stringResource(id = android.R.string.cancel),
-          onDismiss = onSyncCancelled
+          onDismissRequest = onSyncContinueInBackground,
+          onDeny = onSyncCancelled
         )
       }
       is DialogState.SyncingFailed -> {

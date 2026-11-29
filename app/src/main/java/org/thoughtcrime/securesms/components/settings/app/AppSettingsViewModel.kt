@@ -41,7 +41,7 @@ class AppSettingsViewModel(
       showInternalPreferences = AppSettingsRepository.showInternalPreferences(),
       showPayments = AppSettingsRepository.showPayments(),
       showAppUpdates = AppSettingsRepository.showAppUpdates(),
-      appVersionName = org.thoughtcrime.securesms.BuildConfig.VERSION_NAME
+      appVersionName = "${org.thoughtcrime.securesms.BuildConfig.VERSION_NAME} (${org.thoughtcrime.securesms.BuildConfig.VERSION_CODE})"
     )
   )
   private val _actions = Channel<AppSettingsAction>(Channel.BUFFERED)

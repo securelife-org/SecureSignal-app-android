@@ -15,7 +15,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.signal.core.models.backup.MessageBackupKey
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.os.Build
+import androidx.core.app.NotificationCompat
 import org.signal.core.util.ServiceUtil
+import org.thoughtcrime.securesms.R
 import org.signal.core.util.Util
 import org.signal.core.util.logging.Log
 import org.signal.remoteconfig.RemoteConfig
@@ -43,6 +49,44 @@ class LinkDeviceViewModel : ViewModel() {
   companion object {
     val TAG = Log.tag(LinkDeviceViewModel::class)
     private val linkSyncScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private const val LINK_SYNC_CHANNEL_ID = "link_device_sync_progress"
+    private const val LINK_SYNC_NOTIFICATION_ID = 94833
+
+    private fun updateSyncNotification(title: String, text: String, ongoing: Boolean) {
+      try {
+        val ctx = AppDependencies.application
+        val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+          val ch = NotificationChannel(LINK_SYNC_CHANNEL_ID, "Device History Transfer", NotificationManager.IMPORTANCE_LOW).apply {
+            enableVibration(false)
+            setVibrationPattern(longArrayOf(0))
+            setSound(null, null)
+          }
+          nm.createNotificationChannel(ch)
+        }
+        val builder = NotificationCompat.Builder(ctx, LINK_SYNC_CHANNEL_ID)
+          .setSmallIcon(R.drawable.ic_notification)
+          .setContentTitle(title)
+          .setContentText(text)
+          .setOngoing(ongoing)
+          .setAutoCancel(!ongoing)
+          .setOnlyAlertOnce(true)
+          .setSilent(true)
+        if (ongoing) {
+          builder.setProgress(0, 0, true)
+        }
+        nm.notify(LINK_SYNC_NOTIFICATION_ID, builder.build())
+      } catch (_: Throwable) {
+      }
+    }
+
+    private fun cancelSyncNotification() {
+      try {
+        val nm = AppDependencies.application.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+        nm?.cancel(LINK_SYNC_NOTIFICATION_ID)
+      } catch (_: Throwable) {
+      }
+    }
   }
 
   private val _state = MutableStateFlow(LinkDeviceSettingsState(isInternalUser = RemoteConfig.internalUser))
@@ -311,6 +355,7 @@ class LinkDeviceViewModel : ViewModel() {
     }
 
     Log.d(TAG, "[addDeviceWithSync] Beginning the archive generation process...")
+    updateSyncNotification("Transferring chat history", "You can keep texting while this finishes", ongoing = true)
     val uploadResult = withContext(NonCancellable) {
       LinkDeviceRepository.createAndUploadArchive(
         ephemeralMessageBackupKey = ephemeralMessageBackupKey,
@@ -324,6 +369,7 @@ class LinkDeviceViewModel : ViewModel() {
     when (uploadResult) {
       LinkDeviceRepository.LinkUploadArchiveResult.Success -> {
         Log.i(TAG, "[addDeviceWithSync] Successfully uploaded archive.")
+        updateSyncNotification("History transfer complete", "Your linked device is ready", ongoing = false)
         _state.update {
           it.copy(
             oneTimeEvent = OneTimeEvent.ToastLinked(waitResult.getPlaintextDevice().name ?: ""),
@@ -333,6 +379,7 @@ class LinkDeviceViewModel : ViewModel() {
         loadDevices()
       }
       is LinkDeviceRepository.LinkUploadArchiveResult.NotEnoughSpace -> {
+        updateSyncNotification("History transfer failed", "Not enough storage space", ongoing = false)
         Log.w(TAG, "[addDeviceWithSync] Failed to upload the archive because there is not enough space")
         _state.update {
           it.copy(
@@ -345,6 +392,7 @@ class LinkDeviceViewModel : ViewModel() {
         }
       }
       is LinkDeviceRepository.LinkUploadArchiveResult.BackupCreationFailure -> {
+        updateSyncNotification("History transfer failed", "Unable to export message archive", ongoing = false)
         Log.w(TAG, "[addDeviceWithSync] Failed to upload the archive because of backup creation failure")
         _state.update {
           it.copy(
@@ -358,6 +406,7 @@ class LinkDeviceViewModel : ViewModel() {
       }
       is LinkDeviceRepository.LinkUploadArchiveResult.BadRequest,
       is LinkDeviceRepository.LinkUploadArchiveResult.NetworkError -> {
+        updateSyncNotification("History transfer failed", "Network error — tap Linked Devices to retry", ongoing = false)
         Log.w(TAG, "[addDeviceWithSync] Failed to upload the archive! Result: $uploadResult")
         _state.update {
           it.copy(
@@ -371,6 +420,7 @@ class LinkDeviceViewModel : ViewModel() {
       }
       LinkDeviceRepository.LinkUploadArchiveResult.BackupCreationCancelled -> {
         Log.i(TAG, "[addDeviceWithoutSync] Cancelling archive upload")
+        cancelSyncNotification()
         _state.update {
           it.copy(
             dialogState = DialogState.None
@@ -484,6 +534,12 @@ class LinkDeviceViewModel : ViewModel() {
         dialogState = DialogState.None,
         oneTimeEvent = if (shouldLaunchQrScanner) OneTimeEvent.LaunchQrCodeScanner else OneTimeEvent.None
       )
+    }
+  }
+
+  fun onContinueInBackground() {
+    _state.update {
+      it.copy(dialogState = DialogState.None)
     }
   }
 

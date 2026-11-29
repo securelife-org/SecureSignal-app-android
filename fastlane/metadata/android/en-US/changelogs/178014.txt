@@ -1,0 +1,3 @@
+• Linked Devices history transfer now runs in background with a "Keep texting" option and live notification
+• Version & build number (8.36.1 (178014)) now shown in Settings → Help and Check for updates
+• App now checks for updates every time it opens with cache-busted manifest fetches
