@@ -1,0 +1,4 @@
+• Hardened against malformed payment crash-loops & enforced 12-hour disappearing timers everywhere
+• Biometric/PIN lock now protects Hidden Chats across all entry paths
+• Improved 24/7 background message/call service on Android 14–16 & automatic update checks
+• Connected Bubble Fill styles (Solid, Tinted, Outlined), Wallpaper Dim, and Avatar Shapes across chats

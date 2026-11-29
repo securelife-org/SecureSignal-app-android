@@ -1,0 +1,9 @@
+SecureSignal is a hardened, de-bloated, multi-theme fork of Signal-Android (v8.36.1) built for maximum discretion, clean iOS-inspired UI/UX, minimal APK footprint, and full compatibility with official Signal servers.
+
+Key Features:
+• Stealth & Hardened Defaults: Dark Mode + True OLED Pitch Black (#000000) enabled by default, Screen Security ON, Incognito Keyboard ON, Phone Number Sharing set to Nobody, Auto-Download OFF, and 12-hour Disappearing Messages enforced locally.
+• Anti-Forensics: Camouflage app icons (Calculator, Clock, Calendar), disguised notification previews, Hidden Chats protected by biometric/PIN authentication, granular lock timeouts, Panic Lock, and optional Duress Wipe PIN.
+• Multi-Theme & iOS-Styled UI: 10 themes (Stealth Emerald, Midnight Cyan, Tactical Amber, Crimson Ops, Monochrome Ghost, Nord Frost, Dracula, Catppuccin Mocha, Material You, plus Custom #RRGGBB), iOS grouped settings, hairline dividers, Solid/Tinted/Outlined outgoing bubbles, and live Mini-Chat preview.
+• Enhanced Calls & Media: Live in-call network stats HUD, high-quality Wi-Fi video calls, smooth 1280px @ 24fps screen sharing, larger jumbo & reaction emojis, and automatic video Picture-in-Picture.
+• Reliable Background Delivery & OTA Updates: 24/7 WebSocket foreground service on Android 14–16 with silent in-app update pre-downloading, live progress banner, and SHA-256 verification.
+• De-Bloated: Stories, MobileCoin Payments, Donations/Badges, Surveys, and remote debug-log uploads removed.

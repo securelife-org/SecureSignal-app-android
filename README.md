@@ -1,6 +1,10 @@
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/featureGraphic.png" alt="SecureSignal" width="760" />
+</p>
+
 # SecureSignal
 
-A hardened, de-bloated, multi-theme fork of **Signal-Android** (base **8.36.1**), built for maximum discretion, minimal APK footprint, and full compatibility with official Signal servers.
+A hardened, de-bloated, iOS-inspired, multi-theme fork of **Signal-Android** (base **8.36.1**), built by **securelife-org** for maximum discretion, minimal APK footprint, and full compatibility with official Signal servers.
 
 ---
 
@@ -9,16 +13,17 @@ A hardened, de-bloated, multi-theme fork of **Signal-Android** (base **8.36.1**)
 - **Package ID:** `org.thoughtcrime.securesms.securesignal`
 - **Architecture:** `arm64-v8a` (64-bit ARM)
 - **Languages:** English (`en`), French (`fr`), Arabic (`ar`)
-- **APK Size:** ~78 MB (R8-minified, resource-shrunk, compressed native libraries, unused `libmobilecoin.so` excluded)
+- **APK Size:** ~77 MB (R8-minified, resource-shrunk, compressed native libraries, unused `libmobilecoin.so` excluded)
 - **Backend Compatibility:** Official Signal servers (wire protocol, registration, calls, and FCM/WebSocket push preserved)
 
 ---
 
 ## Features
 
-### 1. Visual Identity & 9-Theme System
+### 1. iOS-Inspired UI & 10-Theme System
 - **Custom Branding:** Emerald Shield & Lock adaptive launcher icon, matching splash screen, monochrome status-bar notification icon, and custom onboarding welcome screen.
-- **10 Themes (9 Curated + Custom Hex `#RRGGBB`)** *(Settings → Appearance → Color theme)* with a horizontal visual swatch preview picker:
+- **Always-On iOS Design System:** Clean iOS grouped sections, toggle switches, chevrons, centered `MainToolbar` with inline Search pill, hairline navigation bar, `0.5dp` avatar-inset chat dividers, `#1C1C1E` incoming bubbles, capsule composer, and horizontal Cupertino slide transitions.
+- **10 Themes (9 Curated + Custom Hex `#RRGGBB`)** *(Settings → Appearance → Color theme)*:
   1. **Stealth Emerald** *(default)*
   2. **Midnight Cyan**
   3. **Tactical Amber**
@@ -30,7 +35,7 @@ A hardened, de-bloated, multi-theme fork of **Signal-Android** (base **8.36.1**)
   9. **Material You** *(Android 12+)*
   10. **Custom** *(any `#RRGGBB` accent hex)*
 - **Orthogonal True OLED Pitch Black:** Forces `#000000` dark surfaces and backgrounds while keeping your selected theme's accent and bubble colors.
-- **Full App Sync:** Themes apply across Compose screens, legacy XML views/dialogs, and default outgoing chat bubbles (while preserving any per-chat custom colors).
+- **Live Mini-Chat Preview & Styling:** Real-time preview in **Settings → Appearance**, live font size slider (`12sp`–`24sp`), font family (*System*, *Clean Sans*, *Monospace*, *Serif*), outgoing bubble fill (*Solid*, *Soft Tinted*, *Outlined*), avatar shape (*Circle*, *Rounded Square*, *Sharp Square*), bubble corners (*Sharp*, *Rounded*, *Pill*), and wallpaper dim slider (`0%`–`85%`).
 
 ### 2. Stealth, Privacy & Anti-Forensics
 - **Hardened Fresh-Install Defaults:**
@@ -38,42 +43,30 @@ A hardened, de-bloated, multi-theme fork of **Signal-Android** (base **8.36.1**)
   - **Screen Security** (blocks screenshots and recent-apps preview) **ON**
   - **Incognito Keyboard** **ON**
   - **Link Previews** **OFF**
-  - **Disappearing Messages:** Strictly **12 hours** by default (no *Off* or `> 12h` options; incoming longer/off timers clamped to 12h locally)
+  - **Disappearing Messages:** Strictly **12 hours** by default (no *Off* or `> 12h` options; incoming timers clamped to `<= 12h` locally)
   - **Phone Number Sharing:** Hidden (**Nobody**) by default
   - **Auto-Download Media:** Disabled (**OFF**) on Mobile, Wi-Fi, and Roaming by default
   - **Direct Share Shortcuts:** Disabled so recent contacts never leak to the Android Share sheet
 - **Camouflage App Icons:** Disguise the launcher icon and app name as *Calculator*, *Clock*, or *Calendar*.
-- **Disguised Notification Content:** Replace notification previews with customizable text (defaults to *"System Sync"* / *"Background sync completed"*).
-- **Hidden Chats:** Lock and hide selected conversations from the main chat list, unread badges, and notifications behind biometric/device authentication.
+- **Disguised Notification Content:** Replace notification previews with customizable text or 1-tap presets (*System Sync*, *Calendar Reminder*, *Battery Saver*).
+- **Hidden Chats:** Lock and hide selected conversations from the main chat list, unread badges, and notifications behind biometric/PIN authentication on every entry path (including long-pressing the toolbar title).
 - **Granular Inactivity Lock Timeout:** Includes *Immediately*, *15 seconds*, and *30 seconds* screen-lock options.
 - **Panic Lock / Quick Lock:** Toolbar lock action clears all active notifications and locks the app immediately.
 - **Duress Wipe PIN:** Optional 4–12 digit secondary PIN in **Settings → Privacy → Stealth & anti-forensics**. Entering it on unlock silently wipes local databases, media, and preferences, then exits.
-- **Live Mini-Chat Preview Card:** Real-time preview at the top of **Settings → Appearance** reflecting theme, OLED mode, bubble corners/fill, font size/family, and avatar shape.
-- **Typography & Bubble Styling:** Live font size slider (`12sp`–`24sp`), app font family (*System*, *Clean Sans*, *Monospace*, *Serif*), outgoing bubble fill style (*Solid*, *Soft Tinted*, *Outlined*), chat avatar shape (*Circle*, *Rounded Square*, *Sharp Square*), and dark mode wallpaper dim slider (`0%`–`85%`).
-- **Native Gestures & Comfort:** Disabled chat list swipe gestures to prevent accidental archiving, secret long-press on the *"SecureSignal"* toolbar title to jump to Hidden Chats, customizable double-tap message action (*Edit*, *Quick React ❤️*, *Quick Reply*, *Copy Text*, *Off*), and High sent media quality by default.
-- **Message Bubble Corners & Compact Chat List:** Choose *Sharp (6dp)*, *Rounded (18dp)*, or *Pill (24dp)* bubbles, and toggle compact chat list spacing.
-- **Disguised Notification Presets:** 1-tap toggle and quick presets (*System Sync*, *Calendar Reminder*, *Battery Saver*).
-- **Sender Name Display Format:** Choose between Signal default, first name only, username first, first name + last initial, or system contact name first.
+- **Always-On Background Delivery:** Restored `ForegroundService` (`remoteMessaging`, `IMPORTANCE_MIN`) + `BootReceiver` + battery-optimization exemption prompt so messages and calls arrive reliably while using other apps.
 
-### 3. Calls & Media
+### 3. Calls, Screen Share & Media
+- **Smooth Screen Sharing & High-Quality Video:** `1280px @ 24fps` screen share capturer and `CallDataMode.HIGH_ON_WIFI` with `20fps` minimum capture on Wi-Fi.
 - **In-Call Network Stats HUD:** Live overlay showing connection adapter (Wi-Fi / Cellular / Ethernet / VPN), Direct P2P vs. Relayed status, and bandwidth alerts.
 - **Call Preferences** *(Settings → Privacy → Call preferences)*:
   - Default self-view PiP corner & remember last dragged position
-  - Mirror front camera toggle
-  - Keep camera on when screen is off
-  - Screen-share framing (*Fit* vs. *Fill*)
-  - Proximity sensor behavior (*Standard*, *Delayed 1.5s*, *Disabled*)
-  - Custom call disconnect tone with preview
-  - Hide self-view preview toggle (in-call menu & Call preferences)
-  - Double-tap floating self-view PiP to flip camera
-  - Auto-decline unknown / non-contact callers
-  - Live E2EE / Verified contact status badge on the call screen
-- **Video PiP Auto-Trigger:** Automatically shrink playing videos into Picture-in-Picture when leaving the media viewer.
-- **Local Media Cache Cleaner:** Inspect and clear temporary media caches in **Manage Storage** without deleting messages or saved attachments.
-- **Media Quality:** Audio remuxing enabled and higher JPEG compression quality (`90–95`) with standard `100 MiB` server-compatible attachment limits.
+  - Mirror front camera, keep camera on when screen is off, hide self-view preview, double-tap PiP to flip camera
+  - Screen-share framing (*Fit* vs. *Fill*), proximity sensor behavior, custom call disconnect tone
+  - Auto-decline unknown / non-contact callers & live E2EE / Verified contact badge
+- **Larger Emojis & Video PiP:** Larger jumbo (`1.15x`) & reaction emojis (`21dp` pill / `38dp` picker), automatic Picture-in-Picture on leaving video playback, local media cache cleaner, and `90–95` JPEG quality.
 
 ### 4. Stripped / Disabled Upstream Features
-- **Removed / Disabled:** Stories, MobileCoin Payments (`libmobilecoin.so` excluded), Donations / Badges / Google Play Billing, Paid Signal Cloud Backups / Archive UI (local encrypted backups & Wi-Fi device transfer preserved), Megaphones & Call Quality Surveys, and remote `debuglogs.org` uploads (debug logs are local-only).
+- **Removed / Hardened:** Stories, MobileCoin Payments (`libmobilecoin.so` excluded + incoming/sync payment handlers short-circuited against crash-loops), Donations / Badges / Google Play Billing, Paid Signal Cloud Backups / Archive UI, Megaphones, Call Quality Surveys, Vibration/Haptics, and remote `debuglogs.org` uploads.
 
 ---
 
@@ -84,8 +77,6 @@ A hardened, de-bloated, multi-theme fork of **Signal-Android** (base **8.36.1**)
 - **Android SDK** (configured in `local.properties`)
 
 ### Release Signing (`local.properties`, gitignored)
-Create or update `local.properties` in the project root:
-
 ```properties
 sdk.dir=/path/to/Android/Sdk
 STORE_FILE=/path/to/securesignal-release.keystore
@@ -93,8 +84,6 @@ STORE_PASSWORD=your_store_password
 KEY_ALIAS=securesignal
 KEY_PASSWORD=your_key_password
 ```
-
-*(Environment variables `STORE_FILE`, `STORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` are also supported.)*
 
 ### Build Production APK
 ```bash
@@ -108,36 +97,36 @@ app/build/outputs/apk/playProd/release/SecureSignal-<version>-arm64-v8a.apk
 
 ---
 
-## Self-Hosted In-App Auto-Updater
-- **Private Repo Guarantee:** No GitHub URL, username, or repo name exists anywhere inside the APK.
-- **Public Endpoint:** Served via Tailscale Funnel on port `10000` (`https://homelab-1.tailefcb89.ts.net:10000/updates/`) backed by Proxmox LXC 116 (`updates-cdn`, Nginx, `autoindex off`).
-- **In-App Behavior:** Mandatory update prompt on startup when a newer `versionCode` is published (fails open if offline), plus manual **Check for updates** in **Settings → Help/About**. Downloads `release.apk`, verifies SHA-256 against `latest.json`, and launches Android's package installer.
-- **1-Command Publish:**
+## Hybrid In-App Auto-Updater
+- **Private Repo Guarantee:** No GitHub URL, username, or org name exists anywhere inside the APK.
+- **Architecture:** `latest.json` served via Tailscale Funnel (`https://homelab-1.tailefcb89.ts.net:10000/updates/latest.json`) backed by Proxmox LXC 116, paired with Cloudflare R2 CDN for fast APK downloads.
+- **In-App UX:** Silent background pre-download with SHA-256 verification, floating iOS progress banner pill, live status in **Settings → Help/About**, silent shade progress notification, seamless `PackageInstaller` (`USER_ACTION_NOT_REQUIRED` on Android 12+), auto-relaunch, and post-update *"What's new"* dialog.
+- **2-Step Play Protect Staging:**
   ```bash
-  ./scripts/publish_update.sh                 # bump versionCode + build + atomic upload + verify (all-in-one)
-  ./scripts/publish_update.sh --no-bump --no-build  # upload existing release build only
+  ./scripts/publish_update.sh --stage                       # bump + build + upload APK to R2
+  ./scripts/publish_update.sh --promote --note "Changelog"  # publish latest.json in <1s
   ```
 
+---
+
 ## Installing & Upgrading
-- Download the latest `SecureSignal-<version>-arm64-v8a.apk` from [Releases](https://github.com/Azeddine-ta/SecureSignal/releases) and install, or run:
+- Download the latest `SecureSignal-<version>-arm64-v8a.apk` from [Releases](https://github.com/securelife-org/SecureSignal-app-android/releases) (or the public R2 release link) and install, or run:
   ```bash
   adb install -r SecureSignal-<version>-arm64-v8a.apk
   ```
-- **Keep the same keystore:** Every release signed with the same keystore upgrades **in-place**, preserving all chats, keys, and settings. Back up your keystore and passwords securely.
+- **Keep the same keystore:** Every release signed with the same keystore upgrades **in-place**, preserving all chats, keys, and settings.
 
 ---
 
 ## Syncing with Official Signal Updates
 
-The `upstream` remote tracks `https://github.com/signalapp/Signal-Android.git`. When a new official Signal release tag is available (e.g. `v8.37.0`):
+The `upstream` remote tracks `https://github.com/signalapp/Signal-Android.git`. When a new official Signal release tag is available:
 
 ```bash
 git fetch upstream --tags
-git checkout -b update/8.37.0
-git diff v8.36.1..v8.37.0 | git apply --3way
+git checkout -b update/8.x.y
+git diff v8.36.1..v8.x.y | git apply --3way
 ```
-
-Resolve any conflicts, rebuild with `./gradlew :Signal-Android:assemblePlayProdRelease --console=plain`, test on device, merge into `main`, push, and publish a new GitHub Release.
 
 ---
 
