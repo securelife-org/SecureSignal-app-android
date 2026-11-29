@@ -219,7 +219,7 @@ fun LinkDeviceEntry(parentEventEmitter: (AppSettingsNavigationEvent) -> Unit) {
       onDeviceRemovalConfirmed = { device -> viewModel.removeDevice(device) },
       onSyncFailureRetryRequested = { viewModel.onSyncErrorRetryRequested() },
       onSyncFailureIgnored = { viewModel.onSyncErrorIgnored() },
-      onSyncFailureLearnMore = { CommunicationActions.openBrowserLink(context, learnMoreUrl) },
+      onSyncFailureLearnMore = { Toast.makeText(context, R.string.LinkDeviceFragment__sync_failure_body_unretryable, Toast.LENGTH_LONG).show() },
       onSyncFailureContactSupport = { viewModel.onSyncErrorContactSupport() },
       onSyncCancelled = { viewModel.onSyncCancelled() },
       onEditDevice = { device ->
@@ -293,15 +293,14 @@ fun DeviceListScreen(
       is DialogState.SyncingFailed -> {
         when (state.dialogState.syncFailType) {
           LinkDeviceSettingsState.SyncFailType.NOT_RETRYABLE -> {
-            Dialogs.AdvancedAlertDialog(
+            Dialogs.SimpleAlertDialog(
               title = stringResource(R.string.LinkDeviceFragment__sync_failure_title),
               body = stringResource(R.string.LinkDeviceFragment__sync_failure_body_unretryable),
-              positive = stringResource(R.string.LinkDeviceFragment__contact_support),
-              onPositive = onSyncFailureContactSupport,
-              neutral = stringResource(R.string.LinkDeviceFragment__learn_more),
-              onNeutral = onSyncFailureLearnMore,
-              negative = stringResource(CoreUiR.string.LinkDeviceFragment__continue),
-              onNegative = onSyncFailureIgnored
+              confirm = stringResource(R.string.LinkDeviceFragment__sync_failure_retry_button),
+              onConfirm = onSyncFailureRetryRequested,
+              dismiss = stringResource(CoreUiR.string.LinkDeviceFragment__continue),
+              onDismissRequest = onSyncFailureIgnored,
+              onDeny = onSyncFailureIgnored
             )
           }
           LinkDeviceSettingsState.SyncFailType.RETRYABLE -> {

@@ -1,0 +1,4 @@
+• Linked Devices history sync now runs in an app-scoped coroutine so leaving Settings won't cancel uploads
+• Guaranteed temporary archive cleanup after Linked Devices history export/upload
+• Explicit warning when a linked device doesn't advertise history transfer, and removed debuglogs.org / support.signal.org links from sync error dialogs
+• Duress Wipe now stops background/foreground services before wiping local data to prevent zombie process restarts

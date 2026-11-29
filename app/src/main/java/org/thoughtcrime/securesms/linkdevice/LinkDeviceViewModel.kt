@@ -3,8 +3,10 @@ package org.thoughtcrime.securesms.linkdevice
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,6 +42,7 @@ class LinkDeviceViewModel : ViewModel() {
 
   companion object {
     val TAG = Log.tag(LinkDeviceViewModel::class)
+    private val linkSyncScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
   }
 
   private val _state = MutableStateFlow(LinkDeviceSettingsState(isInternalUser = RemoteConfig.internalUser))
@@ -207,7 +210,7 @@ class LinkDeviceViewModel : ViewModel() {
     _state.update { it.copy(dialogState = DialogState.None) }
   }
 
-  fun addDevice(shouldSync: Boolean) = viewModelScope.launch(Dispatchers.IO) {
+  fun addDevice(shouldSync: Boolean) = linkSyncScope.launch {
     val linkUri: Uri = _state.value.linkUri!!
 
     _state.update {
@@ -531,31 +534,8 @@ class LinkDeviceViewModel : ViewModel() {
   }
 
   fun onContactSupport(includeLogs: Boolean) {
-    viewModelScope.launch {
-      if (includeLogs) {
-        _state.update {
-          it.copy(
-            dialogState = DialogState.LoadingDebugLog
-          )
-        }
-        submitDebugLogRepository.buildAndSubmitLog { result ->
-          val url = result.getOrNull()
-          _state.update {
-            it.copy(
-              debugLogUrl = url,
-              oneTimeEvent = OneTimeEvent.LaunchEmail,
-              dialogState = DialogState.None
-            )
-          }
-        }
-      } else {
-        _state.update {
-          it.copy(
-            oneTimeEvent = OneTimeEvent.LaunchEmail,
-            dialogState = DialogState.None
-          )
-        }
-      }
+    _state.update {
+      it.copy(dialogState = DialogState.None)
     }
   }
 }

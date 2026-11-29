@@ -62,7 +62,7 @@ fun LinkDeviceQrScanScreen(
     LinkDeviceSettingsState.QrCodeState.VALID_WITHOUT_SYNC -> {
       Dialogs.SimpleAlertDialog(
         title = stringResource(id = R.string.DeviceProvisioningActivity_link_this_device),
-        body = stringResource(id = R.string.AddLinkDeviceFragment__this_device_will_see_your_groups_contacts),
+        body = stringResource(id = R.string.AddLinkDeviceFragment__this_device_will_see_your_groups_contacts) + "\n\nNote: This device did not advertise history transfer, so only new messages will sync after linking.", 
         confirm = stringResource(id = R.string.device_list_fragment__link_new_device),
         onConfirm = onQrCodeAccepted,
         dismiss = stringResource(id = android.R.string.cancel),

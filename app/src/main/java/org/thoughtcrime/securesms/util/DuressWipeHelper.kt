@@ -1,9 +1,11 @@
 package org.thoughtcrime.securesms.util
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Process
 import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.messages.IncomingMessageObserver
 import org.thoughtcrime.securesms.service.KeyCachingService
 import java.io.File
 import java.security.MessageDigest
@@ -40,17 +42,35 @@ object DuressWipeHelper {
     } catch (_: Throwable) {
     }
     try {
+      appContext.stopService(Intent(appContext, IncomingMessageObserver.ForegroundService::class.java))
+      appContext.stopService(Intent(appContext, IncomingMessageObserver.BackgroundService::class.java))
+    } catch (_: Throwable) {
+    }
+    try {
       val lockIntent = Intent(appContext, KeyCachingService::class.java).apply {
         action = KeyCachingService.CLEAR_KEY_ACTION
       }
       appContext.startService(lockIntent)
     } catch (_: Throwable) {
     }
+    if (context is Activity) {
+      runCatching { context.finishAffinity() }
+    }
 
     Thread {
       try {
         val dataDir = appContext.filesDir.parentFile
-        listOf("databases", "files", "cache", "shared_prefs", "app_parts", "app_media").forEach { dirName ->
+        listOf(
+          "databases",
+          "files",
+          "cache",
+          "code_cache",
+          "shared_prefs",
+          "app_parts",
+          "app_media",
+          "app_blobs",
+          "no_backup"
+        ).forEach { dirName ->
           dataDir?.let { File(it, dirName).deleteRecursively() }
         }
         appContext.cacheDir.deleteRecursively()

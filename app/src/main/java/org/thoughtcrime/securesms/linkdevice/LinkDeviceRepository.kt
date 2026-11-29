@@ -348,9 +348,21 @@ object LinkDeviceRepository {
    * Performs the entire process of creating and uploading an archive for a newly-linked device.
    */
   suspend fun createAndUploadArchive(ephemeralMessageBackupKey: MessageBackupKey, deviceId: Int, deviceRegistrationId: Int, cancellationSignal: () -> Boolean): LinkUploadArchiveResult {
+    return createAndUploadArchiveInternal(ephemeralMessageBackupKey, deviceId, deviceRegistrationId, cancellationSignal)
+  }
+
+  private suspend fun createAndUploadArchiveInternal(ephemeralMessageBackupKey: MessageBackupKey, deviceId: Int, deviceRegistrationId: Int, cancellationSignal: () -> Boolean): LinkUploadArchiveResult {
     Log.d(TAG, "[createAndUploadArchive] Beginning process.")
     val stopwatch = Stopwatch("link-archive")
     val tempBackupFile = AppDependencies.blobs.forNonAutoEncryptingSingleSessionOnDisk(AppDependencies.application)
+    try {
+      return createAndUploadArchiveWithFile(tempBackupFile, stopwatch, ephemeralMessageBackupKey, deviceId, deviceRegistrationId, cancellationSignal)
+    } finally {
+      runCatching { tempBackupFile.delete() }
+    }
+  }
+
+  private suspend fun createAndUploadArchiveWithFile(tempBackupFile: File, stopwatch: Stopwatch, ephemeralMessageBackupKey: MessageBackupKey, deviceId: Int, deviceRegistrationId: Int, cancellationSignal: () -> Boolean): LinkUploadArchiveResult {
     val outputStream = FileOutputStream(tempBackupFile)
 
     try {
