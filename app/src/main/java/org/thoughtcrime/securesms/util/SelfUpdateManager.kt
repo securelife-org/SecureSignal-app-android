@@ -59,6 +59,67 @@ object SelfUpdateManager {
     private set
 
   @Volatile
+  private var activeInstallActivity: java.lang.ref.WeakReference<Activity>? = null
+
+  @Volatile
+  private var activeInstallApkFile: File? = null
+
+  @Volatile
+  private var installCallbackReceived: Boolean = false
+
+  private val debugTrace = java.util.concurrent.ConcurrentLinkedDeque<String>()
+
+  @JvmStatic
+  fun recordDebugEvent(msg: String) {
+    val ts = java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US).format(java.util.Date())
+    debugTrace.addLast("[$ts] $msg")
+    while (debugTrace.size > 40) {
+      debugTrace.pollFirst()
+    }
+  }
+
+  @JvmStatic
+  fun getDebugTrace(): List<String> = debugTrace.toList()
+
+  @JvmStatic
+  fun launchConfirmIntentFromForeground(context: Context, confirmIntent: Intent) {
+    installCallbackReceived = true
+    recordDebugEvent("STATUS_PENDING_USER_ACTION received; launching confirmIntent")
+    ThreadUtil.runOnMain {
+      val act = activeInstallActivity?.get()
+      if (act != null && !act.isFinishing && !act.isDestroyed) {
+        try {
+          act.startActivity(confirmIntent)
+          recordDebugEvent("Launched confirmIntent from foreground Activity")
+          return@runOnMain
+        } catch (t: Throwable) {
+          recordDebugEvent("Foreground Activity startActivity failed: ${t.javaClass.simpleName}: ${t.message}")
+        }
+      }
+      try {
+        confirmIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(confirmIntent)
+        recordDebugEvent("Launched confirmIntent from BroadcastReceiver context")
+      } catch (t: Throwable) {
+        recordDebugEvent("Receiver startActivity failed (BAL?): ${t.javaClass.simpleName}: ${t.message}")
+        val fallbackApk = activeInstallApkFile
+        val fallbackAct = activeInstallActivity?.get()
+        if (fallbackApk != null && fallbackApk.exists() && fallbackAct != null && !fallbackAct.isFinishing && !fallbackAct.isDestroyed) {
+          try {
+            launchFallbackInstaller(fallbackAct, fallbackApk)
+            recordDebugEvent("Launched ACTION_VIEW fallback installer after BAL failure")
+          } catch (ft: Throwable) {
+            recordDebugEvent("Fallback installer failed: ${ft.message}")
+            onInstallAbortedOrFailed(context, ft.message ?: "Installer blocked")
+          }
+        } else {
+          onInstallAbortedOrFailed(context, "Installer prompt blocked by system")
+        }
+      }
+    }
+  }
+
+  @Volatile
   private var activeDownloadSha: String? = null
 
   @Volatile
@@ -121,12 +182,16 @@ object SelfUpdateManager {
 
   @JvmStatic
   fun onInstallSucceeded() {
+    installCallbackReceived = true
+    recordDebugEvent("STATUS_SUCCESS received")
     expectedSessionToken = null
     _uiState.value = UpdateUiState.Idle
   }
 
   @JvmStatic
   fun onInstallAbortedOrFailed(context: Context, reason: String?) {
+    installCallbackReceived = true
+    recordDebugEvent("Install aborted/failed: ${reason ?: "aborted by user"}")
     expectedSessionToken = null
     val current = _uiState.value
     val info = (current as? UpdateUiState.Installing)?.info
@@ -372,8 +437,17 @@ object SelfUpdateManager {
   }
 
   fun installNow(activity: Activity, info: UpdateInfo, apkFile: File) {
+    recordDebugEvent("installNow clicked: v${info.versionName} (${info.versionCode}) fileExists=${apkFile.exists()} size=${apkFile.length()}")
+    if (!apkFile.exists() || apkFile.length() == 0L) {
+      recordDebugEvent("Cached APK missing on tap; restarting download")
+      _uiState.value = UpdateUiState.Idle
+      checkManually(activity)
+      return
+    }
+
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !activity.packageManager.canRequestPackageInstalls()) {
-      Toast.makeText(activity, "Allow SecureSignal to install updates, then tap Update now", Toast.LENGTH_LONG).show()
+      recordDebugEvent("canRequestPackageInstalls=false; opening unknown sources settings")
+      Toast.makeText(activity, "Allow SecureSignal to install updates, then tap Install again", Toast.LENGTH_LONG).show()
       val permIntent = Intent(
         Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
         Uri.parse("package:${activity.packageName}")
@@ -382,17 +456,47 @@ object SelfUpdateManager {
       return
     }
 
+    activeInstallActivity = java.lang.ref.WeakReference(activity)
+    activeInstallApkFile = apkFile
+    installCallbackReceived = false
     savePendingChangelog(activity.applicationContext, info)
     _uiState.value = UpdateUiState.Installing(info)
+    Toast.makeText(activity, "Starting update installer…", Toast.LENGTH_SHORT).show()
+
     SignalExecutors.UNBOUNDED.execute {
       try {
         installViaPackageInstaller(activity.applicationContext, apkFile)
+        recordDebugEvent("PackageInstaller session committed; awaiting callback")
+        // Watchdog: if OEM (e.g. Samsung One UI BAL/Auto Blocker) drops callback within 6s, launch ACTION_VIEW fallback
+        ThreadUtil.runOnMainDelayed({
+          if (!installCallbackReceived && _uiState.value is UpdateUiState.Installing) {
+            recordDebugEvent("No PackageInstaller callback after 6s; triggering ACTION_VIEW fallback")
+            _uiState.value = UpdateUiState.ReadyToInstall(info, apkFile)
+            val act = activeInstallActivity?.get()
+            if (act != null && !act.isFinishing && !act.isDestroyed) {
+              try {
+                launchFallbackInstaller(act, apkFile)
+              } catch (ft: Throwable) {
+                recordDebugEvent("ACTION_VIEW fallback failed: ${ft.message}")
+                Toast.makeText(act, "Install blocked by device settings (check Auto Blocker / Unknown Apps)", Toast.LENGTH_LONG).show()
+              }
+            }
+          }
+        }, 6_000L)
       } catch (e: Throwable) {
         Log.w(TAG, "PackageInstaller failed; falling back to ACTION_VIEW", e)
+        recordDebugEvent("PackageInstaller exception: ${e.javaClass.simpleName}: ${e.message}")
         expectedSessionToken = null
         _uiState.value = UpdateUiState.ReadyToInstall(info, apkFile)
         ThreadUtil.runOnMain {
-          launchFallbackInstaller(activity, apkFile)
+          if (!activity.isFinishing && !activity.isDestroyed) {
+            try {
+              launchFallbackInstaller(activity, apkFile)
+            } catch (ft: Throwable) {
+              recordDebugEvent("ACTION_VIEW fallback failed: ${ft.message}")
+              Toast.makeText(activity, "Install failed: ${ft.message}", Toast.LENGTH_LONG).show()
+            }
+          }
         }
       }
     }

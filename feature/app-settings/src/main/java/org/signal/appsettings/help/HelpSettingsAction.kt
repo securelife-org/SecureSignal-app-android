@@ -16,6 +16,8 @@ sealed interface HelpSettingsAction {
   /** Open the support center in the browser. */
   data object OpenSupportCenter : HelpSettingsAction
   data object CheckForUpdates : HelpSettingsAction
+  data object ShowWhatsNew : HelpSettingsAction
+  data object GenerateDebugReport : HelpSettingsAction
 
   /** Copy [versionName] to the clipboard. */
   data class CopyVersionToClipboard(val versionName: String) : HelpSettingsAction

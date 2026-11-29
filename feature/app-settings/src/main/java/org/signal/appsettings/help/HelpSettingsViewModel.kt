@@ -48,6 +48,8 @@ class HelpSettingsViewModel(
       }
       HelpSettingsEvent.DebugLogClicked -> parentEventEmitter.navigateTo(AppSettingsRoute.HelpRoute.DebugLog)
       HelpSettingsEvent.CheckForUpdatesClicked -> _actions.send(HelpSettingsAction.CheckForUpdates)
+      HelpSettingsEvent.WhatsNewClicked -> _actions.send(HelpSettingsAction.ShowWhatsNew)
+      HelpSettingsEvent.GenerateDebugReportClicked -> _actions.send(HelpSettingsAction.GenerateDebugReport)
       HelpSettingsEvent.LicensesClicked -> parentEventEmitter.navigateTo(AppSettingsRoute.HelpRoute.Licenses)
       HelpSettingsEvent.TermsAndPrivacyPolicyClicked -> _actions.send(HelpSettingsAction.OpenTermsAndPrivacyPolicy)
       HelpSettingsEvent.SnackbarDismissed -> _state.update { it.copy(snackbar = HelpSettingsState.Snackbar.None) }

@@ -36,6 +36,29 @@ fun HelpSettingsEntry(parentEventEmitter: (AppSettingsNavigationEvent) -> Unit) 
     when (action) {
       HelpSettingsAction.OpenSupportCenter -> CommunicationActions.openBrowserLink(context, supportCenterUrl)
       HelpSettingsAction.CheckForUpdates -> org.thoughtcrime.securesms.util.SelfUpdateManager.checkManually(context)
+      HelpSettingsAction.ShowWhatsNew -> {
+        val act = context as? android.app.Activity
+        if (act != null && !act.isFinishing && !act.isDestroyed) {
+          val pad = (18 * act.resources.displayMetrics.density).toInt()
+          val tv = android.widget.TextView(act).apply {
+            text = org.thoughtcrime.securesms.util.SecureSignalChangelog.buildFormattedText()
+            textSize = 14f
+            setPadding(pad, pad, pad, pad)
+          }
+          val scroll = android.widget.ScrollView(act).apply { addView(tv) }
+          com.google.android.material.dialog.MaterialAlertDialogBuilder(act)
+            .setTitle("What's new in SecureSignal")
+            .setView(scroll)
+            .setPositiveButton("Got it", null)
+            .show()
+        }
+      }
+      HelpSettingsAction.GenerateDebugReport -> {
+        val act = context as? android.app.Activity
+        if (act != null) {
+          org.thoughtcrime.securesms.util.LocalDebugReportGenerator.showDialog(act)
+        }
+      }
       is HelpSettingsAction.CopyVersionToClipboard -> Util.copyToClipboard(context, action.versionName)
       HelpSettingsAction.OpenTermsAndPrivacyPolicy -> CommunicationActions.openBrowserLink(context, termsAndPrivacyPolicyUrl)
     }

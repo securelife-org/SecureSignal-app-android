@@ -92,6 +92,20 @@ fun HelpSettingsScreen(
           )
           IosHairlineDivider(startIndent = 16.dp)
           Rows.TextRow(
+            text = "What's new in SecureSignal",
+            label = "All custom features added beyond Signal",
+            onClick = { onEvent(HelpSettingsEvent.WhatsNewClicked) },
+            showChevron = true
+          )
+          IosHairlineDivider(startIndent = 16.dp)
+          Rows.TextRow(
+            text = "Generate debug report",
+            label = "Local diagnostic report (never uploaded)",
+            onClick = { onEvent(HelpSettingsEvent.GenerateDebugReportClicked) },
+            showChevron = true
+          )
+          IosHairlineDivider(startIndent = 16.dp)
+          Rows.TextRow(
             text = stringResource(R.string.HelpSettingsFragment__licenses),
             onClick = { onEvent(HelpSettingsEvent.LicensesClicked) },
             showChevron = true,

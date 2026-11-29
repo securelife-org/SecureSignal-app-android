@@ -1,6 +1,9 @@
 package org.thoughtcrime.securesms.main
 
 import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -41,12 +44,21 @@ import org.signal.core.ui.compose.SignalIcons
 import org.thoughtcrime.securesms.util.SelfUpdateManager
 import org.thoughtcrime.securesms.util.SelfUpdateManager.UpdateUiState
 
+private fun Context.findActivity(): Activity? {
+  var current: Context? = this
+  while (current is ContextWrapper) {
+    if (current is Activity) return current
+    current = current.baseContext
+  }
+  return null
+}
+
 @Composable
 fun SelfUpdateBannerPill(modifier: Modifier = Modifier) {
   val state by SelfUpdateManager.uiState.collectAsStateWithLifecycle()
   val dismissed by SelfUpdateManager.bannerDismissed.collectAsStateWithLifecycle()
   val context = LocalContext.current
-  val activity = context as? Activity
+  val activity = LocalActivity.current ?: context.findActivity()
 
   val visible = !dismissed && state !is UpdateUiState.Idle && state !is UpdateUiState.Checking
 
@@ -73,8 +85,12 @@ fun SelfUpdateBannerPill(modifier: Modifier = Modifier) {
         .fillMaxWidth()
         .padding(horizontal = 16.dp, vertical = 8.dp)
         .clip(RoundedCornerShape(14.dp))
-        .clickable(enabled = activity != null) {
-          activity?.let { SelfUpdateManager.onBannerOrRowClicked(it) }
+        .clickable {
+          if (activity != null) {
+            SelfUpdateManager.onBannerOrRowClicked(activity)
+          } else {
+            SelfUpdateManager.checkManually(context)
+          }
         },
       shape = RoundedCornerShape(14.dp),
       color = containerColor,
@@ -111,7 +127,8 @@ fun SelfUpdateBannerPill(modifier: Modifier = Modifier) {
               }
               Text(
                 text = title,
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
                 color = if (isReady) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -119,7 +136,7 @@ fun SelfUpdateBannerPill(modifier: Modifier = Modifier) {
             }
           }
 
-          if (state !is UpdateUiState.Installing) {
+          if (state is UpdateUiState.ReadyToInstall || state is UpdateUiState.Failed) {
             IconButton(
               onClick = { SelfUpdateManager.dismissBanner() },
               modifier = Modifier.size(28.dp)
@@ -127,7 +144,7 @@ fun SelfUpdateBannerPill(modifier: Modifier = Modifier) {
               Icon(
                 imageVector = SignalIcons.X.imageVector,
                 contentDescription = "Dismiss",
-                tint = Color(0xFF8E8E93),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(16.dp)
               )
             }
@@ -135,17 +152,28 @@ fun SelfUpdateBannerPill(modifier: Modifier = Modifier) {
         }
 
         if (state is UpdateUiState.Downloading) {
-          val pct = (state as UpdateUiState.Downloading).progress.percent
+          val p = (state as UpdateUiState.Downloading).progress
           Spacer(modifier = Modifier.height(6.dp))
-          LinearProgressIndicator(
-            progress = { (pct / 100f).coerceIn(0f, 1f) },
-            modifier = Modifier
-              .fillMaxWidth()
-              .height(3.dp)
-              .clip(RoundedCornerShape(2.dp)),
-            color = MaterialTheme.colorScheme.primary,
-            trackColor = IosColors.hairlineDivider()
-          )
+          if (p.totalBytes > 0) {
+            LinearProgressIndicator(
+              progress = { (p.percent / 100f).coerceIn(0f, 1f) },
+              modifier = Modifier
+                .fillMaxWidth()
+                .height(3.dp)
+                .clip(RoundedCornerShape(2.dp)),
+              color = MaterialTheme.colorScheme.primary,
+              trackColor = Color.Gray.copy(alpha = 0.25f)
+            )
+          } else {
+            LinearProgressIndicator(
+              modifier = Modifier
+                .fillMaxWidth()
+                .height(3.dp)
+                .clip(RoundedCornerShape(2.dp)),
+              color = MaterialTheme.colorScheme.primary,
+              trackColor = Color.Gray.copy(alpha = 0.25f)
+            )
+          }
         }
       }
     }

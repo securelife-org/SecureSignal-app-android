@@ -1,0 +1,3 @@
+• Fixed Samsung S24 / Android 14–16 tap-to-install bug (foreground Activity launch + 6s fallback installer + Activity unwrapping)
+• Added Local Debug Report generator in Settings → Help (Copy / Share diagnostics — 100% local, never uploaded)
+• Added "What's new in SecureSignal" in Settings → Help listing all custom features beyond official Signal
