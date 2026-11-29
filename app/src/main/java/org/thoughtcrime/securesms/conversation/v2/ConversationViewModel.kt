@@ -669,7 +669,8 @@ class ConversationViewModel(
     contacts: List<Contact>,
     linkPreviews: List<LinkPreview>,
     preUploadResults: List<MessageSender.PreUploadResult>,
-    isViewOnce: Boolean
+    isViewOnce: Boolean,
+    burnAfterSeconds: Int = 0
   ): Completable {
     return repository.sendMessage(
       threadId = threadId,
@@ -685,7 +686,8 @@ class ConversationViewModel(
       contacts = contacts,
       linkPreviews = linkPreviews,
       preUploadResults = preUploadResults,
-      isViewOnce = isViewOnce
+      isViewOnce = isViewOnce,
+      burnAfterSeconds = burnAfterSeconds
     ).observeOn(AndroidSchedulers.mainThread())
   }
 

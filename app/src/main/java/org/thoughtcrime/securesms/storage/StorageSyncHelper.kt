@@ -277,7 +277,7 @@ object StorageSyncHelper {
     SignalStore.phoneNumberPrivacy.phoneNumberSharingMode = StorageSyncModels.remoteToLocalPhoneNumberSharingMode(update.new.proto.phoneNumberSharingMode)
     SignalStore.settings.isPreferSystemContactPhotos = update.new.proto.preferContactAvatars
     SignalStore.payments.setEnabledAndEntropy(update.new.proto.payments?.enabled == true, Entropy.fromBytes(update.new.proto.payments?.entropy?.toByteArray()))
-    SignalStore.settings.universalExpireTimer = update.new.proto.universalExpireTimer
+    SignalStore.settings.universalExpireTimer = 43200
     SignalStore.emoji.rawReactions = update.new.proto.preferredReactionEmoji
     SignalStore.inAppPayments.setDisplayBadgesOnProfile(update.new.proto.displayBadgesOnProfile)
     SignalStore.settings.keepMutedChatsArchived = update.new.proto.keepMutedChatsArchived

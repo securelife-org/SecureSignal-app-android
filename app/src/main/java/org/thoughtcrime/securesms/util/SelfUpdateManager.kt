@@ -238,7 +238,7 @@ object SelfUpdateManager {
       ThreadUtil.runOnMain {
         if (!activity.isFinishing && !activity.isDestroyed) {
           MaterialAlertDialogBuilder(activity)
-            .setTitle("What's new in v${BuildConfig.VERSION_NAME}")
+            .setTitle("What's new in v${BuildConfig.VERSION_NAME} (build $current)")
             .setMessage(body)
             .setPositiveButton("Got it", null)
             .show()

@@ -23,7 +23,12 @@ class ScheduleMessageContextMenu {
     fun show(anchor: View, container: ViewGroup, action: (Long) -> Unit): SignalContextMenu {
       val currentTime = System.currentTimeMillis()
       val scheduledTimes = getNextScheduleTimes(currentTime)
-      val actionItems = scheduledTimes.map {
+      val burnItems = listOf(
+        ActionItem(R.drawable.symbol_timer_24, "Burn after 10s") { action(-10L) },
+        ActionItem(R.drawable.symbol_timer_24, "Burn after 30s") { action(-30L) },
+        ActionItem(R.drawable.symbol_timer_24, "Burn after 60s") { action(-60L) }
+      )
+      val actionItems = burnItems + scheduledTimes.map {
         if (it > 0) {
           ActionItem(getIconForTime(it), DateUtils.getScheduledMessageDateString(anchor.context, it)) {
             action(it)

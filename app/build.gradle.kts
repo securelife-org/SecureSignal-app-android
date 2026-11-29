@@ -33,7 +33,7 @@ staticIps.stringPropertyNames().forEach { rootProject.extra[it] = staticIps.getP
 
 val canonicalVersionCode = 1780
 val canonicalVersionName = "8.36.1"
-val currentHotfixVersion = 12
+val currentHotfixVersion = 13
 val maxHotfixVersions = 100
 
 // We don't want versions to ever end in 0 so that they don't conflict with nightly versions
@@ -803,6 +803,8 @@ dependencies {
   }
   implementation(libs.google.play.services.maps)
   implementation(libs.google.play.services.auth)
+  implementation("com.google.mlkit:translate:17.0.3")
+  implementation("com.google.mlkit:language-id:17.0.6")
   implementation(libs.google.signin)
   implementation(libs.androidx.media)
   implementation(libs.bundles.media3)

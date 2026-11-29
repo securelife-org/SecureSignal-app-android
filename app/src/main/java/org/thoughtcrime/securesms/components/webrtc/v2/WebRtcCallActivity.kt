@@ -125,6 +125,9 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
      * IllegalArgumentException. We stay a hair inside those bounds so that rounding when converting
      * to a [Rational] can never push us back over the line.
      */
+    private const val ACTION_PIP_TOGGLE_MUTE = "org.thoughtcrime.securesms.securesignal.PIP_TOGGLE_MUTE"
+    private const val ACTION_PIP_TOGGLE_SPEAKER = "org.thoughtcrime.securesms.securesignal.PIP_TOGGLE_SPEAKER"
+    private const val ACTION_PIP_HANGUP = "org.thoughtcrime.securesms.securesignal.PIP_HANGUP"
     private const val MIN_PIP_ASPECT_RATIO = 0.42f
     private const val MAX_PIP_ASPECT_RATIO = 2.38f
   }
@@ -401,6 +404,10 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
   }
 
   override fun onDestroy() {
+    pipActionReceiver?.let {
+      runCatching { unregisterReceiver(it) }
+      pipActionReceiver = null
+    }
     Log.d(TAG, "onDestroy")
     window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     super.onDestroy()
@@ -741,9 +748,15 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
         pipBuilderParams.setAspectRatio(floatToRational(aspectRatio))
       }
 
-      if (Build.VERSION.SDK_INT >= 31) {
-        lifecycleScope.launch {
-          lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+      registerPipActionReceiver()
+      updatePipRemoteActions(
+        isMicEnabled = viewModel.microphoneEnabled.value,
+        isSpeakerOn = viewModel.getCurrentAudioOutput() == WebRtcAudioOutput.SPEAKER
+      )
+
+      lifecycleScope.launch {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+          if (Build.VERSION.SDK_INT >= 31) {
             launch {
               viewModel.canEnterPipMode().collectLatest {
                 pipBuilderParams.setAutoEnterEnabled(it)
@@ -761,9 +774,25 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
               }
             }
           }
+
+          launch {
+            viewModel.microphoneEnabled.collectLatest { isMicEnabled ->
+              updatePipRemoteActions(
+                isMicEnabled = isMicEnabled,
+                isSpeakerOn = viewModel.getCurrentAudioOutput() == WebRtcAudioOutput.SPEAKER
+              )
+            }
+          }
+
+          launch {
+            viewModel.getWebRtcControls().collectLatest { controls ->
+              updatePipRemoteActions(
+                isMicEnabled = viewModel.microphoneEnabled.value,
+                isSpeakerOn = controls.audioOutput == WebRtcAudioOutput.SPEAKER
+              )
+            }
+          }
         }
-      } else {
-        tryToSetPictureInPictureParams()
       }
     }
   }
@@ -1303,6 +1332,93 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
     val displayManager = getSystemService(android.content.Context.DISPLAY_SERVICE) as android.hardware.display.DisplayManager
     val displayRotation = displayManager.getDisplay(android.view.Display.DEFAULT_DISPLAY)?.rotation ?: Surface.ROTATION_0
     return Orientation.fromSurfaceRotation(displayRotation)
+  }
+
+  private var pipActionReceiver: android.content.BroadcastReceiver? = null
+
+  private fun registerPipActionReceiver() {
+    if (Build.VERSION.SDK_INT < 26 || pipActionReceiver != null) return
+    val receiver = object : android.content.BroadcastReceiver() {
+      override fun onReceive(context: Context, intent: Intent) {
+        when (intent.action) {
+          ACTION_PIP_TOGGLE_MUTE -> {
+            val currentlyEnabled = viewModel.microphoneEnabled.value
+            handleSetMuteAudio(currentlyEnabled)
+          }
+          ACTION_PIP_TOGGLE_SPEAKER -> {
+            if (viewModel.getCurrentAudioOutput() == WebRtcAudioOutput.SPEAKER) {
+              handleSetAudioHandset()
+            } else {
+              handleSetAudioSpeaker()
+            }
+          }
+          ACTION_PIP_HANGUP -> {
+            handleEndCall()
+          }
+        }
+      }
+    }
+    val filter = android.content.IntentFilter().apply {
+      addAction(ACTION_PIP_TOGGLE_MUTE)
+      addAction(ACTION_PIP_TOGGLE_SPEAKER)
+      addAction(ACTION_PIP_HANGUP)
+    }
+    androidx.core.content.ContextCompat.registerReceiver(
+      this,
+      receiver,
+      filter,
+      androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED
+    )
+    pipActionReceiver = receiver
+  }
+
+  private fun updatePipRemoteActions(isMicEnabled: Boolean, isSpeakerOn: Boolean) {
+    if (Build.VERSION.SDK_INT < 26 || !::pipBuilderParams.isInitialized) return
+    val flags = android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+
+    val muteIntent = android.app.PendingIntent.getBroadcast(
+      this,
+      101,
+      Intent(ACTION_PIP_TOGGLE_MUTE).setPackage(packageName),
+      flags
+    )
+    val speakerIntent = android.app.PendingIntent.getBroadcast(
+      this,
+      102,
+      Intent(ACTION_PIP_TOGGLE_SPEAKER).setPackage(packageName),
+      flags
+    )
+    val hangupIntent = android.app.PendingIntent.getBroadcast(
+      this,
+      103,
+      Intent(ACTION_PIP_HANGUP).setPackage(packageName),
+      flags
+    )
+
+    val muteIcon = android.graphics.drawable.Icon.createWithResource(
+      this,
+      if (isMicEnabled) org.signal.core.ui.R.drawable.symbol_mic_24 else R.drawable.symbol_mic_slash_24
+    )
+    val muteTitle = if (isMicEnabled) "Mute" else "Unmute"
+
+    val speakerIcon = android.graphics.drawable.Icon.createWithResource(
+      this,
+      if (isSpeakerOn) R.drawable.symbol_speaker_fill_24 else R.drawable.symbol_speaker_outline_24
+    )
+    val speakerTitle = if (isSpeakerOn) "Earpiece" else "Speaker"
+
+    val hangupIcon = android.graphics.drawable.Icon.createWithResource(
+      this,
+      R.drawable.symbol_phone_down_fill_24
+    )
+
+    val actions = listOf(
+      android.app.RemoteAction(muteIcon, muteTitle, muteTitle, muteIntent),
+      android.app.RemoteAction(speakerIcon, speakerTitle, speakerTitle, speakerIntent),
+      android.app.RemoteAction(hangupIcon, "End call", "End call", hangupIntent)
+    )
+    pipBuilderParams.setActions(actions)
+    tryToSetPictureInPictureParams()
   }
 
   private fun tryToSetPictureInPictureParams() {

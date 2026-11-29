@@ -171,7 +171,14 @@ public class ConversationMessage {
   }
 
   public @NonNull SpannableString getDisplayBody(Context context) {
-    return (body != null) ? new SpannableString(body) : messageRecord.getDisplayBody(context);
+    SpannableString base = (body != null) ? new SpannableString(body) : messageRecord.getDisplayBody(context);
+    CharSequence translationSuffix = org.thoughtcrime.securesms.util.OnDeviceTranslator.getFormattedSuffix(messageRecord.getId());
+    if (translationSuffix != null) {
+      android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder(base);
+      sb.append(translationSuffix);
+      return SpannableString.valueOf(sb);
+    }
+    return base;
   }
 
   public boolean hasStyleLinks() {

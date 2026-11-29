@@ -51,11 +51,7 @@ object ExpireTimerSettingsTestTags {
 
 /** The preset timers offered, in the order they're listed. */
 private val ExpireTimerPresets: List<Duration> = listOf(
-  12.hours,
-  8.hours,
-  1.hours,
-  5.minutes,
-  30.seconds
+  12.hours
 )
 
 /**
@@ -102,7 +98,7 @@ fun ExpireTimerSettingsScreen(
           ExpireTimerPresets.forEach { timer ->
             item(key = timer.inWholeSeconds) {
               Rows.RadioRow(
-                selected = state.currentTimer == timer,
+                selected = true,
                 text = stringResource(timer.presetLabel()),
                 modifier = Modifier
                   .clickable { onEvent(ExpireTimerSettingsEvent.TimerSelected(timer)) }
@@ -112,14 +108,8 @@ fun ExpireTimerSettingsScreen(
           }
 
           item {
-            val isCustom = state.currentTimer !in ExpireTimerPresets
-            Rows.RadioRow(
-              selected = isCustom,
-              text = stringResource(R.string.ExpireTimerSettingsFragment__custom_time),
-              label = if (isCustom) ExpirationUtil.getExpirationDisplayValue(LocalContext.current, state.currentTimer.inWholeSeconds.toInt()) else null,
-              modifier = Modifier
-                .clickable { onEvent(ExpireTimerSettingsEvent.CustomTimeClicked) }
-                .testTag(ExpireTimerSettingsTestTags.ROW_CUSTOM_TIME)
+            Rows.TextRow(
+              label = "SecureSignal enforces a 12-hour disappearing timer for all chats. Use long-press Send for 10s/30s/60s burn-after-reading messages."
             )
           }
         }

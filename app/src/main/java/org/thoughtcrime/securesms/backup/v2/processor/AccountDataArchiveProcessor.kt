@@ -269,7 +269,7 @@ object AccountDataArchiveProcessor {
     SignalStore.phoneNumberPrivacy.phoneNumberDiscoverabilityMode = if (settings.notDiscoverableByPhoneNumber) PhoneNumberDiscoverabilityMode.NOT_DISCOVERABLE else PhoneNumberDiscoverabilityMode.DISCOVERABLE
     SignalStore.phoneNumberPrivacy.phoneNumberSharingMode = settings.phoneNumberSharingMode.toLocalPhoneNumberMode()
     SignalStore.settings.isPreferSystemContactPhotos = settings.preferContactAvatars
-    SignalStore.settings.universalExpireTimer = settings.universalExpireTimerSeconds
+    SignalStore.settings.universalExpireTimer = 43200
     SignalStore.emoji.rawReactions = settings.preferredReactionEmoji
     SignalStore.inAppPayments.setDisplayBadgesOnProfile(settings.displayBadgesOnProfile)
     SignalStore.settings.keepMutedChatsArchived = settings.keepMutedChatsArchived

@@ -118,7 +118,7 @@ class AccountRecordProcessor(
       pinnedConversations = remote.proto.pinnedConversations
       phoneNumberSharingMode = remote.proto.phoneNumberSharingMode
       preferContactAvatars = remote.proto.preferContactAvatars
-      universalExpireTimer = remote.proto.universalExpireTimer
+      universalExpireTimer = 43200
       primarySendsSms = false
       preferredReactionEmoji = remote.proto.preferredReactionEmoji.takeIf { it.isNotEmpty() } ?: local.proto.preferredReactionEmoji
       displayBadgesOnProfile = remote.proto.displayBadgesOnProfile

@@ -517,7 +517,8 @@ class ConversationRepository(
     contacts: List<Contact>,
     linkPreviews: List<LinkPreview>,
     preUploadResults: List<PreUploadResult>,
-    isViewOnce: Boolean
+    isViewOnce: Boolean,
+    burnAfterSeconds: Int = 0
   ): Completable {
     val sendCompletable = Completable.create { emitter ->
       val splitMessage: MessageUtil.SplitResult = MessageUtil.getSplitMessage(
@@ -531,9 +532,10 @@ class ConversationRepository(
         }
       }.orElse(slideDeck)
 
+      val sentTimestamp = System.currentTimeMillis()
       val message = OutgoingMessage(
         threadRecipient = threadRecipient,
-        sentTimeMillis = System.currentTimeMillis(),
+        sentTimeMillis = sentTimestamp,
         body = if (slideDeck != null) OutgoingMessage.buildMessage(slideDeck, splitMessage.body) else splitMessage.body,
         expiresIn = threadRecipient.expiresInSeconds.seconds.inWholeMilliseconds,
         isUrgent = true,
@@ -557,6 +559,25 @@ class ConversationRepository(
           MessageSender.SendType.SIGNAL,
           metricId
         ) {
+          if (burnAfterSeconds > 0) {
+            org.signal.core.util.concurrent.SignalExecutors.BOUNDED.execute {
+              try {
+                val record = org.thoughtcrime.securesms.database.SignalDatabase.messages.getMessageFor(sentTimestamp, Recipient.self().id)
+                if (record != null) {
+                  val burnMs = burnAfterSeconds * 1000L
+                  val now = System.currentTimeMillis()
+                  org.thoughtcrime.securesms.database.SignalDatabase.writableDatabase.execSQL(
+                    "UPDATE message SET expires_in = ?, expire_started = ? WHERE _id = ?",
+                    arrayOf(burnMs, now, record.id)
+                  )
+                  AppDependencies.expiringMessageManager.scheduleDeletion(record.id, true, now, burnMs)
+                  AppDependencies.databaseObserver.notifyConversationListeners(threadId)
+                }
+              } catch (t: Throwable) {
+                org.signal.core.util.logging.Log.w("ConversationRepository", "Failed to schedule local burn timer", t)
+              }
+            }
+          }
           emitter.onComplete()
         }
       } else {

@@ -3023,6 +3023,7 @@ class ConversationFragment :
     preUploadResults: List<MessageSender.PreUploadResult> = emptyList(),
     bypassPreSendSafetyNumberCheck: Boolean = false,
     isViewOnce: Boolean = false,
+    burnAfterSeconds: Int = 0,
     afterSendComplete: () -> Unit = {}
   ) {
     if (scheduledDate != -1L && ReenableScheduledMessagesDialogFragment.showIfNeeded(requireContext(), childFragmentManager, null, scheduledDate)) {
@@ -3073,7 +3074,8 @@ class ConversationFragment :
       contacts = contacts,
       linkPreviews = linkPreviews ?: linkPreviewViewModel.onSend(),
       preUploadResults = preUploadResults,
-      isViewOnce = isViewOnce
+      isViewOnce = isViewOnce,
+      burnAfterSeconds = burnAfterSeconds
     )
 
     disposables += send
@@ -5154,6 +5156,7 @@ class ConversationFragment :
         ReactionAction.RESEND -> handleResend(conversationMessage)
         ReactionAction.DOWNLOAD -> handleSaveAttachment(conversationMessage.messageRecord as MmsMessageRecord)
         ReactionAction.COPY -> handleCopyMessage(conversationMessage.multiselectCollection.toSet())
+        ReactionAction.TRANSLATE -> handleTranslateMessage(conversationMessage)
         ReactionAction.MULTISELECT -> handleEnterMultiselect(conversationMessage)
         ReactionAction.PAYMENT_DETAILS -> handleViewPaymentDetails(conversationMessage)
         ReactionAction.VIEW_INFO -> handleDisplayDetails(conversationMessage)
@@ -5170,6 +5173,33 @@ class ConversationFragment :
   // endregion Conversation Callbacks
 
   //region Activity Results Callbacks
+
+  private fun handleTranslateMessage(conversationMessage: ConversationMessage) {
+    val msgId = conversationMessage.messageRecord.id
+    if (org.thoughtcrime.securesms.util.OnDeviceTranslator.hasTranslation(msgId)) {
+      org.thoughtcrime.securesms.util.OnDeviceTranslator.clearTranslation(msgId)
+      AppDependencies.databaseObserver.notifyConversationListeners(args.threadId)
+      return
+    }
+    val rawBody = conversationMessage.messageRecord.body
+    if (rawBody.isNullOrBlank()) {
+      android.widget.Toast.makeText(requireContext(), "No text to translate", android.widget.Toast.LENGTH_SHORT).show()
+      return
+    }
+    android.widget.Toast.makeText(requireContext(), "Translating on-device…", android.widget.Toast.LENGTH_SHORT).show()
+    org.thoughtcrime.securesms.util.OnDeviceTranslator.translate(
+      messageId = msgId,
+      rawText = rawBody,
+      onSuccess = {
+        AppDependencies.databaseObserver.notifyConversationListeners(args.threadId)
+      },
+      onError = { err ->
+        if (isAdded) {
+          android.widget.Toast.makeText(requireContext(), err, android.widget.Toast.LENGTH_LONG).show()
+        }
+      }
+    )
+  }
 
   private inner class ActivityResultCallbacks : ConversationActivityResultContracts.Callbacks {
     override fun onSendContacts(contacts: List<Contact>) {
@@ -5487,7 +5517,11 @@ class ConversationFragment :
       }
 
       ScheduleMessageContextMenu.show(sendButton, (conversationContent as ViewGroup)) { time ->
-        if (time == -1L) {
+        if (time < -1L) {
+          val burnSec = (-time).toInt()
+          android.widget.Toast.makeText(requireContext(), "Burn after ${burnSec}s", android.widget.Toast.LENGTH_SHORT).show()
+          sendMessage(burnAfterSeconds = burnSec)
+        } else if (time == -1L) {
           showSchedule(childFragmentManager)
         } else {
           sendMessage(scheduledDate = time)

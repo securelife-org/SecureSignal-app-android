@@ -76,6 +76,12 @@ object ReactionMenu {
 
     if (menuState.shouldShowCopyAction()) {
       add(CoreUiR.drawable.symbol_copy_android_24, R.string.conversation_selection__menu_copy, ReactionAction.COPY)
+      val hasTranslation = org.thoughtcrime.securesms.util.OnDeviceTranslator.hasTranslation(conversationMessage.messageRecord.id)
+      items += ActionItem(
+        iconRes = R.drawable.symbol_translate_24,
+        title = if (hasTranslation) "Hide translation" else "Translate",
+        action = { onAction(ReactionAction.TRANSLATE) }
+      )
     }
 
     if (menuState.shouldShowPaymentDetails()) {

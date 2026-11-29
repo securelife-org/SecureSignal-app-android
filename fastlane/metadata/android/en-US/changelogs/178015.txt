@@ -1,0 +1,4 @@
+• Native Burn-After-Reading (10s / 30s / 60s) via long-press Send without altering the 12h chat timer
+• 100% On-Device Message Translation via long-press message menu ("Translate" / "Hide translation")
+• Interactive In-Call PiP Controls (Mute, Speaker, End Call) directly on the floating PiP window
+• Strict 12h-only chat disappearing timers across UI, Storage Sync, and Backup Restore

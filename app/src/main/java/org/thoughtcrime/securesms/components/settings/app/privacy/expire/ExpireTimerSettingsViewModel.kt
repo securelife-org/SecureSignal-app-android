@@ -59,9 +59,9 @@ class ExpireTimerSettingsViewModel(
   override suspend fun processEvent(event: ExpireTimerSettingsEvent) {
     when (event) {
       ExpireTimerSettingsEvent.NavigateBackClicked -> parentEventEmitter.navigateBack()
-      is ExpireTimerSettingsEvent.TimerSelected -> _state.update { it.copy(selectedTimer = event.timer) }
-      ExpireTimerSettingsEvent.CustomTimeClicked -> _state.update { it.copy(dialog = ExpireTimerSettingsState.Dialog.CustomTimer) }
-      is ExpireTimerSettingsEvent.CustomTimerSelected -> _state.update { it.copy(selectedTimer = event.timer, dialog = ExpireTimerSettingsState.Dialog.None) }
+      is ExpireTimerSettingsEvent.TimerSelected -> _state.update { it.copy(selectedTimer = 43200.seconds) }
+      ExpireTimerSettingsEvent.CustomTimeClicked -> _state.update { it.copy(selectedTimer = 43200.seconds, dialog = ExpireTimerSettingsState.Dialog.None) }
+      is ExpireTimerSettingsEvent.CustomTimerSelected -> _state.update { it.copy(selectedTimer = 43200.seconds, dialog = ExpireTimerSettingsState.Dialog.None) }
       ExpireTimerSettingsEvent.DialogDismissed -> _state.update { it.copy(dialog = ExpireTimerSettingsState.Dialog.None) }
       ExpireTimerSettingsEvent.SaveClicked -> save()
       ExpireTimerSettingsEvent.SnackbarDismissed -> _state.update { it.copy(snackbar = ExpireTimerSettingsState.Snackbar.None) }
@@ -70,7 +70,7 @@ class ExpireTimerSettingsViewModel(
 
   private suspend fun save() {
     val state = _state.value
-    val timer = state.currentTimer
+    val timer = 43200.seconds
 
     if (config.mode == ExpireTimerSettingsState.Mode.GROUP_CREATE) {
       _actions.send(ExpireTimerSettingsAction.ReturnResult(timer))
