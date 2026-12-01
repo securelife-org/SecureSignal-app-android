@@ -1,0 +1,2 @@
+• Fixed Samsung One UI (Note10 / S24) tap-to-install by launching native Android FileProvider installer directly
+• Restored original Signal Debug log (view & submit) in Settings → Help alongside local Debug Report

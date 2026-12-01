@@ -460,6 +460,27 @@ object SelfUpdateManager {
     activeInstallApkFile = apkFile
     installCallbackReceived = false
     savePendingChangelog(activity.applicationContext, info)
+
+    val useSilentSession = canUseSilentPackageInstaller(activity.applicationContext)
+    recordDebugEvent("useSilentSession=$useSilentSession manufacturer=${Build.MANUFACTURER} sdk=${Build.VERSION.SDK_INT}")
+
+    if (!useSilentSession) {
+      // On Samsung One UI (Note10/S24) and sideloaded installs, ACTION_VIEW via FileProvider opens the native installer immediately without BAL/Session stalls.
+      _uiState.value = UpdateUiState.ReadyToInstall(info, apkFile)
+      ThreadUtil.runOnMain {
+        if (!activity.isFinishing && !activity.isDestroyed) {
+          try {
+            launchFallbackInstaller(activity, apkFile)
+            recordDebugEvent("Launched direct ACTION_VIEW installer")
+          } catch (t: Throwable) {
+            recordDebugEvent("Direct ACTION_VIEW failed: ${t.javaClass.simpleName}: ${t.message}")
+            Toast.makeText(activity, "Install failed: ${t.message}", Toast.LENGTH_LONG).show()
+          }
+        }
+      }
+      return
+    }
+
     _uiState.value = UpdateUiState.Installing(info)
     Toast.makeText(activity, "Starting update installer…", Toast.LENGTH_SHORT).show()
 
@@ -867,12 +888,26 @@ object SelfUpdateManager {
     }
   }
 
+  private fun canUseSilentPackageInstaller(context: Context): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
+    if (Build.MANUFACTURER.equals("samsung", ignoreCase = true)) return false
+    return try {
+      val installer = context.packageManager.getInstallSourceInfo(context.packageName).installingPackageName
+      installer == context.packageName
+    } catch (_: Throwable) {
+      false
+    }
+  }
+
   private fun launchFallbackInstaller(context: Context, apkFile: File) {
     val uri = FileProvider.getUriForFile(context, "${BuildConfig.APPLICATION_ID}.fileprovider", apkFile)
     val intent = Intent(Intent.ACTION_VIEW).apply {
       setDataAndType(uri, "application/vnd.android.package-archive")
       addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      if (context !is Activity) {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      }
+      putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true)
     }
     context.startActivity(intent)
   }

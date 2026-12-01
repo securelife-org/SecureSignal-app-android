@@ -99,8 +99,16 @@ fun HelpSettingsScreen(
           )
           IosHairlineDivider(startIndent = 16.dp)
           Rows.TextRow(
+            text = stringResource(R.string.HelpSettingsFragment__debug_log),
+            label = "Full Signal debug log viewer & submit",
+            onClick = { onEvent(HelpSettingsEvent.DebugLogClicked) },
+            showChevron = true,
+            modifier = Modifier.testTag(HelpSettingsTestTags.ROW_DEBUG_LOG)
+          )
+          IosHairlineDivider(startIndent = 16.dp)
+          Rows.TextRow(
             text = "Generate debug report",
-            label = "Local diagnostic report (never uploaded)",
+            label = "Quick local diagnostic summary (Copy / Share)",
             onClick = { onEvent(HelpSettingsEvent.GenerateDebugReportClicked) },
             showChevron = true
           )
