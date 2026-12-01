@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SecureSignal — Hardened, Privacy-First Signal Fork for Android</title>
+  <meta name="description" content="SecureSignal is an open-source, hardened, de-bloated privacy fork of Signal for Android with Burn-After-Reading, 100% on-device translation, Hidden Chats, Duress Wipe, and full Signal server compatibility." />
+  <meta name="theme-color" content="#070b0a" />
+  <meta property="og:title" content="SecureSignal — Hardened Signal Fork for Android" />
+  <meta property="og:description" content="Open-source, de-bloated privacy fork of Signal-Android with Burn-After-Reading, on-device translation, Hidden Chats, and Duress Wipe." />
+  <meta property="og:image" content="https://securelife-org.github.io/SecureSignal-app-android/assets/featureGraphic.png" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="nav-wrap">
+    <nav class="container nav">
+      <a href="#" class="brand">
+        <img src="assets/icon.png" alt="SecureSignal icon" width="32" height="32" />
+        <span>SecureSignal</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#install">Install</a>
+        <a href="#verify">Verify</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div class="nav-actions">
+        <a href="https://github.com/securelife-org/SecureSignal-app-android" class="btn btn-ghost" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/securelife-org/SecureSignal-app-android/releases/download/v8.36.1-178018/SecureSignal-8.36.1-178018-arm64-v8a.apk" class="btn btn-primary btn-sm js-download-link">Download</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero container">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <span class="dot"></span>
+          Open Source &middot; GPLv3 &middot; Official Signal Server Compatible
+        </div>
+        <h1>Signal, hardened for <span class="accent">maximum privacy</span>.</h1>
+        <p class="lead">
+          SecureSignal is a de-bloated, multi-theme privacy fork of Signal for Android. Keep full end-to-end encrypted compatibility with official Signal users while adding Burn-After-Reading, 100% offline translation, Hidden Chats, and Duress Wipe.
+        </p>
+
+        <div class="hero-cta">
+          <a href="https://github.com/securelife-org/SecureSignal-app-android/releases/download/v8.36.1-178018/SecureSignal-8.36.1-178018-arm64-v8a.apk" class="btn btn-primary btn-lg js-download-link">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span class="js-download-label">Download APK (v8.36.1)</span>
+          </a>
+          <a href="https://github.com/securelife-org/SecureSignal-app-android/releases/latest" class="btn btn-secondary btn-lg js-release-link" target="_blank" rel="noopener">
+            Release Notes
+          </a>
+        </div>
+
+        <div class="release-meta">
+          <span class="meta-pill js-version-badge">v8.36.1 &middot; Build 178018</span>
+          <span>Android 8.0+ (arm64-v8a)</span>
+          <span class="js-size-badge">85.0 MB</span>
+          <span>Side-by-side installable</span>
+        </div>
+      </div>
+
+      <div class="hero-media">
+        <div class="graphic-frame">
+          <img src="assets/featureGraphic.png" alt="SecureSignal feature banner" width="1024" height="500" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Trust Metrics -->
+    <section class="container trust-strip" aria-label="Key highlights">
+      <div class="trust-item">
+        <strong>100%</strong>
+        <span>On-Device Translation &amp; Processing</span>
+      </div>
+      <div class="trust-item">
+        <strong>Zero</strong>
+        <span>Analytics, Trackers, or Telemetry</span>
+      </div>
+      <div class="trust-item">
+        <strong>10s–12h</strong>
+        <span>Burn-After-Reading &amp; Strict Timers</span>
+      </div>
+      <div class="trust-item">
+        <strong>E2EE</strong>
+        <span>Official Signal Protocol &amp; Servers</span>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="section container">
+      <div class="section-head">
+        <span class="section-kicker">What's Inside</span>
+        <h2>Built for privacy without sacrificing polish.</h2>
+        <p>Every addition runs strictly on your device — no third-party cloud relays, no extra permissions, and zero proprietary bloat.</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+          </div>
+          <h3>Native Burn-After-Reading</h3>
+          <p>Long-press Send to schedule automatic local deletion in <strong>10s, 30s, or 60s</strong> while keeping standard 12-hour disappearing timers on the wire.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+          </div>
+          <h3>100% On-Device Translation</h3>
+          <p>Translate incoming messages inline with zero network calls using on-device language models. Your message plaintext never leaves your phone.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h3>Hidden Chats &amp; Duress Wipe</h3>
+          <p>Hide sensitive conversations behind biometric authentication and trigger an instant emergency wipe that stops background services and clears local data.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+          </div>
+          <h3>9 Themes &amp; iOS-Inspired UI</h3>
+          <p>Includes true OLED Pitch Black, Emerald, Midnight, and 6 more full-palette themes with live preview, custom bubble styles, fonts, and wallpaper dim.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </div>
+          <h3>Enhanced Video &amp; PiP Calls</h3>
+          <p>Interactive Picture-in-Picture controls (Mute, Speaker, Hang Up), auto-decline unknown callers, hide self-view, and smooth 720p screen sharing.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <h3>Hardened Defaults &amp; De-Bloated</h3>
+          <p>Strict 12-hour disappearing timers, blocked cloud backups, stripped location/donation/story endpoints, and full support for stickers, emojis, and Linked Devices.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Install -->
+    <section id="install" class="section container">
+      <div class="section-head">
+        <span class="section-kicker">Get Started</span>
+        <h2>Install in under a minute.</h2>
+        <p>SecureSignal uses its own package ID, so you can even run it alongside official Signal without conflict.</p>
+      </div>
+
+      <div class="two-col">
+        <div class="card card-tall">
+          <span class="step-badge">Recommended</span>
+          <h3>Direct APK Download</h3>
+          <ol class="steps">
+            <li>Download the latest signed <code>arm64-v8a</code> APK from GitHub Releases.</li>
+            <li>Tap the downloaded APK and allow installation from your browser if prompted.</li>
+            <li>Future updates are downloaded, SHA-256 verified, and ready for 1-tap install right inside the app.</li>
+          </ol>
+          <a href="https://github.com/securelife-org/SecureSignal-app-android/releases/download/v8.36.1-178018/SecureSignal-8.36.1-178018-arm64-v8a.apk" class="btn btn-primary js-download-link">Download Latest APK</a>
+        </div>
+
+        <div class="card card-tall">
+          <span class="step-badge">Power Users</span>
+          <h3>Track with Obtainium</h3>
+          <ol class="steps">
+            <li>Open <strong>Obtainium</strong> on Android and tap <strong>Add App</strong>.</li>
+            <li>Paste the SecureSignal GitHub repository URL below.</li>
+            <li>Obtainium will automatically track every tagged GitHub Release and verify updates.</li>
+          </ol>
+          <div class="copy-row">
+            <code id="repo-url">https://github.com/securelife-org/SecureSignal-app-android</code>
+            <button type="button" class="btn btn-secondary btn-sm copy-btn" data-copy="https://github.com/securelife-org/SecureSignal-app-android">Copy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Verification -->
+    <section id="verify" class="section container">
+      <div class="section-head">
+        <span class="section-kicker">Cryptographic Integrity</span>
+        <h2>Verify every release.</h2>
+        <p>Every SecureSignal APK is signed with the same persistent release key and published with a matching <code>SHA256SUMS.txt</code>.</p>
+      </div>
+
+      <div class="verify-card">
+        <div class="verify-row">
+          <div class="verify-label">Package ID</div>
+          <div class="copy-row">
+            <code>org.thoughtcrime.securesms.securesignal</code>
+            <button type="button" class="btn btn-ghost btn-sm copy-btn" data-copy="org.thoughtcrime.securesms.securesignal">Copy</button>
+          </div>
+        </div>
+
+        <div class="verify-row">
+          <div class="verify-label">Latest APK SHA-256 <span class="muted js-apk-name">(SecureSignal-8.36.1-178018-arm64-v8a.apk)</span></div>
+          <div class="copy-row">
+            <code class="mono-wrap js-apk-sha">da9484fa705c51eba3fbfe3851a63b73668148475fe0c5a5f0be2a8654acd1e2</code>
+            <button type="button" class="btn btn-ghost btn-sm copy-btn js-apk-sha-btn" data-copy="da9484fa705c51eba3fbfe3851a63b73668148475fe0c5a5f0be2a8654acd1e2">Copy</button>
+          </div>
+        </div>
+
+        <div class="verify-row">
+          <div class="verify-label">Signing Certificate SHA-256 Fingerprint</div>
+          <div class="copy-row">
+            <code class="mono-wrap">E4:8D:0F:50:A9:B4:42:75:58:96:1D:37:7E:03:60:8D:9B:C7:E0:31:82:B4:BD:BA:48:BE:A8:AF:E2:A9:EB:6B</code>
+            <button type="button" class="btn btn-ghost btn-sm copy-btn" data-copy="E4:8D:0F:50:A9:B4:42:75:58:96:1D:37:7E:03:60:8D:9B:C7:E0:31:82:B4:BD:BA:48:BE:A8:AF:E2:A9:EB:6B">Copy</button>
+          </div>
+        </div>
+
+        <div class="verify-cmd">
+          <div class="verify-label">Verify locally with <code>apksigner</code></div>
+          <pre><code>apksigner verify --print-certs SecureSignal-8.36.1-178018-arm64-v8a.apk</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section container">
+      <div class="section-head">
+        <span class="section-kicker">FAQ</span>
+        <h2>Common questions</h2>
+      </div>
+
+      <div class="faq-list">
+        <details open>
+          <summary>Can I message and call people who use official Signal?</summary>
+          <p>Yes. SecureSignal connects directly to official Signal servers using the standard Signal Protocol. Your contacts don't need to install anything different.</p>
+        </details>
+        <details>
+          <summary>Can I install SecureSignal alongside official Signal?</summary>
+          <p>Yes. SecureSignal uses its own application ID (<code>org.thoughtcrime.securesms.securesignal</code>), so it will not overwrite or interfere with an existing official Signal installation.</p>
+        </details>
+        <details>
+          <summary>How does on-device translation protect my privacy?</summary>
+          <p>Translation models are downloaded once and run 100% locally on your Android device. Message contents are never sent to Google, OpenAI, or any external translation server.</p>
+        </details>
+        <details>
+          <summary>Is the source code open and auditable?</summary>
+          <p>Yes. SecureSignal is licensed under GPLv3 and tracks official Signal Android releases cleanly, so you can diff every change against upstream Signal tags.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="brand">
+          <img src="assets/icon.png" alt="SecureSignal icon" width="24" height="24" />
+          <span>SecureSignal</span>
+        </div>
+        <p class="disclaimer">
+          Maintained by SecureLife under GPLv3. SecureSignal is an independent open-source fork of Signal-Android and is not affiliated with or endorsed by Signal Messenger, LLC.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/securelife-org/SecureSignal-app-android" target="_blank" rel="noopener">Source Code</a>
+        <a href="https://github.com/securelife-org/SecureSignal-app-android/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/securelife-org/SecureSignal-app-android/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
+        <a href="https://github.com/securelife-org/SecureSignal-app-android/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a>
+        <a href="https://github.com/securelife-org/SecureSignal-app-android/issues" target="_blank" rel="noopener">Issues</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
