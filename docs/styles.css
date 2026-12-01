@@ -614,3 +614,39 @@ details p {
     align-self: flex-end;
   }
 }
+
+/* F-Droid 3-column install grid & QR box */
+.three-col {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.qr-box {
+  align-self: center;
+  background: #ffffff;
+  padding: 10px;
+  border-radius: 12px;
+  line-height: 0;
+  box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+}
+
+.qr-box img {
+  display: block;
+  width: 148px;
+  height: 148px;
+  image-rendering: pixelated;
+}
+
+.fdroid-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+@media (max-width: 960px) {
+  .three-col {
+    grid-template-columns: 1fr;
+  }
+}

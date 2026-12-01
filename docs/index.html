@@ -53,7 +53,10 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span class="js-download-label">Download APK (v8.36.1)</span>
           </a>
-          <a href="https://github.com/securelife-org/SecureSignal-app-android/releases/latest" class="btn btn-secondary btn-lg js-release-link" target="_blank" rel="noopener">
+          <a href="fdroidrepos://securelife-org.github.io/SecureSignal-app-android/fdroid/repo?fingerprint=B4CF17C512DE375900164C65B6055A36B7987503701A397D718C661C54809BB0" class="btn btn-secondary btn-lg">
+            Add to F-Droid
+          </a>
+          <a href="https://github.com/securelife-org/SecureSignal-app-android/releases/latest" class="btn btn-ghost btn-lg js-release-link" target="_blank" rel="noopener">
             Release Notes
           </a>
         </div>
@@ -160,16 +163,29 @@
         <p>SecureSignal uses its own package ID, so you can even run it alongside official Signal without conflict.</p>
       </div>
 
-      <div class="two-col">
+      <div class="three-col">
         <div class="card card-tall">
           <span class="step-badge">Recommended</span>
           <h3>Direct APK Download</h3>
           <ol class="steps">
             <li>Download the latest signed <code>arm64-v8a</code> APK from GitHub Releases.</li>
             <li>Tap the downloaded APK and allow installation from your browser if prompted.</li>
-            <li>Future updates are downloaded, SHA-256 verified, and ready for 1-tap install right inside the app.</li>
+            <li>Future updates are downloaded, SHA-256 verified, and ready for 1-tap install inside the app.</li>
           </ol>
           <a href="https://github.com/securelife-org/SecureSignal-app-android/releases/download/v8.36.1-178018/SecureSignal-8.36.1-178018-arm64-v8a.apk" class="btn btn-primary js-download-link">Download Latest APK</a>
+        </div>
+
+        <div class="card card-tall">
+          <span class="step-badge">F-Droid · Droid-ify · Neo Store</span>
+          <h3>Official F-Droid Repo</h3>
+          <p>Tap <strong>Add to F-Droid</strong> on your phone or scan the QR code to get signed updates directly in F-Droid.</p>
+          <div class="qr-box">
+            <img src="assets/fdroid-qr.png" alt="Scan to add SecureSignal F-Droid repository" width="148" height="148" />
+          </div>
+          <div class="fdroid-actions">
+            <a href="fdroidrepos://securelife-org.github.io/SecureSignal-app-android/fdroid/repo?fingerprint=B4CF17C512DE375900164C65B6055A36B7987503701A397D718C661C54809BB0" class="btn btn-primary btn-sm">Add to F-Droid</a>
+            <button type="button" class="btn btn-secondary btn-sm copy-btn" data-copy="https://securelife-org.github.io/SecureSignal-app-android/fdroid/repo?fingerprint=B4CF17C512DE375900164C65B6055A36B7987503701A397D718C661C54809BB0">Copy Repo URL</button>
+          </div>
         </div>
 
         <div class="card card-tall">
@@ -178,7 +194,7 @@
           <ol class="steps">
             <li>Open <strong>Obtainium</strong> on Android and tap <strong>Add App</strong>.</li>
             <li>Paste the SecureSignal GitHub repository URL below.</li>
-            <li>Obtainium will automatically track every tagged GitHub Release and verify updates.</li>
+            <li>Obtainium tracks every tagged GitHub Release and verifies updates automatically.</li>
           </ol>
           <div class="copy-row">
             <code id="repo-url">https://github.com/securelife-org/SecureSignal-app-android</code>
@@ -218,6 +234,14 @@
           <div class="copy-row">
             <code class="mono-wrap">E4:8D:0F:50:A9:B4:42:75:58:96:1D:37:7E:03:60:8D:9B:C7:E0:31:82:B4:BD:BA:48:BE:A8:AF:E2:A9:EB:6B</code>
             <button type="button" class="btn btn-ghost btn-sm copy-btn" data-copy="E4:8D:0F:50:A9:B4:42:75:58:96:1D:37:7E:03:60:8D:9B:C7:E0:31:82:B4:BD:BA:48:BE:A8:AF:E2:A9:EB:6B">Copy</button>
+          </div>
+        </div>
+
+        <div class="verify-row">
+          <div class="verify-label">F-Droid Repository Signing Fingerprint (SHA-256)</div>
+          <div class="copy-row">
+            <code class="mono-wrap">B4CF17C512DE375900164C65B6055A36B7987503701A397D718C661C54809BB0</code>
+            <button type="button" class="btn btn-ghost btn-sm copy-btn" data-copy="B4CF17C512DE375900164C65B6055A36B7987503701A397D718C661C54809BB0">Copy</button>
           </div>
         </div>
 
