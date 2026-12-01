@@ -60,8 +60,8 @@ public final class EmojiSearchIndexDownloadJob extends BaseJob {
     long    timeSinceCheck = System.currentTimeMillis() - SignalStore.emoji().getLastSearchIndexCheck();
     boolean needsCheck     = false;
 
-    if (SignalStore.emoji().hasSearchIndex() && !SignalDatabase.emojiSearch().hasSearchIndexData()) {
-      Log.w(TAG, "Emoji search data missing with metadata, clearing version to redownload.");
+    if (!SignalDatabase.emojiSearch().hasSearchIndexData()) {
+      Log.w(TAG, "Emoji search data missing, clearing version and scheduling immediate download.");
       SignalStore.emoji().clearSearchIndexVersion();
       scheduleImmediately();
       return;

@@ -33,7 +33,7 @@ staticIps.stringPropertyNames().forEach { rootProject.extra[it] = staticIps.getP
 
 val canonicalVersionCode = 1780
 val canonicalVersionName = "8.36.1"
-val currentHotfixVersion = 14
+val currentHotfixVersion = 15
 val maxHotfixVersions = 100
 
 // We don't want versions to ever end in 0 so that they don't conflict with nightly versions
@@ -396,7 +396,6 @@ android {
 
     getByName("release") {
       isMinifyEnabled = true
-      isShrinkResources = true
       proguardFiles(*buildTypes["debug"].proguardFiles.toTypedArray())
       buildConfigField("String", "BUILD_VARIANT_TYPE", "\"Release\"")
       val releaseSigning = signingConfigs.getByName("release")

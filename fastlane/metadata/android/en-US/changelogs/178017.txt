@@ -1,0 +1,3 @@
+• Fixed received stickers, emojis/jumbomoji, and :colon: emoji search (restored official Signal EmojiTextView & unblocked sticker/emoji downloads)
+• Disabled isShrinkResources to match official Signal v8.36.1 resource packaging
+• Added emoji status checks to Local Debug Report

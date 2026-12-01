@@ -108,6 +108,8 @@ object LocalDebugReportGenerator {
       appendLine("fcmEnabled: ${runCatching { SignalStore.account.fcmEnabled }.getOrNull()}")
       appendLine("forceWebsocketMode: ${runCatching { SignalStore.settings.forceWebsocketMode.isEnabled }.getOrNull()}")
       appendLine("universalExpireTimer: ${runCatching { SignalStore.settings.universalExpireTimer }.getOrNull()}s")
+      appendLine("preferSystemEmoji: ${runCatching { SignalStore.settings.isPreferSystemEmoji }.getOrNull()}")
+      appendLine("emojiSearchHasData: ${runCatching { org.thoughtcrime.securesms.database.SignalDatabase.emojiSearch.hasSearchIndexData() }.getOrNull()}")
       appendLine()
       appendLine("--- Auto-Updater State ---")
       appendLine("uiState: ${SelfUpdateManager.uiState.value}")

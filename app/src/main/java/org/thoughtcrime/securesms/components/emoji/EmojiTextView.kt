@@ -58,7 +58,7 @@ open class EmojiTextView @JvmOverloads constructor(
 ) : AppCompatTextView(context, attrs, defStyleAttr) {
 
   companion object {
-    private const val JUMBOMOJI_SCALE = 1.15f
+    private const val JUMBOMOJI_SCALE = 0.8f
 
     /** Past this many emoji, laying out the text is expensive enough to do off the main thread. */
     private const val ASYNC_EMOJI_THRESHOLD = 100
@@ -268,7 +268,7 @@ open class EmojiTextView @JvmOverloads constructor(
     val candidates = if (isInEditMode) null else EmojiProvider.getCandidates(text)
 
     if (scaleEmojis) {
-      val scale = if (candidates != null && candidates.allEmojis && true && text is Spanned && !MessageStyler.hasStyling(text)) {
+      val scale = if (candidates != null && candidates.allEmojis && (candidates.hasJumboForAll() || JumboEmoji.canDownloadJumbo()) && text is Spanned && !MessageStyler.hasStyling(text)) {
         jumbomojiScale(candidates.size())
       } else {
         1f

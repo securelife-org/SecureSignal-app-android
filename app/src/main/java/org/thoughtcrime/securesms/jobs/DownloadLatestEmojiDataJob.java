@@ -58,10 +58,12 @@ public class DownloadLatestEmojiDataJob extends BaseJob {
 
   public static void scheduleIfNecessary(@NonNull Context context) {
     long nextScheduledCheck = SignalStore.emoji().getNextScheduledImageCheck();
+    EmojiFiles.Version currentVersion = EmojiFiles.Version.readVersion(context);
+    boolean missingEmojiData = !EmojiFiles.Version.isVersionValid(context, currentVersion);
 
-    if (nextScheduledCheck <= System.currentTimeMillis()) {
-      Log.i(TAG, "Scheduling DownloadLatestEmojiDataJob.");
-      AppDependencies.getJobManager().add(new DownloadLatestEmojiDataJob(false));
+    if (missingEmojiData || nextScheduledCheck <= System.currentTimeMillis()) {
+      Log.i(TAG, "Scheduling DownloadLatestEmojiDataJob (missingEmojiData=" + missingEmojiData + ").");
+      AppDependencies.getJobManager().add(new DownloadLatestEmojiDataJob(missingEmojiData));
 
       EmojiFiles.Version version = EmojiFiles.Version.readVersion(context);
 

@@ -14,6 +14,7 @@ object SecureSignalChangelog {
       appendLine("Custom features built on top of Signal-Android:")
       appendLine()
       appendLine("NEW IN THIS RELEASE")
+      appendLine("• Fixed received stickers, emojis/jumbomoji, and :colon: emoji search (restored official Signal EmojiTextView & unblocked sticker/emoji asset downloads)")
       appendLine("• Samsung One UI / Android 14–16 installer fix (foreground Activity launch + automatic fallback installer)")
       appendLine("• Local Debug Report generator (Copy / Share diagnostics — zero cloud uploads)")
       appendLine("• What's New catalog right inside Settings → Help")

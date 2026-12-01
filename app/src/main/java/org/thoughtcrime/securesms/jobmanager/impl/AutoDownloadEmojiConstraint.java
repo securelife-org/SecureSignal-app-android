@@ -54,11 +54,11 @@ public class AutoDownloadEmojiConstraint implements Constraint {
   }
 
   public static boolean canAutoDownloadEmoji(@NonNull Context context) {
-    return getAllowedAutoDownloadTypes(context, true).contains(IMAGE_TYPE);
+    return NetworkUtil.isConnected(context);
   }
 
   public static boolean canAutoDownloadJumboEmoji(@NonNull Context context) {
-    return getAllowedAutoDownloadTypes(context, false).contains(IMAGE_TYPE);
+    return NetworkUtil.isConnected(context);
   }
 
   private static @NonNull Set<String> getAllowedAutoDownloadTypes(@NonNull Context context, boolean forceWifi) {
