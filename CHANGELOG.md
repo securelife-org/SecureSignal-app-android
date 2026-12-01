@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to **SecureSignal** (built on **Signal-Android 8.36.1**):
+
+## v8.36.1 (Build 178018)
+- Fixed Samsung One UI (Note10 / S24) tap-to-install by launching Android's native `ACTION_VIEW` FileProvider installer directly on Samsung & sideloaded installs.
+- Restored original Signal **Debug log** viewer & submit screen in **Settings → Help** alongside the quick local **Debug Report**.
+
+## v8.36.1 (Build 178017)
+- Fixed received stickers (> 100 KB), emojis/jumbomoji, and `:colon:` inline emoji search using official Signal `EmojiTextView` logic and unblocking sticker/emoji asset downloads.
+- Disabled `isShrinkResources` to match official Signal `v8.36.1` resource packaging.
+
+## v8.36.1 (Build 178016)
+- Added foreground-Activity confirmation launch and 6-second fallback watchdog for in-app updates.
+- Added **Local Debug Report** generator (Copy / Share, 100% local) and **What's new in SecureSignal** catalog inside **Settings → Help**.
+
+## v8.36.1 (Build 178015)
+- Added **Burn-After-Reading** (`10s / 30s / 60s`) via long-press Send without altering the 12-hour chat timer.
+- Added **100% On-Device Message Translation** via long-press message menu (powered offline by ML Kit).
+- Added **Interactive In-Call PiP Controls** (Mute, Speaker, End Call) directly on the floating PiP window.
+- Enforced strict **12-hour-only** chat disappearing timers across UI, Storage Sync, and Backup Restore.
+
+## v8.36.1 (Build 178013–178014)
+- Made Linked Devices history transfer background-safe with a *"Keep texting"* option, live notification, and guaranteed temporary archive cleanup.
+- Displayed version + build number in **Settings → Help** and enabled check-for-updates on every app open.
+- Hardened Duress Wipe to stop background/foreground services cleanly before wiping local data.
+
+## v8.36.1 (Build 178007–178012)
+- Always-on iOS-inspired UI redesign (grouped sections, toggles, chevrons, inline Search pill, hairline dividers, capsule composer, Cupertino slide transitions).
+- 10 Themes (9 curated + Custom `#RRGGBB`) with True OLED Pitch Black (`#000000`), Solid/Tinted/Outlined outgoing bubbles, Circle/Squircle/Square avatars, and Wallpaper Dim slider.
+- Hardened against malformed payment protobuf crash-loops, enforced Hidden Chats biometric lock across all entry paths, restored 24/7 WebSocket `ForegroundService` (`remoteMessaging`) + `BootReceiver`, smooth `1280px @ 24fps` screen sharing, and HD Wi-Fi video calls.

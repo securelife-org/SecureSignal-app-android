@@ -99,8 +99,13 @@ fi
 VERSION_CODE="$(python3 -c "import json; d=json.load(open('$META_FILE')); print(d['elements'][0]['versionCode'])")"
 VERSION_NAME="$(python3 -c "import json; d=json.load(open('$META_FILE')); print(d['elements'][0]['versionName'])")"
 SHA256="$(sha256sum "$APK_FILE" | awk '{print $1}')"
-PUBLIC_BASE="https://homelab-1.tailefcb89.ts.net:10000/updates"
-LXC_HOST="${UPDATES_LXC_HOST:-root@192.168.100.71}"
+PUBLISH_ENV="${SECURESIGNAL_PUBLISH_ENV:-$HOME/.config/securesignal-publish.env}"
+if [[ -f "$PUBLISH_ENV" ]]; then
+  # shellcheck disable=SC1090
+  source "$PUBLISH_ENV"
+fi
+PUBLIC_BASE="${UPDATES_PUBLIC_BASE:?Set UPDATES_PUBLIC_BASE in $PUBLISH_ENV or environment}"
+LXC_HOST="${UPDATES_LXC_HOST:?Set UPDATES_LXC_HOST in $PUBLISH_ENV or environment}"
 SSH_KEY="${UPDATES_SSH_KEY:-$HOME/.ssh/updates_deploy_ed25519}"
 R2_ENV="${R2_ENV_FILE:-$HOME/.config/securesignal-r2.env}"
 
