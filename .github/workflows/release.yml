@@ -1,0 +1,56 @@
+name: Create Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  create-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="${TAG#v}"
+          BUILD_CODE=""
+          if [[ "$VERSION" == *-* ]]; then
+            BASE_VER="${VERSION%%-*}"
+            BUILD_CODE="${VERSION#*-}"
+            TITLE="SecureSignal ${BASE_VER} (build ${BUILD_CODE})"
+          else
+            BASE_VER="$VERSION"
+            TITLE="SecureSignal ${BASE_VER}"
+          fi
+
+          NOTES_FILE="$(mktemp)"
+          {
+            echo "### ${TITLE}"
+            echo ""
+            echo "Based on Signal Android \`v${BASE_VER}\` — hardened, de-bloated, privacy-first fork compatible with official Signal servers."
+            echo ""
+            if [ -n "$BUILD_CODE" ] && [ -f "fastlane/metadata/android/en-US/changelogs/${BUILD_CODE}.txt" ]; then
+              echo "#### What's New in Build \`${BUILD_CODE}\`"
+              cat "fastlane/metadata/android/en-US/changelogs/${BUILD_CODE}.txt"
+              echo ""
+            fi
+            echo "#### Verification"
+            echo "- **Package ID:** \`org.thoughtcrime.securesms.securesignal\`"
+            echo "- **Architecture:** \`arm64-v8a\`"
+            echo "- **Signing Certificate SHA-256:** \`E4:8D:0F:50:A9:B4:42:75:58:96:1D:37:7E:03:60:8D:9B:C7:E0:31:82:B4:BD:BA:48:BE:A8:AF:E2:A9:EB:6B\`"
+            echo "- Verify the APK checksum against the attached \`SHA256SUMS.txt\`."
+          } > "$NOTES_FILE"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TITLE" --notes-file "$NOTES_FILE" --latest
+          else
+            gh release create "$TAG" --title "$TITLE" --notes-file "$NOTES_FILE" --latest
+          fi
