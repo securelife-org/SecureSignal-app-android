@@ -1,0 +1,24 @@
+{
+  "timestamp": 1796198029000,
+  "version": 20002,
+  "index": {
+    "name": "/index-v2.json",
+    "sha256": "492acc4be3d3384f1874cdcefc72f22a0116abe75e91ce84f38e6a76e2ce00cd",
+    "size": 11245,
+    "numPackages": 1
+  },
+  "diffs": {
+    "1796119565000": {
+      "name": "/diff/1796119565000.json",
+      "sha256": "bd106927f330b7cea0fc6559b68522a3734c9144264e7717b127d03f497b2f70",
+      "size": 8539,
+      "numPackages": 1
+    },
+    "1796119593000": {
+      "name": "/diff/1796119593000.json",
+      "sha256": "bd106927f330b7cea0fc6559b68522a3734c9144264e7717b127d03f497b2f70",
+      "size": 8539,
+      "numPackages": 1
+    }
+  }
+}

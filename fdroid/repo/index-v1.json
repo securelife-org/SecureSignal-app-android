@@ -1,0 +1,353 @@
+{
+  "repo": {
+    "timestamp": 1796198029000,
+    "version": 20002,
+    "name": "SecureSignal Official Repo",
+    "icon": "icon.png",
+    "address": "https://securelife-org.github.io/SecureSignal-app-android/fdroid/repo",
+    "description": "Official F-Droid repository for SecureSignal \u2014 a hardened, de-bloated, multi-theme privacy fork of Signal for Android with Burn-After-Reading, 100% on-device translation, Hidden Chats, and Duress Wipe."
+  },
+  "requests": {
+    "install": [],
+    "uninstall": []
+  },
+  "apps": [
+    {
+      "authorName": "SecureLife",
+      "categories": [
+        "Internet",
+        "Security"
+      ],
+      "changelog": "https://github.com/securelife-org/SecureSignal-app-android/blob/main/CHANGELOG.md",
+      "suggestedVersionCode": "178019",
+      "description": "SecureSignal is a hardened, privacy-first, multi-theme fork of Signal-Android\nthat remains 100% compatible with official Signal servers.\n\nHighlights:\n* Native Burn-After-Reading (10s / 30s / 60s) via long-press Send\n* 100% On-Device Message Translation (offline, zero cloud APIs)\n* Biometric-locked Hidden Chats & hardened Duress Wipe\n* 9 full-palette themes (including OLED Pitch Black) & iOS-inspired UI\n* Interactive In-Call PiP Controls (Mute, Speaker, Hang Up)\n* Strict 12-hour disappearing timers & zero telemetry bloat\n",
+      "issueTracker": "https://github.com/securelife-org/SecureSignal-app-android/issues",
+      "license": "GPL-3.0-only",
+      "sourceCode": "https://github.com/securelife-org/SecureSignal-app-android",
+      "summary": "Hardened, de-bloated privacy fork of Signal for Android",
+      "webSite": "https://securelife-org.github.io/SecureSignal-app-android/",
+      "added": 1796198029000,
+      "packageName": "org.thoughtcrime.securesms.securesignal",
+      "lastUpdated": 1796198029000,
+      "localized": {
+        "en-US": {
+          "featureGraphic": "featureGraphic_Vr-Bm_jFaNRCo8gzDM3IyMSLuts1HLQMqDssYdNWPWM=.png",
+          "icon": "icon_aPqGz-dQNsher9GMwSC2885R3Q_pZS7atixIm-9g0CE=.png",
+          "name": "SecureSignal",
+          "whatsNew": "- Fixed video-to-voice call transition showing \"Reconnecting\" when shutting off camera mid-call: moved Camera2 start/stop/dispose off the WebRTC signaling thread onto a dedicated serialized camera executor (Telegram VoIP pattern), restored Signal's SoC-safe VP9 hardware codec denylist, and added a 2.5s reconnect grace window for transient media transitions.\n"
+        }
+      }
+    }
+  ],
+  "packages": {
+    "org.thoughtcrime.securesms.securesignal": [
+      {
+        "added": 1796198029000,
+        "apkName": "SecureSignal-8.36.1-178019-arm64-v8a.apk",
+        "hash": "858ca87bba8fbd74a7b83e6fbd52237ee9194183fda1e64727ab6b607170ca30",
+        "hashType": "sha256",
+        "minSdkVersion": 23,
+        "nativecode": [
+          "arm64-v8a"
+        ],
+        "packageName": "org.thoughtcrime.securesms.securesignal",
+        "sig": "ae395313dff6f48c640d41b26ea1ed4f",
+        "signer": "e48d0f50a9b4427558961d377e03608d9bc7e03182b4bdba48bea8afe2a9eb6b",
+        "size": 89118610,
+        "targetSdkVersion": 36,
+        "uses-permission": [
+          [
+            "org.thoughtcrime.securesms.securesignal.ACCESS_SECRETS",
+            null
+          ],
+          [
+            "android.permission.ACCESS_NETWORK_STATE",
+            null
+          ],
+          [
+            "android.permission.ACCESS_NOTIFICATION_POLICY",
+            null
+          ],
+          [
+            "android.permission.ACCESS_WIFI_STATE",
+            null
+          ],
+          [
+            "android.permission.AUTHENTICATE_ACCOUNTS",
+            null
+          ],
+          [
+            "android.permission.BLUETOOTH",
+            null
+          ],
+          [
+            "android.permission.BROADCAST_STICKY",
+            null
+          ],
+          [
+            "android.permission.CAMERA",
+            null
+          ],
+          [
+            "android.permission.CHANGE_NETWORK_STATE",
+            null
+          ],
+          [
+            "android.permission.CHANGE_WIFI_STATE",
+            null
+          ],
+          [
+            "android.permission.DISABLE_KEYGUARD",
+            null
+          ],
+          [
+            "android.permission.FOREGROUND_SERVICE",
+            null
+          ],
+          [
+            "android.permission.FOREGROUND_SERVICE_CAMERA",
+            null
+          ],
+          [
+            "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+            null
+          ],
+          [
+            "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+            null
+          ],
+          [
+            "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+            null
+          ],
+          [
+            "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION",
+            null
+          ],
+          [
+            "android.permission.FOREGROUND_SERVICE_PHONE_CALL",
+            null
+          ],
+          [
+            "android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING",
+            null
+          ],
+          [
+            "android.permission.GET_ACCOUNTS",
+            null
+          ],
+          [
+            "android.permission.INSTALL_SHORTCUT",
+            null
+          ],
+          [
+            "android.permission.INTERNET",
+            null
+          ],
+          [
+            "android.permission.REQUEST_INSTALL_PACKAGES",
+            null
+          ],
+          [
+            "android.permission.MANAGE_OWN_CALLS",
+            null
+          ],
+          [
+            "android.permission.MODIFY_AUDIO_SETTINGS",
+            null
+          ],
+          [
+            "android.permission.POST_NOTIFICATIONS",
+            null
+          ],
+          [
+            "android.permission.RAISED_THREAD_PRIORITY",
+            null
+          ],
+          [
+            "android.permission.READ_CALL_STATE",
+            null
+          ],
+          [
+            "android.permission.READ_CONTACTS",
+            null
+          ],
+          [
+            "android.permission.READ_MEDIA_IMAGES",
+            null
+          ],
+          [
+            "android.permission.READ_MEDIA_VIDEO",
+            null
+          ],
+          [
+            "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+            null
+          ],
+          [
+            "android.permission.READ_PHONE_NUMBERS",
+            null
+          ],
+          [
+            "android.permission.READ_PHONE_STATE",
+            null
+          ],
+          [
+            "android.permission.READ_PROFILE",
+            null
+          ],
+          [
+            "android.permission.READ_SYNC_SETTINGS",
+            null
+          ],
+          [
+            "android.permission.RECEIVE_BOOT_COMPLETED",
+            null
+          ],
+          [
+            "android.permission.RECORD_AUDIO",
+            null
+          ],
+          [
+            "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+            null
+          ],
+          [
+            "android.permission.SCHEDULE_EXACT_ALARM",
+            null
+          ],
+          [
+            "android.permission.USE_BIOMETRIC",
+            null
+          ],
+          [
+            "android.permission.USE_CREDENTIALS",
+            null
+          ],
+          [
+            "android.permission.USE_FULL_SCREEN_INTENT",
+            null
+          ],
+          [
+            "android.permission.WAKE_LOCK",
+            null
+          ],
+          [
+            "android.permission.WRITE_CONTACTS",
+            null
+          ],
+          [
+            "android.permission.WRITE_SYNC_SETTINGS",
+            null
+          ],
+          [
+            "com.android.launcher.permission.INSTALL_SHORTCUT",
+            null
+          ],
+          [
+            "android.permission.READ_EXTERNAL_STORAGE",
+            32
+          ],
+          [
+            "android.permission.WRITE_EXTERNAL_STORAGE",
+            28
+          ],
+          [
+            "android.permission.ACCESS_COARSE_LOCATION",
+            null
+          ],
+          [
+            "android.permission.ACCESS_FINE_LOCATION",
+            null
+          ],
+          [
+            "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE",
+            null
+          ],
+          [
+            "android.permission.USE_FINGERPRINT",
+            null
+          ],
+          [
+            "com.google.android.c2dm.permission.RECEIVE",
+            null
+          ],
+          [
+            "android.permission.BLUETOOTH_CONNECT",
+            null
+          ],
+          [
+            "org.thoughtcrime.securesms.securesignal.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+            null
+          ],
+          [
+            "com.sec.android.provider.badge.permission.READ",
+            null
+          ],
+          [
+            "com.sec.android.provider.badge.permission.WRITE",
+            null
+          ],
+          [
+            "com.htc.launcher.permission.READ_SETTINGS",
+            null
+          ],
+          [
+            "com.htc.launcher.permission.UPDATE_SHORTCUT",
+            null
+          ],
+          [
+            "com.sonyericsson.home.permission.BROADCAST_BADGE",
+            null
+          ],
+          [
+            "com.sonymobile.home.permission.PROVIDER_INSERT_BADGE",
+            null
+          ],
+          [
+            "com.anddoes.launcher.permission.UPDATE_COUNT",
+            null
+          ],
+          [
+            "com.majeur.launcher.permission.UPDATE_BADGE",
+            null
+          ],
+          [
+            "com.huawei.android.launcher.permission.CHANGE_BADGE",
+            null
+          ],
+          [
+            "com.huawei.android.launcher.permission.READ_SETTINGS",
+            null
+          ],
+          [
+            "com.huawei.android.launcher.permission.WRITE_SETTINGS",
+            null
+          ],
+          [
+            "android.permission.READ_APP_BADGE",
+            null
+          ],
+          [
+            "com.oppo.launcher.permission.READ_SETTINGS",
+            null
+          ],
+          [
+            "com.oppo.launcher.permission.WRITE_SETTINGS",
+            null
+          ],
+          [
+            "me.everything.badger.permission.BADGE_COUNT_READ",
+            null
+          ],
+          [
+            "me.everything.badger.permission.BADGE_COUNT_WRITE",
+            null
+          ]
+        ],
+        "versionCode": 178019,
+        "versionName": "8.36.1"
+      }
+    ]
+  }
+}
