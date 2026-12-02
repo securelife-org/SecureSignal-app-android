@@ -45,11 +45,23 @@ object RingRtcDynamicConfiguration {
 
   @JvmStatic
   fun getVideoConfig(): VideoConfig {
+    if (RemoteConfig.internalUser && SignalStore.internal.callingSetVideoConfig) {
+      val videoConfig = VideoConfig()
+      videoConfig.enableHardwareVp9Encode = SignalStore.internal.callingUseHardwareVp9Encode
+      videoConfig.enableHardwareVp9Decode = SignalStore.internal.callingUseHardwareVp9Decode
+      videoConfig.enableSoftwareVp9Encode = SignalStore.internal.callingUseSoftwareVp9Encode
+      videoConfig.enableSoftwareVp9Decode = SignalStore.internal.callingUseSoftwareVp9Decode
+      return videoConfig
+    }
+
+    val (manufacturer, model) = getSoCInfo()
+    val soc = "${manufacturer.lowercase()}-${model.lowercase()}"
     val videoConfig = VideoConfig()
-    videoConfig.enableHardwareVp9Encode = true
-    videoConfig.enableHardwareVp9Decode = true
-    videoConfig.enableSoftwareVp9Encode = true
-    videoConfig.enableSoftwareVp9Decode = true
+    videoConfig.enableHardwareVp9Encode = !RemoteConfig.disableHardwareVp9EncodeSocList.contains(soc) && !RemoteConfig.disableHardwareVp9EncodeSocList.contains(model)
+    videoConfig.enableHardwareVp9Decode = !RemoteConfig.disableHardwareVp9DecodeSocList.contains(soc) && !RemoteConfig.disableHardwareVp9DecodeSocList.contains(model)
+    videoConfig.enableSoftwareVp9Encode = RemoteConfig.enableSoftwareVp9EncodeSoCList.contains(soc) || RemoteConfig.enableSoftwareVp9EncodeSoCList.contains(model)
+    videoConfig.enableSoftwareVp9Decode = RemoteConfig.enableSoftwareVp9Decode || RemoteConfig.enableSoftwareVp9DecodeSoCList.contains(soc) || RemoteConfig.enableSoftwareVp9DecodeSoCList.contains(model)
+
     return videoConfig
   }
 

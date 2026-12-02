@@ -2,6 +2,9 @@
 
 All notable changes to **SecureSignal** (built on **Signal-Android 8.36.1**):
 
+## v8.36.1 (Build 178019)
+- Fixed video-to-voice call transition flashing **"Reconnecting"** when turning off your camera mid-call: moved Camera2 start/stop/dispose onto a dedicated background executor so it never blocks RingRTC's call event thread, restored Signal's SoC-safe VP9 hardware codec denylist, and added a 2.5s grace window for transient reconnect events.
+
 ## v8.36.1 (Build 178018)
 - Fixed Samsung One UI (Note10 / S24) tap-to-install by launching Android's native `ACTION_VIEW` FileProvider installer directly on Samsung & sideloaded installs.
 - Restored original Signal **Debug log** viewer & submit screen in **Settings → Help** alongside the quick local **Debug Report**.

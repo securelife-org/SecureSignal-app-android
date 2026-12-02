@@ -19,6 +19,7 @@ import org.signal.core.util.Util;
 import org.signal.core.util.concurrent.KeyedSerialMonoLifoExecutor;
 import org.signal.core.util.concurrent.SignalExecutors;
 import org.signal.core.util.eventbus.EventBus;
+import org.signal.core.util.ThreadUtil;
 import org.signal.core.util.logging.Log;
 import org.signal.libsignal.protocol.NoSessionException;
 import org.signal.libsignal.zkgroup.GenericServerPublicParams;
@@ -146,8 +147,12 @@ public final class SignalCallManager implements CallManager.Observer, GroupCall.
 
   private WebRtcServiceState            serviceState;
   private RxStore<WebRtcEphemeralState> ephemeralStateStore;
+  private static final long             RECONNECTING_DEBOUNCE_MS = 2500L;
+
   private final RxStore<CallNetworkStats> networkStatsStore;
   private boolean                       needsToSetSelfUuid = true;
+  private long                          reconnectGeneration = 0L;
+  @Nullable private Runnable            pendingReconnectRunnable = null;
   private RelaunchListener              pipRelaunchListener;
 
   private RxStore<Map<RecipientId, CallLinkPeekInfo>> linkPeekInfoStore;
@@ -229,6 +234,7 @@ public final class SignalCallManager implements CallManager.Observer, GroupCall.
         if (serviceState.getCallInfoState().getCallState() != WebRtcViewModel.State.IDLE) {
           postStateUpdate(serviceState);
         } else if (previous.getCallInfoState().getCallState() != WebRtcViewModel.State.IDLE) {
+          cancelPendingReconnect();
           EventBus.getDefault().removeStickyEvent(WebRtcViewModel.class);
           networkStatsStore.update(ignored -> new CallNetworkStats());
         }
@@ -743,6 +749,14 @@ public final class SignalCallManager implements CallManager.Observer, GroupCall.
     });
   }
 
+  private void cancelPendingReconnect() {
+    reconnectGeneration++;
+    if (pendingReconnectRunnable != null) {
+      ThreadUtil.cancelRunnableOnMain(pendingReconnectRunnable);
+      pendingReconnectRunnable = null;
+    }
+  }
+
   @Override
   public void onCallEvent(@Nullable Remote remote, @NonNull CallManager.CallEvent event) {
     if (callManager == null) {
@@ -773,11 +787,33 @@ public final class SignalCallManager implements CallManager.Observer, GroupCall.
           return p.handleLocalRinging(s, remotePeer);
         case REMOTE_RINGING:
           return p.handleRemoteRinging(s, remotePeer);
-        case RECONNECTING:
+        case RECONNECTING: {
+          cancelPendingReconnect();
+          final long   scheduledGen = reconnectGeneration;
+          final CallId targetCallId = remotePeer.getCallId();
+          pendingReconnectRunnable = () -> process((current, processor) -> {
+            RemotePeer activePeer = current.getCallInfoState().getActivePeer();
+            if (scheduledGen == reconnectGeneration &&
+                activePeer != null &&
+                activePeer.getCallId().equals(targetCallId) &&
+                current.getCallInfoState().getCallState() == WebRtcViewModel.State.CALL_CONNECTED)
+            {
+              return processor.handleCallReconnect(current, CallManager.CallEvent.RECONNECTING);
+            }
+            return current;
+          });
+          ThreadUtil.runOnMainDelayed(pendingReconnectRunnable, RECONNECTING_DEBOUNCE_MS);
+          return s;
+        }
         case RECONNECTED:
-          return p.handleCallReconnect(s, event);
+          cancelPendingReconnect();
+          if (s.getCallInfoState().getCallState() == WebRtcViewModel.State.CALL_RECONNECTING) {
+            return p.handleCallReconnect(s, event);
+          }
+          return s;
         case LOCAL_CONNECTED:
         case REMOTE_CONNECTED:
+          cancelPendingReconnect();
           return p.handleCallConnected(s, remotePeer);
         case REMOTE_AUDIO_ENABLE:
           return p.handleRemoteAudioEnable(s, true);

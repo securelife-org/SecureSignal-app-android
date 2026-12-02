@@ -25,6 +25,8 @@ import org.webrtc.VideoFrame;
 import org.webrtc.VideoSink;
 
 import java.util.LinkedList;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -51,10 +53,12 @@ public class Camera implements CameraControl, CameraVideoCapturer.CameraSwitchHa
   @NonNull  private final EglBaseWrapper            eglBase;
             private final int                       cameraCount;
   @NonNull  private       CameraState.Direction     activeDirection;
-            private       boolean                   enabled;
-            private       boolean                   isInitialized;
-            private       boolean                   capturing;
-            private       boolean                   paused;
+  @NonNull  private final ExecutorService           cameraExecutor = Executors.newSingleThreadExecutor(r -> new Thread(r, "Signal-CameraControl"));
+            private volatile boolean                enabled;
+            private volatile boolean                isInitialized;
+            private volatile boolean                capturing;
+            private volatile boolean                paused;
+            private volatile boolean                disposed;
             private       int                       orientation;
   @Nullable private volatile VideoSink              vanitySink;
 
@@ -165,30 +169,30 @@ public class Camera implements CameraControl, CameraVideoCapturer.CameraSwitchHa
     this.enabled = enabled;
     this.paused  = false;
 
-    if (capturer == null || !isInitialized) {
+    if (capturer == null || !isInitialized || disposed) {
       return;
     }
 
     if (enabled) {
-      startCapture();
+      cameraExecutor.execute(this::startCapture);
     } else {
-      stopCapture();
+      cameraExecutor.execute(this::stopCapture);
     }
   }
 
   public void pauseCapture() {
     Log.i(TAG, "pauseCapture()");
-    if (capturer != null && (capturing || !paused)) {
+    if (capturer != null && !disposed && (capturing || !paused)) {
       paused = true;
-      stopCapture();
+      cameraExecutor.execute(this::stopCapture);
     }
   }
 
   public void resumeCapture() {
     Log.i(TAG, "resumeCapture(): paused=" + paused + ", initialized=" + isInitialized + ", enabled=" + enabled + ", capturing=" + capturing);
     paused = false;
-    if (capturer != null && isInitialized && enabled && !capturing) {
-      startCapture();
+    if (capturer != null && !disposed && isInitialized && enabled && !capturing) {
+      cameraExecutor.execute(this::startCapture);
     }
   }
 
@@ -222,11 +226,19 @@ public class Camera implements CameraControl, CameraVideoCapturer.CameraSwitchHa
   }
 
   public void dispose() {
+    disposed      = true;
+    isInitialized = false;
+    capturing     = false;
     if (capturer != null) {
-      capturer.dispose();
-      isInitialized = false;
-      capturing     = false;
+      cameraExecutor.execute(() -> {
+        try {
+          capturer.dispose();
+        } catch (Exception e) {
+          Log.w(TAG, "Error disposing camera capturer", e);
+        }
+      });
     }
+    cameraExecutor.shutdown();
   }
 
   int getCount() {
@@ -246,6 +258,9 @@ public class Camera implements CameraControl, CameraVideoCapturer.CameraSwitchHa
   }
 
   private void startCapture() {
+    if (disposed || !isInitialized || !enabled || paused || capturing || capturer == null) {
+      return;
+    }
     Log.i(TAG, "startCapture()");
     try {
       int minimumCaptureFps = RingRtcDynamicConfiguration.getMinimumCaptureFps();
@@ -261,11 +276,12 @@ public class Camera implements CameraControl, CameraVideoCapturer.CameraSwitchHa
   }
 
   private void stopCapture() {
+    if (disposed || (enabled && !paused) || capturer == null) {
+      return;
+    }
     Log.i(TAG, "stopCapture()");
     try {
-      if (capturer != null) {
-        capturer.stopCapture();
-      }
+      capturer.stopCapture();
     } catch (InterruptedException e) {
       Log.w(TAG, "Interrupted stopping capture", e);
     } catch (Exception e) {

@@ -1,0 +1,1 @@
+- Fixed video-to-voice call transition showing "Reconnecting" when shutting off camera mid-call: moved Camera2 start/stop/dispose off the WebRTC signaling thread onto a dedicated serialized camera executor (Telegram VoIP pattern), restored Signal's SoC-safe VP9 hardware codec denylist, and added a 2.5s reconnect grace window for transient media transitions.
