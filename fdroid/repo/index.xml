@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<fdroid>
+	<repo icon="icon.png" name="SecureSignal Official Repo" pubkey="3082053130820319a00302010202085f6e4e9f87e4752f300d06092a864886f70d01010c05003046310b300906035504061302555331133011060355040a130a5365637572654c69666531223020060355040313195365637572655369676e616c20462d44726f6964205265706f3020170d3236313230313130303630335a180f32303534303431383130303630335a3046310b300906035504061302555331133011060355040a130a5365637572654c69666531223020060355040313195365637572655369676e616c20462d44726f6964205265706f30820222300d06092a864886f70d01010105000382020f003082020a0282020100ed6ce3577164faec11c2ee718201793b0a7be8d85e90c2e4cbd44c3bc2d8f30edf8d8833853fbc111b47043e288d52703bcf4ffdae139e9d0e8c5ff1dc025aefa25053652a28eeca1c2e3d873c849d7710d2f7a1fc2c4455468821a4c402448e1363923a5575a5b43bbe8237b4f79c7078d6a9e97de8f5e0369a3ea6da7c62a99b91ea21545de41cf4c593ad23fa22310b877beb6c8370ce47885808221efe23e61644a9343814bee2bcfd5a929cb368ad44f55aa344f39dd64607da6dafdb2940728670e698895a673cc0fc414df039ab22542654ca23eb586a083fc205f4bd6fb6ae5dc349556be21a9e9ca35beb92dba3bad4357611e0f1cd1583f669f73232d9c9ef352d4a734ee0c4f6feeae154552f35a737873d756756a18b701b09591dc3077b8bdecab22fc358cc9357bd27d68f0b3753048cfe41bbb7b5a6c1621616eab42edecbd386d19cbeb1418db2efa84dab466acef94591a1a50a71ba584646a2c43132d6181a9847a1053127d33d43f3723b289b1962f8cb6c0f1995f858b1631e666f1c1243f3feefb50a4ee44fbbd0db793b39a633b415d03705a1ea2019c60fa2887481ead1c49525c9255a006afbd47eb8c595e686ee067facd4d098c83e515b2f38285f6b8cc94dad21892136749094eadbaaceddc756faf74fd6c33e0cf014b5e766863b8a5ea764f5d23b169293343e1f0254ae3ba191e5fae19d0203010001a321301f301d0603551d0e04160414f22e3d142ed82597fa4578faec0306ff13547b7c300d06092a864886f70d01010c050003820201002bbae18861cbdfad996cdeac8f319268dccc75eddcb6b7ba1970a552c3cae733ec6de3c9432307b0c2d734d3cafddf4467ebb2c060764be7f3fe00b9f33e38faea57dff1ffaa3f39b84ad399bf360cc23829f013ff4091f53f972d5af5d0bd8c603c8cfd533c404449a43e3fc3d68ce9c81e05c5e605c8a5eb3c2cc184a42e98ca48e9fa6efcbc93409561762bc3a7d8d6e39d72011ae3a6de98f74302cb5731aab26bddb393f0e37dfa6509d1b64ad988a83f848a6c51992d263c20d06e7d13891cb617e6a29895d1aafb9a04ce6a77f09c04097d9334614109da8ea4edfeae9e696ba5f7d0f9822472d2c3577740433318ae1c223b45ac5cd8e22f94fecd9ef2a0e23b7fd3758cf6b6df01d82484acade0ce41d0e691a5145124e810ef7f4c6e3d838818e202edc36cfb6c789a9394f7b697a14d2ccb3e314b0b09ff44b9a6cdf973de36e93d5df1eb4ea23e32d9f95f0b94c77b8e7a28f638867042915ca036daf2939f93e8e604ecb85065acb806ee7d479815269c0ea805a507cd05d9eb89f979c09c9f2bbc648ebc4be08f733f51a5149a6b1ead2907fb2cb812dcdd036af69606edac724d5b691e70012ab9f6744fa083c48979629cc4a8577483e60f5c889e56e7ad040b77125d63a89571ebc30d0ca8ae982f7227c03fb6c5de9452df30d935f0eb0683340ce93dd476eb36c3fecb4d255cd0bbe43c561d70af88e4" timestamp="1796642595" url="https://securelife-org.github.io/SecureSignal-app-android/fdroid/repo" version="20002">
+		<description>Official F-Droid repository for SecureSignal — a hardened, de-bloated, multi-theme privacy fork of Signal for Android with Burn-After-Reading, 100% on-device translation, Hidden Chats, and Duress Wipe.</description>
+	</repo>
+	<application id="org.thoughtcrime.securesms.securesignal">
+		<id>org.thoughtcrime.securesms.securesignal</id>
+		<added>2026-12-07</added>
+		<lastupdated>2026-12-07</lastupdated>
+		<name>SecureSignal</name>
+		<summary>Hardened, de-bloated privacy fork of Signal for Android</summary>
+		<desc>SecureSignal is a hardened, privacy-first, multi-theme fork of Signal-Android
+that remains 100% compatible with official Signal servers.
+
+Highlights:
+* Native Burn-After-Reading (10s / 30s / 60s) via long-press Send
+* 100% On-Device Message Translation (offline, zero cloud APIs)
+* Biometric-locked Hidden Chats &amp; hardened Duress Wipe
+* 9 full-palette themes (including OLED Pitch Black) &amp; iOS-inspired UI
+* Interactive In-Call PiP Controls (Mute, Speaker, Hang Up)
+* Strict 12-hour disappearing timers &amp; zero telemetry bloat
+</desc>
+		<license>GPL-3.0-only</license>
+		<categories>Internet,Security</categories>
+		<category>Internet</category>
+		<web>https://securelife-org.github.io/SecureSignal-app-android/</web>
+		<source>https://github.com/securelife-org/SecureSignal-app-android</source>
+		<tracker>https://github.com/securelife-org/SecureSignal-app-android/issues</tracker>
+		<changelog>https://github.com/securelife-org/SecureSignal-app-android/blob/main/CHANGELOG.md</changelog>
+		<author>SecureLife</author>
+		<marketversion></marketversion>
+		<marketvercode>178022</marketvercode>
+		<package>
+			<version>8.36.1</version>
+			<versioncode>178022</versioncode>
+			<apkname>SecureSignal-8.36.1-178022-arm64-v8a.apk</apkname>
+			<hash type="sha256">082ca8a8134fc6c17f77870c320c324c9a593e285b3065dd3492df2b8dd7cd27</hash>
+			<size>89125123</size>
+			<sdkver>23</sdkver>
+			<targetSdkVersion>36</targetSdkVersion>
+			<added>2026-12-07</added>
+			<sig>ae395313dff6f48c640d41b26ea1ed4f</sig>
+			<permissions>ACCESS_COARSE_LOCATION,ACCESS_FINE_LOCATION,ACCESS_NETWORK_STATE,ACCESS_NOTIFICATION_POLICY,ACCESS_WIFI_STATE,AUTHENTICATE_ACCOUNTS,BLUETOOTH,BLUETOOTH_CONNECT,BROADCAST_STICKY,CAMERA,CHANGE_NETWORK_STATE,CHANGE_WIFI_STATE,DISABLE_KEYGUARD,FOREGROUND_SERVICE,FOREGROUND_SERVICE_CAMERA,FOREGROUND_SERVICE_CONNECTED_DEVICE,FOREGROUND_SERVICE_DATA_SYNC,FOREGROUND_SERVICE_MEDIA_PLAYBACK,FOREGROUND_SERVICE_MEDIA_PROJECTION,FOREGROUND_SERVICE_MICROPHONE,FOREGROUND_SERVICE_PHONE_CALL,FOREGROUND_SERVICE_REMOTE_MESSAGING,GET_ACCOUNTS,INSTALL_SHORTCUT,INTERNET,MANAGE_OWN_CALLS,MODIFY_AUDIO_SETTINGS,POST_NOTIFICATIONS,RAISED_THREAD_PRIORITY,READ_APP_BADGE,READ_CALL_STATE,READ_CONTACTS,READ_EXTERNAL_STORAGE,READ_MEDIA_IMAGES,READ_MEDIA_VIDEO,READ_MEDIA_VISUAL_USER_SELECTED,READ_PHONE_NUMBERS,READ_PHONE_STATE,READ_PROFILE,READ_SYNC_SETTINGS,RECEIVE_BOOT_COMPLETED,RECORD_AUDIO,REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,REQUEST_INSTALL_PACKAGES,SCHEDULE_EXACT_ALARM,USE_BIOMETRIC,USE_CREDENTIALS,USE_FINGERPRINT,USE_FULL_SCREEN_INTENT,WAKE_LOCK,WRITE_CONTACTS,WRITE_EXTERNAL_STORAGE,WRITE_SYNC_SETTINGS,com.anddoes.launcher.permission.UPDATE_COUNT,com.android.launcher.permission.INSTALL_SHORTCUT,com.google.android.c2dm.permission.RECEIVE,com.htc.launcher.permission.READ_SETTINGS,com.htc.launcher.permission.UPDATE_SHORTCUT,com.huawei.android.launcher.permission.CHANGE_BADGE,com.huawei.android.launcher.permission.READ_SETTINGS,com.huawei.android.launcher.permission.WRITE_SETTINGS,com.majeur.launcher.permission.UPDATE_BADGE,com.oppo.launcher.permission.READ_SETTINGS,com.oppo.launcher.permission.WRITE_SETTINGS,com.sec.android.provider.badge.permission.READ,com.sec.android.provider.badge.permission.WRITE,com.sonyericsson.home.permission.BROADCAST_BADGE,com.sonymobile.home.permission.PROVIDER_INSERT_BADGE,me.everything.badger.permission.BADGE_COUNT_READ,me.everything.badger.permission.BADGE_COUNT_WRITE,org.thoughtcrime.securesms.securesignal.ACCESS_SECRETS,org.thoughtcrime.securesms.securesignal.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION</permissions>
+			<uses-permission maxSdkVersion="32" name="android.permission.READ_EXTERNAL_STORAGE"/>
+			<uses-permission maxSdkVersion="28" name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+			<nativecode>arm64-v8a</nativecode>
+		</package>
+	</application>
+</fdroid>

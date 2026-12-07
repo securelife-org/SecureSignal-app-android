@@ -1,0 +1,34 @@
+{
+  "antiFeatures": {},
+  "apksigner": "/home/azeddine/Android/Sdk/build-tools/37.0.0/apksigner",
+  "archivePolicy0": [],
+  "commandLine": [
+    "/home/azeddine/.local/share/fdroid-venv/bin/fdroid update",
+    "--pretty"
+  ],
+  "disabled": [],
+  "endTimestamp": 1796642597456,
+  "failedBuilds": {},
+  "jarsigner": "/usr/lib/jvm/java-21-openjdk/bin/jarsigner",
+  "keytool": "/usr/lib/jvm/java-21-openjdk/bin/keytool",
+  "needsUpdate": [
+    "org.thoughtcrime.securesms.securesignal"
+  ],
+  "noPackages": [
+    "org.thoughtcrime.securesms.securesignal"
+  ],
+  "noUpdateCheck": [
+    "org.thoughtcrime.securesms.securesignal"
+  ],
+  "stages": {
+    "delete_disabled_builds": 1796642594664,
+    "index.make repo": 1796642595718,
+    "prepare_apps repo": 1796642595717,
+    "process_apks": 1796642594664,
+    "read_added_date_from_all_apks": 1796642595717,
+    "remove_apks": 1796642595716,
+    "scan_repo_files": 1796642595716
+  },
+  "startTimestamp": 1796638994000,
+  "subcommand": "update"
+}
