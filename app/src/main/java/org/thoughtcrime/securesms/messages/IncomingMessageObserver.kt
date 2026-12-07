@@ -252,6 +252,7 @@ class IncomingMessageObserver(
   private fun onAppForegrounded() {
     appState.updateAndGet { it.copy(isForeground = true) }
     ClockSkewDetector.recheck()
+    ensureForegroundServiceStarted()
     BackgroundService.start(context)
     notifyConnectionConditionsChanged()
   }
@@ -755,6 +756,33 @@ class IncomingMessageObserver(
         .setWhen(0)
         .setSmallIcon(R.drawable.ic_signal_background_connection)
         .build()
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+      super.onTaskRemoved(rootIntent)
+      val registered = SignalStore.account.isRegistered && !SignalStore.account.isUnauthorizedReceived
+      if (registered) {
+        Log.i(TAG, "App task swiped away from Recents; scheduling immediate WebSocket service restart.")
+        runCatching {
+          val restartIntent = Intent(applicationContext, org.thoughtcrime.securesms.service.BootReceiver::class.java).apply {
+            action = "org.thoughtcrime.securesms.RESTART"
+          }
+          val pendingIntent = android.app.PendingIntent.getBroadcast(
+            applicationContext,
+            0,
+            restartIntent,
+            android.app.PendingIntent.FLAG_ONE_SHOT or android.app.PendingIntent.FLAG_IMMUTABLE
+          )
+          val alarmManager = applicationContext.getSystemService(android.app.AlarmManager::class.java)
+          alarmManager?.set(
+            android.app.AlarmManager.ELAPSED_REALTIME_WAKEUP,
+            android.os.SystemClock.elapsedRealtime() + 1000L,
+            pendingIntent
+          )
+        }.onFailure { e ->
+          Log.w(TAG, "Failed to schedule service restart after task removal", e)
+        }
+      }
     }
   }
 

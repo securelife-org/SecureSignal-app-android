@@ -215,8 +215,8 @@ object RegistrationRepository {
     AppDependencies.recipientCache.clearSelf()
 
     SignalStore.account.setE164(data.e164)
-    SignalStore.account.fcmToken = data.fcmToken
-    SignalStore.account.fcmEnabled = data.fcmEnabled
+    SignalStore.account.fcmToken = null
+    SignalStore.account.fcmEnabled = false
 
     val now = System.currentTimeMillis()
     saveOwnIdentityKey(selfId, aci, aciProtocolStore, now)

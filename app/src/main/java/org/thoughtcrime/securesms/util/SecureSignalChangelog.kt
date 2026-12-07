@@ -14,6 +14,8 @@ object SecureSignalChangelog {
       appendLine("Custom features built on top of Signal-Android:")
       appendLine()
       appendLine("NEW IN THIS RELEASE")
+      appendLine("• Fixed background call & message notifications when app is exited or idle: permanently disabled broken FCM push mode, enforced 24/7 Doze-safe WebSocket ForegroundService, and added automatic restart on Recents swipe-away")
+      appendLine("• Fixed video-to-voice call transition flashing Reconnecting when shutting off camera mid-call (async camera executor, SoC-safe VP9 config & 2.5s reconnect grace window)")
       appendLine("• Fixed received stickers, emojis/jumbomoji, and :colon: emoji search (restored official Signal EmojiTextView & unblocked sticker/emoji asset downloads)")
       appendLine("• Samsung One UI (Note10 / S24) direct APK installer fix + restored original Signal Debug Log in Settings → Help")
       appendLine("• Local Debug Report generator (Copy / Share diagnostics — zero cloud uploads)")

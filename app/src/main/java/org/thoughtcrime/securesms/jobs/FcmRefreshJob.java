@@ -72,6 +72,16 @@ public class FcmRefreshJob extends BaseJob {
 
   @Override
   public void onRun() throws Exception {
+    if (SignalStore.account().isFcmEnabled()) {
+      Log.i(TAG, "Disabling FCM in SecureSignal and refreshing attributes for WebSocket delivery.");
+      SignalStore.account().setFcmEnabled(false);
+      SignalStore.account().setFcmToken(null);
+      AppDependencies.getJobManager().add(new RefreshAttributesJob());
+      AppDependencies.getIncomingMessageObserver().notifyRegistrationStateChanged();
+    }
+    if (true) {
+      return;
+    }
     if (SignalStore.account().isUnauthorizedReceived()) {
       Log.i(TAG, "No longer authorized. Ignoring.");
       return;

@@ -2,6 +2,9 @@
 
 All notable changes to **SecureSignal** (built on **Signal-Android 8.36.1**):
 
+## v8.36.1 (Build 178021)
+- Fixed missing call and message notifications when the app is exited, swiped from Recents, or idle: permanently disabled broken Play Services FCM mode (`fcmEnabled = false`), refreshed server attributes (`fetchesMessages = true`), enforced 24/7 Doze-safe WebSocket `ForegroundService` (`AlarmSleepTimer`), and added automatic service recovery on Recents swipe-away (`onTaskRemoved`) and package updates.
+
 ## v8.36.1 (Build 178019)
 - Fixed video-to-voice call transition flashing **"Reconnecting"** when turning off your camera mid-call: moved Camera2 start/stop/dispose onto a dedicated background executor so it never blocks RingRTC's call event thread, restored Signal's SoC-safe VP9 hardware codec denylist, and added a 2.5s grace window for transient reconnect events.
 

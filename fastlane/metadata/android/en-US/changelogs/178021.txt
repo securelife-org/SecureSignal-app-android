@@ -1,0 +1,1 @@
+- Fixed missing call & message notifications when the app is exited, swiped from Recents, or idle: disabled broken FCM push mode, refreshed server attributes (fetchesMessages=true), enforced 24/7 Doze-safe WebSocket ForegroundService, and added automatic recovery on Recents swipe-away.
