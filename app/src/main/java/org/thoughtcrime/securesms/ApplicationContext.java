@@ -513,6 +513,7 @@ public class ApplicationContext extends Application implements AppForegroundObse
     }
 
     AppDependencies.getIncomingMessageObserver().notifyRegistrationStateChanged();
+    org.thoughtcrime.securesms.service.WebSocketKeepAliveJobService.schedule(this);
   }
 
   private void initializeExpiringMessageManager() {

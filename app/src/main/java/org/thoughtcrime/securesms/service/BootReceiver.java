@@ -11,7 +11,8 @@ public class BootReceiver extends BroadcastReceiver {
 
   @Override
   public void onReceive(Context context, Intent intent) {
-    AppDependencies.getIncomingMessageObserver();
+    AppDependencies.getIncomingMessageObserver().notifyRegistrationStateChanged();
+    WebSocketKeepAliveJobService.schedule(context);
     AppDependencies.getJobManager().add(new MessageFetchJob());
   }
 }

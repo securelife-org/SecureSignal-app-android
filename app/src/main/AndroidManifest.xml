@@ -1165,6 +1165,12 @@
             android:enabled="true"
             android:exported="false" />
 
+        <service
+            android:name=".service.WebSocketKeepAliveJobService"
+            android:enabled="true"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
 
         <service
             android:name=".components.voice.VoiceNotePlaybackService"

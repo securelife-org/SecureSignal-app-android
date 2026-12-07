@@ -737,6 +737,7 @@ class IncomingMessageObserver(
   class ForegroundService : SafeForegroundService() {
     override val tag: String = TAG
     override val notificationId: Int = NotificationIds.INCOMING_MESSAGE_OBSERVER
+    override val isSticky: Boolean = true
 
     override fun serviceType(intent: Intent): Int {
       return if (android.os.Build.VERSION.SDK_INT >= 34) {
@@ -744,6 +745,11 @@ class IncomingMessageObserver(
       } else {
         0
       }
+    }
+
+    override fun onServiceStartCommandReceived(intent: Intent) {
+      // Ensure IncomingMessageObserver & WebSocket thread are initialized if Android restarted us via START_STICKY
+      AppDependencies.incomingMessageObserver
     }
 
     override fun getForegroundNotification(intent: Intent): Notification {
@@ -762,7 +768,7 @@ class IncomingMessageObserver(
       super.onTaskRemoved(rootIntent)
       val registered = SignalStore.account.isRegistered && !SignalStore.account.isUnauthorizedReceived
       if (registered) {
-        Log.i(TAG, "App task swiped away from Recents; scheduling immediate WebSocket service restart.")
+        Log.i(TAG, "App task swiped away from Recents; scheduling Doze-safe WebSocket service restart.")
         runCatching {
           val restartIntent = Intent(applicationContext, org.thoughtcrime.securesms.service.BootReceiver::class.java).apply {
             action = "org.thoughtcrime.securesms.RESTART"
@@ -771,14 +777,27 @@ class IncomingMessageObserver(
             applicationContext,
             0,
             restartIntent,
-            android.app.PendingIntent.FLAG_ONE_SHOT or android.app.PendingIntent.FLAG_IMMUTABLE
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
           )
           val alarmManager = applicationContext.getSystemService(android.app.AlarmManager::class.java)
-          alarmManager?.set(
-            android.app.AlarmManager.ELAPSED_REALTIME_WAKEUP,
-            android.os.SystemClock.elapsedRealtime() + 1000L,
-            pendingIntent
-          )
+          val triggerAt = android.os.SystemClock.elapsedRealtime() + 1500L
+          if (alarmManager != null) {
+            if (android.os.Build.VERSION.SDK_INT < 31 || alarmManager.canScheduleExactAlarms()) {
+              androidx.core.app.AlarmManagerCompat.setExactAndAllowWhileIdle(
+                alarmManager,
+                android.app.AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                triggerAt,
+                pendingIntent
+              )
+            } else {
+              alarmManager.setAndAllowWhileIdle(
+                android.app.AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                triggerAt,
+                pendingIntent
+              )
+            }
+          }
+          org.thoughtcrime.securesms.service.WebSocketKeepAliveJobService.schedule(applicationContext)
         }.onFailure { e ->
           Log.w(TAG, "Failed to schedule service restart after task removal", e)
         }

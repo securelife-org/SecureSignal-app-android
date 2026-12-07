@@ -185,36 +185,43 @@ abstract class SafeForegroundService : Service() {
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-    checkNotNull(intent) { "Must have an intent!" }
+    val resolvedIntent = if (intent == null && isSticky) {
+      Log.i(tag, "[onStartCommand] Sticky service restarted by OS with null intent; treating as ACTION_START.")
+      stateLock.withLock { states[javaClass] = State.STARTING }
+      Intent(this, javaClass).apply { action = ACTION_START }
+    } else {
+      checkNotNull(intent) { "Must have an intent!" }
+    }
 
-    Log.d(tag, "[onStartCommand] action: ${intent.action}")
+    Log.d(tag, "[onStartCommand] action: ${resolvedIntent.action}")
 
-    if (intent.action == ACTION_TIMEOUT) {
+    if (resolvedIntent.action == ACTION_TIMEOUT) {
       Log.i(TAG, "Time limit for foreground services has been met. Skipping starting a foreground.")
-    } else if (!postForegroundNotification(intent)) {
-      Log.w(tag, "[onStartCommand] Unable to enter the foreground. Stopping service. action: ${intent.action}")
+    } else if (!postForegroundNotification(resolvedIntent)) {
+      Log.w(tag, "[onStartCommand] Unable to enter the foreground. Stopping service. action: ${resolvedIntent.action}")
       stateLock.withLock { states[javaClass] = State.STOPPED }
       stopSelf()
       return START_NOT_STICKY
     }
 
-    when (val action = intent.action) {
+    when (val action = resolvedIntent.action) {
       ACTION_START -> {
-        onServiceStartCommandReceived(intent)
+        onServiceStartCommandReceived(resolvedIntent)
       }
       ACTION_TIMEOUT,
       ACTION_STOP -> {
-        onServiceStopCommandReceived(intent)
+        onServiceStopCommandReceived(resolvedIntent)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
+        return START_NOT_STICKY
       }
       ACTION_UPDATE -> {
-        onServiceUpdateCommandReceived(intent)
+        onServiceUpdateCommandReceived(resolvedIntent)
       }
       else -> Log.w(tag, "Unknown action: $action")
     }
 
-    return START_NOT_STICKY
+    return if (isSticky) START_STICKY else START_NOT_STICKY
   }
 
   /**
@@ -273,6 +280,9 @@ abstract class SafeForegroundService : Service() {
 
   /** Notification ID to use when posting the foreground notification */
   abstract val notificationId: Int
+
+  /** Whether Android should automatically restart this foreground service if the process is reclaimed for memory. */
+  open val isSticky: Boolean = false
 
   /** Special service type to use when calling start service if needed */
   @RequiresApi(30)

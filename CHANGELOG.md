@@ -2,6 +2,13 @@
 
 All notable changes to **SecureSignal** (built on **Signal-Android 8.36.1**):
 
+## v8.36.1 (Build 178022)
+- **Samsung Galaxy S24 Ultra (One UI 6.1/7, Android 14/15) & Multi-Device Hardening:**
+  - Upgraded `IncomingMessageObserver.ForegroundService` to `START_STICKY` with OS restart initialization so Android automatically revives the WebSocket if One UI / ColorOS reclaims RAM.
+  - Added persisted 15-minute `WebSocketKeepAliveJobService` watchdog + Doze-safe `setExactAndAllowWhileIdle` recovery on Recents swipe-away.
+  - Re-enabled Android 14/15 **Full-Screen Incoming Call** (`GRANT_FULL_SCREEN_INTENT`) and **Notifications** permission prompts (keeping all promo/PIN/backup megaphones disabled) so incoming calls wake a locked S24 Ultra screen.
+  - Redesigned the **Unrestricted Battery** banner with a clear 1-tap `Allow` dialog (resetting any previous dismissal of the legacy *"missing Play Services"* banner).
+
 ## v8.36.1 (Build 178021)
 - Fixed missing call and message notifications when the app is exited, swiped from Recents, or idle: permanently disabled broken Play Services FCM mode (`fcmEnabled = false`), refreshed server attributes (`fetchesMessages = true`), enforced 24/7 Doze-safe WebSocket `ForegroundService` (`AlarmSleepTimer`), and added automatic service recovery on Recents swipe-away (`onTaskRemoved`) and package updates.
 

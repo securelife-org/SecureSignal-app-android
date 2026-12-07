@@ -88,10 +88,32 @@ public final class Megaphones {
 
   private Megaphones() {}
 
+  private static final Set<Event> ALLOWED_CRITICAL_EVENTS = SetUtil.newHashSet(
+      Event.NOTIFICATIONS,
+      Event.GRANT_FULL_SCREEN_INTENT,
+      Event.NEW_LINKED_DEVICE
+  );
+
   @WorkerThread
   static @Nullable Megaphone getNextMegaphone(@NonNull Context context, @NonNull Map<Event, MegaphoneRecord> records) {
-    // Megaphones permanently disabled
-    return null;
+    long currentTime = System.currentTimeMillis();
+
+    List<Megaphone> megaphones = buildDisplayOrder(context, records).entrySet().stream()
+                                                                    .filter(e -> ALLOWED_CRITICAL_EVENTS.contains(e.getKey()))
+                                                                    .filter(e -> {
+                                                                      MegaphoneRecord   record   = records.get(e.getKey());
+                                                                      MegaphoneSchedule schedule = e.getValue();
+
+                                                                      return record != null && !record.getFinished() && schedule.shouldDisplay(record.getInteractionCount(), record.getLastInteractionTime(), record.getFirstVisible(), currentTime);
+                                                                    })
+                                                                    .map(Map.Entry::getKey)
+                                                                    .map(records::get)
+                                                                    .filter(Objects::nonNull)
+                                                                    .map(record -> Megaphones.forRecord(context, record))
+                                                                    .filter(Objects::nonNull)
+                                                                    .collect(Collectors.toList());
+
+    return megaphones.isEmpty() ? null : megaphones.get(0);
   }
 
   /**

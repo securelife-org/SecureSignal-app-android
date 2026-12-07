@@ -1,0 +1,1 @@
+- Samsung S24 Ultra (One UI / Android 14-15) & multi-device background hardening: START_STICKY WebSocket ForegroundService, persisted 15-min JobScheduler keepalive watchdog, re-enabled Android 14/15 Full-Screen Incoming Call permission prompt, and 1-tap Unrestricted Battery banner.
