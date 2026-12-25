@@ -49,7 +49,7 @@
     <!-- Title of the card that opens the user\'s Signal Login account and recovery keys -->
     <string name="AccountSettingsFragment__account_and_recovery">Cuenta y recuperación</string>
     <!-- Description of what a Signal Login is, shown below the Signal Login card -->
-    <string name="AccountSettingsFragment__your_signal_login_is_used_to_recover">Tu Signal Login sirve para recuperar y restaurar tu cuenta. Guarda estas claves en un gestor de contraseñas de confianza para mantenerlas seguras.</string>
+    <string name="AccountSettingsFragment__your_signal_login_is_used_to_recover">Tu Signal Login sirve para recuperar y restaurar tu cuenta. Guarda estas claves de forma segura en un gestor de contraseñas de confianza.</string>
     <!-- Section header for the two-factor authentication section of account settings -->
     <string name="AccountSettingsFragment__two_factor_authentication">Autenticación de dos factores</string>
     <!-- Row that opens the menu of second factors the user can add -->
@@ -205,7 +205,7 @@
     <!-- Dialog message shown when the account already has as many authenticator apps as it\'s allowed -->
     <string name="TotpSetupScreen__you_cant_add_more_than_d">No puedes añadir más de %1$d aplicaciones de autenticación. Prueba a eliminar una primero.</string>
     <!-- Dialog message shown when we couldn\'t reach the service to start setting up an authenticator app -->
-    <string name="TotpSetupScreen__couldnt_reach_signal">No se ha podido conectar con Signal. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="TotpSetupScreen__couldnt_reach_signal">No se ha podido establecer la conexión con Signal. Comprueba tu red e inténtalo de nuevo.</string>
     <!-- Header of the third step of authenticator app setup -->
     <string name="TotpSetupScreen__step_3">Paso 3</string>
     <!-- Body of the third step of authenticator app setup -->
@@ -243,7 +243,7 @@
     <!-- Error shown under the code field when the code the user entered was rejected -->
     <string name="TotpCodeEntryScreen__incorrect_code">Código incorrecto. Introduce ahora el código de tu aplicación de autenticación.</string>
     <!-- Error shown under the code field when we couldn\'t reach the service to check the code -->
-    <string name="TotpCodeEntryScreen__couldnt_reach_signal">No se ha podido conectar con Signal. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="TotpCodeEntryScreen__couldnt_reach_signal">No se ha podido establecer la conexión con Signal. Comprueba tu red e inténtalo de nuevo.</string>
 
     <!-- Default name given to an authenticator app the moment it\'s set up, before the user chooses their own name for it -->
     <string name="TotpRepository__authenticator">App de autenticación</string>
@@ -440,8 +440,31 @@
     <string name="preferences_normal">Normal</string>
     <!-- Preference summary for compact navigation bar size -->
     <string name="preferences_compact">Compacto</string>
+
+    <!-- AppearanceSettingsScreen -->
     <!-- Dialog message body explaining that we have to restart the app in order to apply the user\'s new language setting.  -->
     <string name="preferences_language_change_confirmation_message">Signal se reiniciará para aplicar la nueva configuración de idioma.</string>
+    <!-- Dialog message body shown when selecting a language that hasn\'t been downloaded yet, notifying the user that a download will happen and then restart. -->
+    <string name="preferences_language_change_download_confirmation_message">Signal descargará el paquete de idioma y la aplicación se reiniciará para aplicar la nueva configuración de idioma.</string>
+    <!-- Dialog message shown while a language pack is being downloaded after the user picks a language. -->
+    <string name="preferences_language_change_downloading_message">Descargando paquete de idioma…</string>
+    <!-- Dialog message shown when downloading a language pack fails for a reason that trying again may fix. %1$d is Google Play\'s numeric error code, for example -6, shown so the user can report it. -->
+    <string name="preferences_language_change_download_failed_message">No se ha podido descargar el paquete de idioma (error %1$d). Comprueba tu conexión e inténtalo de nuevo.</string>
+    <!-- Dialog message shown when downloading a language pack fails because the device is out of storage. -->
+    <string name="preferences_language_change_download_failed_storage_message">No se ha podido descargar el paquete de idioma. Libera espacio en tu dispositivo y vuelve a intentarlo.</string>
+    <!-- Dialog message shown when a language pack can\'t be downloaded because the Google Play Store or Google Play services app is missing, or Google Play didn\'t install this copy of Signal. Directs the user to download a universal build with full language support from signal.org. "Google Play" is a product name and "signal.org" is a web address; do not translate either. -->
+    <string name="preferences_language_change_download_failed_play_unavailable_message">Google Play no puede descargar paquetes de idioma para esta copia de Signal. Descárgate una APK de signal.org para usar todos los idiomas compatibles.</string>
+    <!-- Dialog message shown when a language pack can\'t be downloaded because the user turned off the Google Play Store app in system settings. "Google Play" is a product name; do not translate it. -->
+    <string name="preferences_language_change_download_failed_play_disabled_message">Los paquetes de idioma se descargan a través de los Servicios de Google Play, que están desactivados en este dispositivo. Actívalos en Ajustes para descargar este idioma.</string>
+    <!-- Dialog message shown when a language pack can\'t be downloaded because the user turned off the Google Play services app in system settings. "Google Play" is a product name; do not translate it. -->
+    <string name="preferences_language_change_download_failed_play_services_disabled_message">Los paquetes de idioma se descargan a través de los Servicios de Google Play, que están desactivados en este dispositivo. Actívalos en Ajustes para descargar este idioma.</string>
+    <!-- Positive button label on the language pack download failure dialog when the Google Play Store or Google Play services app is turned off. Opens that app\'s page in system settings, where it can be turned on. -->
+    <string name="preferences_language_unavailable_open_settings">Abrir ajustes</string>
+    <!-- Positive button label on the language pack download failure dialog. Starts the download again. -->
+    <string name="preferences_language_change_download_retry">Reintentar</string>
+    <!-- Positive button label on the language pack download failure dialog when Google Play cannot download the pack. Opens signal.org/android/apk in a browser. -->
+    <string name="preferences_language_unavailable_visit_website">Ir a la web</string>
+
     <!-- Phone number heading displayed as a screen title -->
     <string name="preferences_app_protection__phone_number">Número de teléfono</string>
     <!-- Section title above two radio buttons for enabling and disabling phone number display -->
@@ -471,7 +494,7 @@
     <string name="arrays__images">Imágenes</string>
     <string name="arrays__audio">Audios</string>
     <string name="arrays__video">Vídeos</string>
-    <string name="arrays__documents">Documentos</string>
+    <string name="arrays__files">Documentos</string>
     <string name="preferences__data_and_storage">Datos y almacenamiento</string>
     <string name="preferences_chats__when_using_mobile_data">Al usar datos móviles</string>
     <string name="preferences_chats__when_using_wifi">Al usar Wi-Fi</string>
@@ -492,6 +515,10 @@
     <!-- Category title for the quality of the media to be sent -->
     <string name="DataAndStorageSettingsFragment__sent_media_quality">Calidad de archivos multimedia enviados</string>
     <string name="DataAndStorageSettingsFragment__sending_high_quality_media_will_use_more_data">Si seleccionas alta calidad, se usarán más datos.</string>
+    <!-- Title of a toggle to autodownload large files -->
+    <string name="DataAndStorageSettingsFragment__autodownload_large_files_title">Descargar documentos grandes automáticamente</string>
+    <!-- Body of a toggle to autodownload large files. Placeholder is the file size like "200 MB" -->
+    <string name="DataAndStorageSettingsFragment__autodownload_large_files_body">Permite la descarga automática de los documentos que superen los %1$s</string>
     <!-- Disclaimer shown under the media auto-download settings. Placeholder is a formatted size like "100 KB". -->
     <string name="DataAndStorageSettingsFragment__voice_messages_and_stickers_under_size_are_always_auto_downloaded">Los mensajes de voz y los stickers (de menos de %1$s) siempre se descargan automáticamente.</string>
     <string name="DataAndStorageSettingsFragment__calls">Llamadas</string>
@@ -501,6 +528,10 @@
     <string name="DataAndStorageSettingsFragment__staying_connected_while_in_the_background_will_likely_result_in_increased_battery_usage">Es probable que mantener la conexión en segundo plano aumente el consumo de batería. En la mayoría de los dispositivos no es necesario habilitar esta opción. Actívala solo si las notificaciones no están funcionando correctamente.</string>
     <!-- Button label that enables the "Stay connected in background" setting from a confirmation dialog -->
     <string name="DataAndStorageSettingsFragment__enable">Activar</string>
+    <!-- Body of a confirmation dialog shown when a user without Google Play Services tries to disable the "Stay connected in background" setting -->
+    <string name="DataAndStorageSettingsFragment__play_services_are_not_available_on_this_device">Los Servicios de Google Play no están disponibles en este dispositivo. Si este ajuste está desactivado, no podrás recibir mensajes mientras la aplicación esté en segundo plano.</string>
+    <!-- Button label that disables the "Stay connected in background" setting from a confirmation dialog -->
+    <string name="DataAndStorageSettingsFragment__continue">Continuar</string>
   <!-- Setting option that can be selected to default media to be sent as high quality by default -->
   <string name="SentMediaQuality__high">Alta</string>
   <!-- Setting option that can be selected to default media to be sent as standard quality by default -->
@@ -662,6 +693,47 @@
     <string name="PrivacySettingsScreen__signal">Signal</string>
     <!-- Link after the incognito keyboard disclaimer that opens a support article -->
     <string name="PrivacySettingsScreen__learn_more">Más información</string>
+    <!-- Section header in privacy settings above the rows for hidden and blocked contacts -->
+    <string name="PrivacySettingsScreen__hidden_and_blocked">Usuarios ocultos y bloqueados</string>
+    <!-- Row label in privacy settings shown when the user has no hidden contacts or no blocked contacts -->
+    <string name="PrivacySettingsScreen__none">Nadie</string>
+    <!-- Row title in privacy settings that opens the list of contacts the user has hidden -->
+    <string name="PrivacySettingsScreen__hidden">Ocultos</string>
+    <!-- Row label in privacy settings showing how many contacts the user has hidden. Placeholder is the count. -->
+    <plurals name="PrivacySettingsScreen__d_hidden_contacts">
+        <item quantity="one">%1$d contacto</item>
+        <item quantity="other">%1$d contactos</item>
+    </plurals>
+
+    <!-- HiddenContactsScreen -->
+    <!-- Title of the screen listing the contacts the user has hidden -->
+    <string name="HiddenContactsScreen__hidden">Ocultos</string>
+    <!-- Explanation at the top of the hidden contacts screen -->
+    <string name="HiddenContactsScreen__hidden_contacts_wont_show_up">Los contactos ocultos no aparecerán en tu lista de contactos ni en tus búsquedas. Si un contacto oculto te envía un mensaje, recibirás una solicitud de mensaje.</string>
+    <!-- Row at the top of the hidden contacts list that lets the user pick another contact to hide -->
+    <string name="HiddenContactsScreen__add_a_contact">Añadir un contacto</string>
+    <!-- Shown in the middle of the hidden contacts screen when the user hasn\'t hidden anyone -->
+    <string name="HiddenContactsScreen__no_hidden_contacts_title">No hay contactos ocultos</string>
+    <!-- Title of the screen where the user picks a contact to hide -->
+    <string name="HiddenContactsScreen__select_contact">Seleccionar contacto</string>
+    <!-- Hint in the search field above the list of contacts the user can pick to hide -->
+    <string name="HiddenContactsScreen__search">Buscar</string>
+    <!-- Dialog title asking whether to hide a contact. Placeholder is the contact\'s name. -->
+    <string name="HiddenContactsScreen__hide_s">¿Ocultar a %1$s?</string>
+    <!-- Dialog body explaining what hiding a contact does -->
+    <string name="HiddenContactsScreen__hide_body">Esta persona no aparecerá en tu lista de contactos ni en tus búsquedas. Si te envía un mensaje en el futuro, recibirás una solicitud de mensaje. Puedes gestionar los usuarios que has ocultado en Ajustes.</string>
+    <!-- Dialog button that hides a contact -->
+    <string name="HiddenContactsScreen__hide">Ocultar</string>
+    <!-- Snackbar shown after hiding a contact. Placeholder is the contact\'s name. -->
+    <string name="HiddenContactsScreen__s_has_been_hidden">Se ha ocultado a %1$s</string>
+    <!-- Dialog title asking whether to unhide a contact. Placeholder is the contact\'s name. -->
+    <string name="HiddenContactsScreen__unhide_s">¿Dejar de ocultar a %1$s?</string>
+    <!-- Dialog body explaining what unhiding a contact does -->
+    <string name="HiddenContactsScreen__this_person_will_appear">Esta persona aparecerá en tu lista de contactos y en tus búsquedas.</string>
+    <!-- Dialog button that unhides a contact -->
+    <string name="HiddenContactsScreen__unhide">Desocultar</string>
+    <!-- Snackbar shown after unhiding a contact. Placeholder is the contact\'s name. -->
+    <string name="HiddenContactsScreen__s_has_been_unhidden">%1$s ha vuelto a ser visible</string>
 
     <!-- AppSettingsScreen -->
     <!-- String alerting user that backup storage limit has been reached -->
@@ -745,7 +817,7 @@
     <!-- Error shown under the code field when the service rejected the code -->
     <string name="TwoFactorVerifyScreen__incorrect_code">Código incorrecto. Introduce ahora el código de tu aplicación de autenticación.</string>
     <!-- Error shown when the service could not be reached -->
-    <string name="TwoFactorVerifyScreen__couldnt_reach_signal">No se ha podido conectar con Signal. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="TwoFactorVerifyScreen__couldnt_reach_signal">No se ha podido establecer la conexión con Signal. Comprueba tu red e inténtalo de nuevo.</string>
     <!-- Dialog shown when verifying with a passkey failed -->
     <string name="TwoFactorVerifyScreen__something_went_wrong_with_your_passkey">Se ha producido un error con tu clave de acceso. Inténtalo de nuevo o elige otro método.</string>
 
@@ -1059,17 +1131,17 @@
 
     <!-- MutedNotificationsScreen -->
     <!-- Description for toggle row to control call settings while muted -->
-    <string name="MutedNotificationsFragment__calls_body">Sonar o mostrar una notificación cuando se inicia una llamada si el chat está silenciado.</string>
+    <string name="MutedNotificationsFragment__calls_body">Sonar o enviarme una notificación cuando se inicia una llamada si el chat está silenciado.</string>
     <!-- Description for toggle row to control call settings while muted -->
-    <string name="MutedNotificationsFragment__calls_body_global">Sonar o mostrar una notificación cuando se inicia una llamada en chats silenciados.</string>
+    <string name="MutedNotificationsFragment__calls_body_global">Sonar o enviarme una notificación cuando se inicia una llamada en chats silenciados.</string>
     <!-- Description for toggle row to control mentions settings while muted -->
-    <string name="MutedNotificationsFragment__mentions_body">Mostrar una notificación cuando te mencionan si el chat está silenciado.</string>
+    <string name="MutedNotificationsFragment__mentions_body">Enviarme una notificación cuando me mencionan si el chat está silenciado.</string>
     <!-- Description for toggle row to control mentions settings while muted -->
-    <string name="MutedNotificationsFragment__mentions_body_global">Mostrar una notificación cuando te mencionan en chats silenciados.</string>
+    <string name="MutedNotificationsFragment__mentions_body_global">Enviarme una notificación cuando me mencionan en chats silenciados.</string>
     <!-- Description for toggle row to control replies settings while muted -->
-    <string name="MutedNotificationsFragment__replies_body">Mostrar una notificación cuando responden a tus mensajes si el chat está silenciado.</string>
+    <string name="MutedNotificationsFragment__replies_body">Enviarme una notificación cuando responden a mis mensajes si el chat está silenciado.</string>
     <!-- Description for toggle row to control replies settings while muted -->
-    <string name="MutedNotificationsFragment__replies_body_global">Mostrar una notificación cuando responden a tus mensajes en chats silenciados.</string>
+    <string name="MutedNotificationsFragment__replies_body_global">Enviarme una notificación cuando responden a mis mensajes en chats silenciados.</string>
     <!-- Header to describe screen that shows while muted settings -->
     <string name="MutedNotificationsFragment__while">En chats silenciados</string>
     <!-- Title for toggle row to control call settings while muted -->
@@ -1091,7 +1163,7 @@
     <!-- Notification preference summary text -->
     <string name="NotificationsSettingsFragment__create_a_profile_to_receive_notifications_only_from_people_and_groups_you_choose">Crea un perfil para recibir notificaciones únicamente de las personas y los grupos que quieras.</string>
     <!-- Notification body to get notified when someone joins Signal -->
-    <string name="NotificationsSettingsFragment__notify_contact">Mostrar una notificación cuando un contacto de tu teléfono se una a Signal.</string>
+    <string name="NotificationsSettingsFragment__notify_contact">Enviarme una notificación cuando un contacto de mi teléfono se una a Signal.</string>
     <!-- Option to reset their notification settings -->
     <string name="NotificationsSettingsFragment__reset">Restablecer ajustes de notificaciones</string>
     <!-- Dialog to reset their notification settings -->
@@ -1156,7 +1228,7 @@
     <!-- Body option in settings to turn on reaction notifications    -->
     <string name="preferences_notifications__notify_reaction">Mostrar notificaciones de las reacciones a tus mensajes.</string>
     <!-- Body option to turn on unread reminders -->
-    <string name="preferences_notifications__notify_unread">Mostrar una notificación de forma ocasional cuando haya mensajes no leídos en chats silenciados.</string>
+    <string name="preferences_notifications__notify_unread">Enviarme una notificación de forma ocasional cuando haya mensajes no leídos en chats silenciados.</string>
     <!-- Option in settings that will provide a shortcut to notification system settings to control the priority of Signal notifications -->
     <string name="preferences_notifications__priority">Prioridad</string>
     <!-- Option in settings to turn on reaction notifications -->
@@ -1177,14 +1249,14 @@
     <!-- AdvancedPrivacySettingsScreen -->
     <string name="preferences__advanced">Ajustes avanzados</string>
     <string name="preferences_advanced__always_relay_calls">Redirigir llamadas siempre</string>
-    <string name="preferences_advanced__relay_all_calls_through_the_signal_server_to_avoid_revealing_your_ip_address">Redirige todas las llamadas a través del servidor de Signal para evitar revelar tu dirección IP. Si activas esta opción, se reducirá la calidad de las llamadas.</string>
+    <string name="preferences_advanced__relay_all_calls_through_the_signal_server_to_avoid_revealing_your_ip_address">Redirige todas las llamadas a través del servidor de Signal para no revelar tu dirección IP. Si activas esta opción, se reducirá la calidad de las llamadas.</string>
     <!-- Heading for the \'censorship circumvention\' section of privacy preferences -->
     <string name="preferences_communication__category_censorship_circumvention">Evitar censura</string>
     <!-- Title of the \'censorship circumvention\' toggle switch -->
     <string name="preferences_communication__censorship_circumvention">Evitar censura</string>
-    <string name="preferences_communication__censorship_circumvention_if_enabled_signal_will_attempt_to_circumvent_censorship">Si activas Evitar censura, Signal intentará enviar mensajes evitando la censura. Activa esta función solo si te encuentras en un país que bloquee Signal.</string>
+    <string name="preferences_communication__censorship_circumvention_if_enabled_signal_will_attempt_to_circumvent_censorship">Si activas esta función, Signal intentará enviar mensajes evitando la censura. Activa esta función solo si te encuentras en un país en el que la app Signal está bloqueada.</string>
     <!-- Summary text for \'censorship circumvention\' toggle. Indicates that we automatically enabled it because we believe you\'re in a censored country -->
-    <string name="preferences_communication__censorship_circumvention_has_been_activated_based_on_your_accounts_phone_number">Evitar censura se ha activado automáticamente en función del número de teléfono de tu cuenta de Signal.</string>
+    <string name="preferences_communication__censorship_circumvention_has_been_activated_based_on_your_accounts_phone_number">La opción Evitar censura se ha activado automáticamente en función del número de teléfono de tu cuenta de Signal.</string>
     <!-- Summary text for \'censorship circumvention\' toggle. Indicates that you disabled it even though we believe you\'re in a censored country -->
     <string name="preferences_communication__censorship_circumvention_you_have_manually_disabled">Has desactivado manualmente la opción Evitar censura.</string>
     <!-- Summary text for \'censorship circumvention\' toggle. Indicates that you cannot use it because you\'re already connected to the Signal service -->
@@ -1194,7 +1266,7 @@
     <string name="preferences_communication__category_sealed_sender">Remitente confidencial</string>
     <string name="AdvancedPrivacySettingsFragment__show_status_icon">Mostrar icono de estado</string>
     <string name="AdvancedPrivacySettingsFragment__show_an_icon">Se muestra un icono en los detalles del mensaje cuando se ha entregado con la función Remitente confidencial.</string>
-    <string name="preferences_communication__sealed_sender_allow_from_anyone">Permitir de cualquiera</string>
+    <string name="preferences_communication__sealed_sender_allow_from_anyone">Permitir mensajes de cualquiera</string>
     <string name="preferences_communication__sealed_sender_allow_from_anyone_description">Activa la función Remitente confidencial para recibir mensajes de personas que no están en tus contactos y con las que no has compartido tu perfil.</string>
     <!-- Preference title for automatic key verification -->
     <string name="preferences_automatic_key_verification">Verificación automática de claves</string>
@@ -1204,7 +1276,7 @@
     <!-- ExpireTimerSettingsScreen -->
     <!-- Title of the screen for choosing a disappearing messages timer -->
     <string name="ExpireTimerSettingsScreen__disappearing_messages">Mensajes temporales</string>
-    <string name="ExpireTimerSettingsFragment__when_enabled_new_messages_sent_and_received_in_new_chats_started_by_you_will_disappear_after_they_have_been_seen">Si activas esta función, los mensajes enviados y recibidos en nuevos chats que tú inicies desaparecerán tras ser vistos.</string>
+    <string name="ExpireTimerSettingsFragment__when_enabled_new_messages_sent_and_received_in_new_chats_started_by_you_will_disappear_after_they_have_been_seen">Si activas esta función, los mensajes enviados y recibidos en los chats nuevos que tú inicies desaparecerán tras ser vistos.</string>
     <string name="ExpireTimerSettingsFragment__when_enabled_new_messages_sent_and_received_in_this_chat_will_disappear_after_they_have_been_seen">Si activas esta función, los mensajes enviados y recibidos en este chat desaparecerán tras ser vistos.</string>
     <string name="ExpireTimerSettingsFragment__off">Desactivado</string>
     <string name="ExpireTimerSettingsFragment__4_weeks">4 semanas</string>
@@ -1229,7 +1301,7 @@
     <!-- Title of toolbar for the advanced pin settings screen -->
     <string name="preferences__advanced_pin_settings_title">Ajustes avanzados del PIN</string>
     <string name="preferences__enable_pin">Activar PIN</string>
-    <string name="preferences__pins_keep_information_stored_with_signal_encrypted_so_only_you_can_access_it">El PIN mantiene la información guardada en Signal cifrada para que solo tú tengas acceso. Tu perfil, ajustes y contactos se restaurarán al reinstalar Signal. No necesitarás el PIN para abrir la aplicación.</string>
+    <string name="preferences__pins_keep_information_stored_with_signal_encrypted_so_only_you_can_access_it">El PIN cifra la información guardada en Signal para que solo tú tengas acceso. Tu perfil, ajustes y contactos se restaurarán al reinstalar Signal. No necesitarás el PIN para abrir la aplicación.</string>
     <string name="preferences__disable_pin">Desactivar PIN</string>
     <string name="preferences__if_you_disable_the_pin_you_will_lose_all_data">Si desactivas el PIN, perderás todos los datos de tu cuenta si vuelves a registrarte en Signal, a menos que hagas una copia de seguridad manual y la restaures. No puedes activar el bloqueo de registro si el PIN está desactivado.</string>
     <string name="ApplicationPreferencesActivity_pins_are_required_for_registration_lock">Se necesita el PIN para el bloqueo de registro. Desactiva primero el bloqueo de registro y después el PIN.</string>
@@ -1244,4 +1316,11 @@
     <string name="AdvancedPinSettingsFragment_rotate_aep_dialog_positive_button">Crear clave</string>
     <string name="ApplicationPreferencesActivity_pin_created">PIN creado.</string>
     <string name="ApplicationPreferencesActivity_pin_disabled">PIN desactivado.</string>
+
+    <!-- Title of a dialog asking whether to throw away unsaved edits before leaving the screen they were made on in settings -->
+    <string name="AppSettingsNavigation__discard_changes">¿Descartar cambios?</string>
+    <!-- Body of a dialog asking whether to throw away unsaved edits before leaving the screen they were made on in settings -->
+    <string name="AppSettingsNavigation__you_will_lose_changes">Perderás los cambios que has hecho.</string>
+    <!-- Button in a dialog that throws away unsaved edits and leaves the screen they were made on in settings -->
+    <string name="AppSettingsNavigation__discard">Descartar</string>
 </resources>

@@ -21,6 +21,7 @@ import org.signal.core.util.AppForegroundObserver
 import org.signal.core.util.SafeForegroundService
 import org.signal.core.util.SleepTimer
 import org.signal.core.util.UptimeSleepTimer
+import org.signal.core.util.UuidUtil
 import org.signal.core.util.concurrent.SignalExecutors
 import org.signal.core.util.logging.Log
 import org.signal.network.config.ProxyConfig
@@ -39,6 +40,7 @@ import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.BackoffUtil
 import org.thoughtcrime.securesms.jobs.PushProcessMessageErrorJob
 import org.thoughtcrime.securesms.jobs.PushProcessMessageJob
+import org.thoughtcrime.securesms.jobs.PushProcessMessageJob.MessageProcessingException
 import org.thoughtcrime.securesms.jobs.RequestGroupV2InfoJob
 import org.thoughtcrime.securesms.keyvalue.SignalStore
 import org.thoughtcrime.securesms.messages.MessageDecryptor.FollowUpOperation
@@ -98,6 +100,8 @@ class IncomingMessageObserver(
 
     private val INSTANCE_COUNT = AtomicInteger(0)
 
+    private val decryptionDrainedListeners: MutableList<Runnable> = CopyOnWriteArrayList()
+
     private val censored: Boolean
       get() = AppDependencies.signalServiceNetworkAccess.isCensored()
 
@@ -112,8 +116,6 @@ class IncomingMessageObserver(
       SafeForegroundService.stop(context, ForegroundService::class.java)
     }
   }
-
-  private val decryptionDrainedListeners: MutableList<Runnable> = CopyOnWriteArrayList()
 
   private val connectionLock = ReentrantLock()
   private val connectionConditionsChanged = connectionLock.newCondition()
@@ -219,7 +221,7 @@ class IncomingMessageObserver(
 
   private fun ensureForegroundServiceStarted() {
     val registered = SignalStore.account.isRegistered && !SignalStore.account.isUnauthorizedReceived
-    if (registered && (!SignalStore.account.fcmEnabled || SignalStore.settings.forceWebsocketMode.isEnabled)) {
+    if (registered && (!SignalStore.account.fcmEnabled || SignalStore.settings.shouldStayConnectedInBackground())) {
       SignalExecutors.UNBOUNDED.execute {
         if (!SafeForegroundService.start(context, ForegroundService::class.java)) {
           Log.w(TAG, "Unable to start foreground service for websocket!")
@@ -274,7 +276,7 @@ class IncomingMessageObserver(
     val fcmEnabled = SignalStore.account.fcmEnabled
     val hasNetwork = internetConnection.isAssumedOnline
     val hasProxy = SignalStore.proxy.isProxyEnabled
-    val forceWebsocket = SignalStore.settings.forceWebsocketMode.isEnabled
+    val stayConnected = SignalStore.settings.shouldStayConnectedInBackground()
     val websocketAlreadyOpen = isConnectionAvailable()
     val clockSkewDetected = ClockSkewDetector.isDetected
     val clockSkew = ClockSkewDetector.skew
@@ -283,14 +285,14 @@ class IncomingMessageObserver(
     val conclusion = registered &&
       !unauthorizedReceived &&
       !clockSkewDetected &&
-      (isForeground || timeIdle < maxBackgroundTime || !fcmEnabled || forceWebsocket) &&
+      (isForeground || timeIdle < maxBackgroundTime || stayConnected) &&
       hasNetwork
 
     val needsConnectionString = if (conclusion) "Needs Connection" else "Does Not Need Connection"
 
     Log.d(
       TAG,
-      "[$needsConnectionString] Network: $hasNetwork, Foreground: $isForeground, Time Since Last Interaction: $lastInteractionString, FCM: $fcmEnabled, WS Open or Keep-alives: $websocketAlreadyOpen, Registered: $registered, Unauthorized: $unauthorizedReceived, Proxy: $hasProxy, Force websocket: $forceWebsocket, Clock skew: $clockSkewDetected ($clockSkew)"
+      "[$needsConnectionString] Network: $hasNetwork, Foreground: $isForeground, Time Since Last Interaction: $lastInteractionString, FCM: $fcmEnabled, WS Open or Keep-alives: $websocketAlreadyOpen, Registered: $registered, Unauthorized: $unauthorizedReceived, Proxy: $hasProxy, Stay connected: $stayConnected, Clock skew: $clockSkewDetected ($clockSkew)"
     )
     return conclusion
   }
@@ -380,7 +382,12 @@ class IncomingMessageObserver(
     SignalLocalMetrics.MessageLatency.onMessageReceived(envelope.serverTimestamp!!, serverDeliveredTimestamp, envelope.urgent!!)
     when (result) {
       is MessageDecryptor.Result.Success -> {
-        val job = PushProcessMessageJob.processOrDefer(messageContentProcessor, result, localReceiveMetric, batchCache)
+        val job = try {
+          PushProcessMessageJob.processOrDefer(messageContentProcessor, result, localReceiveMetric, batchCache)
+        } catch (e: MessageProcessingException) {
+          handleProcessingFailure(result.envelope, e)
+          null
+        }
         isNetworkResetRequired = isNetworkResetRequired(result, bufferedProtocolStore.pni)
         if (job != null) {
           return ProcessingResult(
@@ -434,6 +441,19 @@ class IncomingMessageObserver(
     )
   }
 
+  private fun handleProcessingFailure(envelope: Envelope, e: MessageProcessingException) {
+    val serverGuid = UuidUtil.getStringUUID(envelope.serverGuid, envelope.serverGuidBinary)
+
+    if (serverGuid != null && serverGuid == SignalStore.misc.lastCrashedEnvelopeGuid) {
+      Log.w(TAG, "Envelope $serverGuid previously crashed the app during processing. Dropping it.", e)
+      return
+    }
+
+    Log.w(TAG, "Failed to process envelope $serverGuid. Crashing. It will be dropped if redelivered.")
+    SignalStore.misc.lastCrashedEnvelopeGuid = serverGuid
+    Thread.getDefaultUncaughtExceptionHandler()?.uncaughtException(Thread.currentThread(), e.cause ?: e)
+  }
+
   /**
    * True iff this envelope's PniChangeNumber sync actually changed our PNI within this batch.
    * Comparing the batch-start PNI against the current value makes the check idempotent — a
@@ -485,7 +505,7 @@ class IncomingMessageObserver(
       Log.i(TAG, "Initializing! (${this.hashCode()})")
       uncaughtExceptionHandler = this
 
-      sleepTimer = if (!SignalStore.account.fcmEnabled || SignalStore.settings.forceWebsocketMode.isEnabled) AlarmSleepTimer(context) else UptimeSleepTimer()
+      sleepTimer = if (SignalStore.settings.shouldStayConnectedInBackground()) AlarmSleepTimer(context) else UptimeSleepTimer()
 
       canProcessMessages = !SignalStore.registration.restoreDecisionState.isDecisionPending
     }
@@ -563,8 +583,10 @@ class IncomingMessageObserver(
                   Log.i(TAG, "Decryptions newly-drained.")
                   decryptionDrained = true
 
-                  for (listener in decryptionDrainedListeners.toList()) {
-                    listener.run()
+                  if (!terminated) {
+                    for (listener in decryptionDrainedListeners.toList()) {
+                      listener.run()
+                    }
                   }
                 } else if (!hasMore) {
                   Log.w(TAG, "Got tombstone, but we thought the network was already drained!")
@@ -736,7 +758,7 @@ class IncomingMessageObserver(
    */
   class ForegroundService : SafeForegroundService() {
     override val tag: String = TAG
-    override val notificationId: Int = NotificationIds.INCOMING_MESSAGE_OBSERVER
+    override fun notificationId(intent: Intent): Int = NotificationIds.INCOMING_MESSAGE_OBSERVER
     override val isSticky: Boolean = true
 
     override fun serviceType(intent: Intent): Int {

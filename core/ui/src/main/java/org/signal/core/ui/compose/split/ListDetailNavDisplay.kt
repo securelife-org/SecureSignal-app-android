@@ -8,6 +8,7 @@ package org.signal.core.ui.compose.split
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.movableContentOf
@@ -114,9 +115,13 @@ fun ListDetailNavDisplay(
     listPaneChrome?.let { chrome -> movableContentOf { content: @Composable () -> Unit -> chrome(content) } }
   }
 
-  val listPaneChromeHost = remember(listPaneChrome, movableListPaneChrome) {
+  val movableOwner = remember { ListPaneChromeOwner() }
+  sceneStrategy.listPaneEntry(entries)?.let { movableOwner.contentKey = it.contentKey }
+  val movableOwnerKey = movableOwner.contentKey
+
+  val listPaneChromeHost = remember(listPaneChrome, movableListPaneChrome, movableOwnerKey) {
     if (listPaneChrome != null && movableListPaneChrome != null) {
-      ListPaneChromeHost(chrome = listPaneChrome, movable = movableListPaneChrome)
+      ListPaneChromeHost(chrome = listPaneChrome, movable = movableListPaneChrome, movableOwnerKey = movableOwnerKey)
     } else {
       null
     }
@@ -127,7 +132,7 @@ fun ListDetailNavDisplay(
   val listPaneChromeDecorator = remember {
     NavEntryDecorator<NavKey> { entry ->
       if (entry.isListPane) {
-        ListPaneContent { entry.Content() }
+        ListPaneContent(contentKey = entry.contentKey) { entry.Content() }
       } else {
         entry.Content()
       }
@@ -136,7 +141,21 @@ fun ListDetailNavDisplay(
 
   val detailPaneRootDecorator = remember {
     NavEntryDecorator<NavKey> { entry ->
-      CompositionLocalProvider(LocalIsDetailPaneRoot provides (entry.contentKey == LocalDetailPaneRootContentKey.current)) {
+      val detailContentKeys = LocalDetailPaneContentKeys.current
+      val lastKnownRoot = remember(entry.contentKey) { DetailPaneRootHolder() }
+
+      // An entry leaving the pane is no longer in the stack, and keeps what it was while it is still on screen.
+      val isRoot = if (detailContentKeys == null || entry.contentKey in detailContentKeys) {
+        detailContentKeys?.firstOrNull() == entry.contentKey
+      } else {
+        lastKnownRoot.isRoot
+      }
+
+      SideEffect {
+        lastKnownRoot.isRoot = isRoot
+      }
+
+      CompositionLocalProvider(LocalIsDetailPaneRoot provides isRoot) {
         entry.Content()
       }
     }
@@ -184,4 +203,12 @@ fun ListDetailNavDisplay(
       modifier = modifier
     )
   }
+}
+
+private class DetailPaneRootHolder {
+  var isRoot: Boolean = false
+}
+
+private class ListPaneChromeOwner {
+  var contentKey: Any? = null
 }

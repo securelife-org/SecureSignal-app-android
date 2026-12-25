@@ -106,7 +106,7 @@ object LocalDebugReportGenerator {
       appendLine("isIgnoringBatteryOptimizations: $ignoringBattery")
       appendLine("isRegistered: ${runCatching { SignalStore.account.isRegistered }.getOrNull()}")
       appendLine("fcmEnabled: ${runCatching { SignalStore.account.fcmEnabled }.getOrNull()}")
-      appendLine("forceWebsocketMode: ${runCatching { SignalStore.settings.forceWebsocketMode.isEnabled }.getOrNull()}")
+      appendLine("forceWebsocketMode: ${runCatching { SignalStore.settings.shouldStayConnectedInBackground() }.getOrNull()}")
       appendLine("universalExpireTimer: ${runCatching { SignalStore.settings.universalExpireTimer }.getOrNull()}s")
       appendLine("preferSystemEmoji: ${runCatching { SignalStore.settings.isPreferSystemEmoji }.getOrNull()}")
       appendLine("emojiSearchHasData: ${runCatching { org.thoughtcrime.securesms.database.SignalDatabase.emojiSearch.hasSearchIndexData() }.getOrNull()}")

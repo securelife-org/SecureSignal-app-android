@@ -20,6 +20,7 @@ import org.thoughtcrime.securesms.events.CallParticipantId;
 import org.thoughtcrime.securesms.events.WebRtcViewModel;
 import org.thoughtcrime.securesms.keyvalue.SignalStore;
 import org.thoughtcrime.securesms.recipients.Recipient;
+import org.signal.core.models.recipients.RecipientId;
 import org.thoughtcrime.securesms.ringrtc.RemotePeer;
 import org.thoughtcrime.securesms.service.webrtc.state.WebRtcServiceState;
 import org.thoughtcrime.securesms.service.webrtc.state.WebRtcServiceStateBuilder;
@@ -70,7 +71,6 @@ public class GroupPreJoinActionProcessor extends GroupActionProcessor {
                                                                                new byte[0],
                                                                                AUDIO_LEVELS_INTERVAL,
                                                                                dredDuration,
-                                                                               RingRtcDynamicConfiguration.getAudioConfig(),
                                                                                RingRtcDynamicConfiguration.getSvcConfig(),
                                                                                webRtcInteractor.getGroupCallObserver());
 
@@ -188,13 +188,19 @@ public class GroupPreJoinActionProcessor extends GroupActionProcessor {
   {
     Log.i(tag, "handleOutgoingCall():");
 
+    RecipientId lobbyRecipientId = currentState.getCallInfoState().getCallRecipient().getId();
+    if (!remotePeer.getId().equals(lobbyRecipientId)) {
+      Log.w(tag, "handleOutgoingCall(): Ignoring request to call " + remotePeer.getId() + " while in the lobby for " + lobbyRecipientId);
+      return currentState;
+    }
+
     GroupCall groupCall = currentState.getCallInfoState().requireGroupCall();
 
     currentState = WebRtcVideoUtil.reinitializeCamera(context, webRtcInteractor.getCameraEventListener(), currentState);
 
     webRtcInteractor.setCallInProgressNotification(TYPE_OUTGOING_RINGING, currentState.getCallInfoState().getCallRecipient(), true);
     webRtcInteractor.updatePhoneState(WebRtcUtil.getInCallPhoneState(context));
-    webRtcInteractor.initializeAudioForCall(true);
+    webRtcInteractor.initializeAudioForCall(false);
 
     try {
       groupCall.setOutgoingVideoSource(currentState.getVideoState().requireLocalSink(), currentState.getVideoState().requireRouter());

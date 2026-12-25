@@ -2,6 +2,13 @@
 
 All notable changes to **SecureSignal** (built on **Signal-Android 8.36.1**):
 
+## v8.39.5 (Build 179702)
+- **Upstream Signal v8.39.5 Upgrade (244 commits from v8.36.1):**
+  - Upgraded `libsignal` (`v0.108.8+`) and `RingRTC` (`v2.77+`) with H.265 codec support, smart flushing, and telecom call glare fixes.
+  - Pulled in upstream fixes for background ConversationList ANRs, `MainActivity` listener leaks, tall/wide sticker previews, and intermediary chat read state.
+  - Reset Signal's 90-day client expiration timer (`canonicalVersionCode = 1797`).
+- **SecureSignal Polish:** Synced in-app `SecureSignalChangelog.kt`, updated `docs/index.html` static fallback, and fixed the F-Droid repository icon.
+
 ## v8.36.1 (Build 178022)
 - **Samsung Galaxy S24 Ultra (One UI 6.1/7, Android 14/15) & Multi-Device Hardening:**
   - Upgraded `IncomingMessageObserver.ForegroundService` to `START_STICKY` with OS restart initialization so Android automatically revives the WebSocket if One UI / ColorOS reclaims RAM.

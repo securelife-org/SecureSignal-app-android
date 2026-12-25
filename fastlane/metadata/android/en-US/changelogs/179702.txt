@@ -1,0 +1,1 @@
+- Upgraded upstream Signal base from v8.36.1 to v8.39.5 (244 commits): libsignal v0.108.8+, RingRTC v2.77+, H.265 codec support, telecom glare fix, background ANR & MainActivity memory leak fixes, and fresh 90-day client lifetime.

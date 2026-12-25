@@ -80,7 +80,6 @@ import org.signal.core.util.eventbus.EventBus;
 import org.signal.core.util.eventbus.RestartableSubscription;
 import org.signal.core.util.eventbus.ThreadMode;
 import org.signal.core.util.logging.Log;
-import org.signal.remoteconfig.RemoteConfig;
 import org.signal.ringrtc.CallLinkRootKey;
 import org.thoughtcrime.securesms.BindableConversationItem;
 import org.thoughtcrime.securesms.R;
@@ -144,6 +143,7 @@ import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.recipients.RecipientForeverObserver;
 import org.thoughtcrime.securesms.revealable.ViewOnceMessageView;
 import org.thoughtcrime.securesms.stickers.StickerUrl;
+import org.thoughtcrime.securesms.util.AttachmentUtil;
 import org.thoughtcrime.securesms.util.DateUtils;
 import org.thoughtcrime.securesms.util.InterceptableLongClickCopyLinkSpan;
 import org.thoughtcrime.securesms.util.LongClickMovementMethod;
@@ -617,7 +617,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
         bodyText.getLastLineWidth() > 0)
     {
       View dateView           = footer.getDateView();
-      int  footerWidth        = footer.getReservedWidth();
+      int  footerWidth        = footer.getMeasuredWidth();
       int  availableWidth     = getAvailableMessageBubbleWidth(bodyText);
       int  collapsedTopMargin = -1 * (dateView.getMeasuredHeight() + ViewUtil.dpToPx(4));
 
@@ -692,7 +692,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
         boolean lineWidthChangedSlightly = Math.abs(currentLineWidth - lastFooterDecisionLineWidth) <= FOOTER_POSITION_THRESHOLD;
 
         if (lineWidthChangedSlightly && lastFooterWasCollapsed) {
-          int currentRequiredSpace = currentLineWidth + TEXT_FOOTER_SPACING + footer.getReservedWidth();
+          int currentRequiredSpace = currentLineWidth + TEXT_FOOTER_SPACING + footer.getMeasuredWidth();
           if (currentRequiredSpace - FOOTER_POSITION_THRESHOLD <= bodyText.getMeasuredWidth()) {
             shouldRevert = false;
           }
@@ -1541,7 +1541,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
       );
       documentViewStub.get().setDocumentClickListener(new ThumbnailClickListener());
       documentViewStub.get().setCancelTransferClickListener(attachmentCancelClickListener);
-      documentViewStub.get().setResendTransferClickListener(new ResendClickListener(messageRecord));
+      documentViewStub.get().setResendTransferClickListener(messageRecord.isOutgoing() ? new ResendClickListener(messageRecord) : downloadClickListener);
       documentViewStub.get().setDownloadClickListener(singleDownloadClickListener);
       documentViewStub.get().setOnLongClickListener(passthroughClickListener);
 
@@ -1957,12 +1957,13 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
                          quote.getId(),
                          Recipient.live(quote.getAuthor()).get(),
                          quote.getDisplayText(),
-                         quote.isOriginalMissing(),
+                         quote.getMissingState(),
                          quote.getAttachment(),
                          isStoryReaction(current) ? current.getBody() : null,
                          quote.getQuoteType(),
                          false,
-                         conversationMessage.getQuoteMemberLabel());
+                         conversationMessage.getQuoteMemberLabel(),
+                         quote.getGroupRecipientId() != null ? Recipient.live(quote.getGroupRecipientId()).get() : null);
 
       quoteView.setWallpaperEnabled(hasWallpaper);
       quoteView.setVisibility(View.VISIBLE);
@@ -2921,9 +2922,23 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
         Log.w(TAG, "Ignoring MMS download.");
       } else {
         Log.i(TAG, "Scheduling push attachment downloads for " + slides.size() + " items");
+        boolean showFirstLargeFileDownload = false;
+        boolean hasSeenLargeFileDownload   = SignalStore.uiHints().getHasSeenAutoDownloadLargeFileSheet();
 
         for (Slide slide : slides) {
-          AttachmentDownloadJob.downloadAttachmentIfNeeded((DatabaseAttachment) slide.asAttachment());
+          DatabaseAttachment attachment = (DatabaseAttachment) slide.asAttachment();
+          String             jobId      = AttachmentDownloadJob.downloadAttachmentIfNeeded(attachment);
+
+          if (!hasSeenLargeFileDownload) {
+            boolean isQualifyingFile = slide.hasDocument() && jobId != null && (attachment.transferState == AttachmentTable.TRANSFER_PROGRESS_PENDING || attachment.transferState == AttachmentTable.TRANSFER_PROGRESS_FAILED);
+            if (isQualifyingFile && AttachmentUtil.isDocumentAutoDownloadBlockedBySize(getContext(), attachment, messageRecord, conversationRecipient.get())) {
+              showFirstLargeFileDownload = true;
+            }
+          }
+        }
+
+        if (showFirstLargeFileDownload && eventListener != null) {
+          eventListener.onFirstLargeAttachmentDownloadStarted();
         }
       }
     }

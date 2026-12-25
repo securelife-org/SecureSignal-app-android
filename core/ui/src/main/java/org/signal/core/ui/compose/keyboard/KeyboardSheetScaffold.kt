@@ -5,8 +5,10 @@
 
 package org.signal.core.ui.compose.keyboard
 
+import android.os.Build
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -63,23 +65,29 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import org.signal.core.ui.compose.BottomSheets
+import org.signal.core.ui.compose.LEGACY_INSET_SDK
 import org.signal.core.ui.compose.safeDrawingCompat
 import org.signal.core.ui.compose.systemBarsCompat
 import org.signal.core.ui.getWindowSizeClass
@@ -171,15 +179,25 @@ fun KeyboardSheetScaffold(
 
   val activeKey = controller.current?.takeIf { registry.isEnabled(it) }
 
+  // Legacy APIs only deliver the IME target here, measured from the window bottom rather than ours.
+  val isLegacyInsets = Build.VERSION.SDK_INT <= LEGACY_INSET_SDK
+  val view = LocalView.current
+  var windowBottomGapPx by remember { mutableIntStateOf(0) }
+  val imeInsetMissing = { isLegacyInsets && imeInsets.getBottom(density) == 0 }
+  val imeTargetBottomPx = {
+    val gapPx = if (isLegacyInsets) windowBottomGapPx else 0
+    (imeAnimationTarget.getBottom(density) - gapPx).coerceAtLeast(0)
+  }
+
   // The target, so a hide reads as gone the moment it is asked for rather than a whole animation later.
-  val systemKeyboardVisible = imeAnimationTarget.getBottom(density) > 0
+  val systemKeyboardVisible = imeTargetBottomPx() > 0
 
   // Whether the live inset has yet to catch up with the target. Deliberately not imeAnimationSource,
   // which the platform leaves behind whenever an animation ends without a duration to run down, and
   // which would then read as animating until the next keyboard came and went. Derived, so the frames
   // the live inset walks through are not each a recomposition.
   val systemKeyboardAnimating by remember(imeInsets, imeAnimationTarget, density) {
-    derivedStateOf { imeInsets.getBottom(density) != imeAnimationTarget.getBottom(density) }
+    derivedStateOf { !imeInsetMissing() && imeInsets.getBottom(density) != imeAnimationTarget.getBottom(density) }
   }
 
   SideEffect {
@@ -215,7 +233,7 @@ fun KeyboardSheetScaffold(
       return@LaunchedEffect
     }
 
-    snapshotFlow { imeAnimationTarget.getBottom(density) }
+    snapshotFlow { imeTargetBottomPx() }
       .filter { it > minimumHeightPx }
       .distinctUntilChanged()
       .collect {
@@ -369,7 +387,9 @@ fun KeyboardSheetScaffold(
   }
 
   // The one place the sheet is driven from. Keyed on the target, so every change comes through here
-  // in order and a new one cancels its own predecessor rather than queueing behind it.
+  // in order and a new one cancels its own predecessor rather than queueing behind it. A drag can
+  // also take the sheet over mid-settle; that is not this effect's cancellation, so the arrival is
+  // still seen through to the end.
   LaunchedEffect(sheetTarget, activeKey) {
     val key = activeKey
 
@@ -380,6 +400,13 @@ fun KeyboardSheetScaffold(
 
       // A gesture may already have carried it off screen; hold that until the hide completes.
       handingOverFromSystemKeyboard = false
+
+      // An expanded sheet comes down to where the system keyboard is expected first, so the content
+      // above it eases into place rather than dropping there.
+      if (controller.awaitingSystemKeyboard && sheetState.offset < sheetState.anchors.positionOf(SheetAnchor.PartiallyExpanded)) {
+        sheetState.animateTo(SheetAnchor.PartiallyExpanded, SHEET_MOTION)
+      }
+
       sheetState.animateTo(SheetAnchor.Hidden, SHEET_HIDE_MOTION)
       backProgress.snapTo(0f)
       visibleKey = null
@@ -399,11 +426,15 @@ fun KeyboardSheetScaffold(
     }
 
     if (sheetTarget == SheetAnchor.Expanded && sheetState.anchors.hasPositionFor(SheetAnchor.Expanded)) {
-      sheetState.animateTo(SheetAnchor.Expanded, SHEET_MOTION)
+      sheetState.settleUnlessDragged(SheetAnchor.Expanded, SHEET_MOTION)
     } else {
-      sheetState.animateTo(SheetAnchor.PartiallyExpanded, SHEET_MOTION)
+      sheetState.settleUnlessDragged(SheetAnchor.PartiallyExpanded, SHEET_MOTION)
     }
 
+    // Reached whether the settle ran its course or a drag cut it short. Skipping this on a drag
+    // would hold the space flat at keyboard height for as long as the keyboard stayed up, so a sheet
+    // dragged up from under a closing system keyboard would grow over the content instead of
+    // pushing it up, and the host would never hear that its keyboard was shown.
     if (arriving) {
       handingOverFromSystemKeyboard = false
       currentOnAction(KeyboardSheetAction.KeyboardShown(key))
@@ -459,11 +490,14 @@ fun KeyboardSheetScaffold(
     }
   }
 
-  val systemKeyboardTakingOverSpace = activeKey == null &&
-    (controller.awaitingSystemKeyboard || (systemKeyboardVisible && systemKeyboardAnimating))
+  val systemKeyboardTakingOverSpace = activeKey == null && controller.awaitingSystemKeyboard
 
   val claimedBottomPx = {
-    if (systemKeyboardTakingOverSpace || handingOverFromSystemKeyboard) {
+    if (activeKey == null && systemKeyboardVisible && imeInsetMissing()) {
+      imeTargetBottomPx()
+    } else if (systemKeyboardTakingOverSpace) {
+      maxOf(heightPx, visibleSheetHeightPx())
+    } else if (handingOverFromSystemKeyboard) {
       heightPx
     } else if (activeKey != null || visibleKey != null) {
       // Tracks the sheet rather than its resting height, so content rides along with a drag.
@@ -556,6 +590,13 @@ fun KeyboardSheetScaffold(
     modifier = modifier
       .fillMaxSize()
       .onSizeChanged { scaffoldHeightPx = it.height }
+      .then(
+        if (isLegacyInsets) {
+          Modifier.onGloballyPositioned { windowBottomGapPx = (view.rootView.height - it.boundsInWindow().bottom.roundToInt()).coerceAtLeast(0) }
+        } else {
+          Modifier
+        }
+      )
   ) {
     Box(
       modifier = Modifier
@@ -654,6 +695,22 @@ fun KeyboardSheetScaffold(
         }
       }
     }
+  }
+}
+
+/**
+ * Animates to [anchor], returning normally if a drag takes the sheet over part way there.
+ *
+ * A drag and an animation share the sheet's drag mutex at the same priority, so the drag cancels the
+ * animation with a [CancellationException] that would otherwise unwind the caller too, leaving
+ * whatever bookkeeping follows the settle undone. Only that interruption is absorbed: if the calling
+ * coroutine itself has been cancelled, the exception is rethrown.
+ */
+private suspend fun AnchoredDraggableState<SheetAnchor>.settleUnlessDragged(anchor: SheetAnchor, motion: AnimationSpec<Float>) {
+  try {
+    animateTo(anchor, motion)
+  } catch (cancelled: CancellationException) {
+    currentCoroutineContext().ensureActive()
   }
 }
 

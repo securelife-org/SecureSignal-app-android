@@ -72,7 +72,7 @@
     <!-- Clickable text that opens a corresponding URL -->
     <string name="RegistrationActivity_learn_more">اعرف المزيد</string>
     <!-- Dialog message shown when the server rejects the user\'s captcha response during registration -->
-    <string name="PhoneNumberEntryScreen__captcha_not_accepted">Your verification response was not accepted. Please try again, or contact support if the problem continues.</string>
+    <string name="PhoneNumberEntryScreen__captcha_not_accepted">لم يُقبَل جواب التحقُّق الذي أدخلته. يُرجى المحاولة من جديد او التواصل مع فريق الدعم إذا استمرت المشكلة.</string>
     <!-- Dialog button that lets the user contact support after their captcha response was rejected -->
     <string name="PhoneNumberEntryScreen__contact_support">الاتصال بالدعم</string>
     <!-- Subject line of the support email composed when the user\'s captcha response was rejected during registration -->

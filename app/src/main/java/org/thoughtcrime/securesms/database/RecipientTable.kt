@@ -35,14 +35,17 @@ import org.signal.core.util.nullIfEmpty
 import org.signal.core.util.optionalString
 import org.signal.core.util.or
 import org.signal.core.util.readToList
+import org.signal.core.util.readToMap
 import org.signal.core.util.readToSet
 import org.signal.core.util.readToSingleBoolean
 import org.signal.core.util.readToSingleInt
 import org.signal.core.util.readToSingleLong
+import org.signal.core.util.readToSingleLongOrNull
 import org.signal.core.util.readToSingleObject
 import org.signal.core.util.requireBlob
 import org.signal.core.util.requireInt
 import org.signal.core.util.requireLong
+import org.signal.core.util.requireNonNullBlob
 import org.signal.core.util.requireNonNullString
 import org.signal.core.util.requireString
 import org.signal.core.util.toInt
@@ -150,6 +153,8 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     const val BLOCKED = "blocked"
     const val BLOCKED_AT = "blocked_at"
     const val HIDDEN = "hidden"
+    const val HIDDEN_AT = "hidden_at"
+    const val PROFILE_ETAG = "profile_etag"
     const val PROFILE_KEY = "profile_key"
     const val EXPIRING_PROFILE_KEY_CREDENTIAL = "profile_key_credential"
     const val PROFILE_SHARING = "profile_sharing"
@@ -286,7 +291,9 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
         $BLOCKED_AT INTEGER DEFAULT 0,
         $UNREAD_REMINDER INTEGER DEFAULT ${NotificationSetting.SYSTEM_DEFAULT.id},
         $SHARED_GIVEN_NAME TEXT DEFAULT NULL,
-        $SHARED_FAMILY_NAME TEXT DEFAULT NULL
+        $SHARED_FAMILY_NAME TEXT DEFAULT NULL,
+        $HIDDEN_AT INTEGER DEFAULT 0,
+        $PROFILE_ETAG BLOB DEFAULT NULL
       )
       """
 
@@ -311,6 +318,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
       BLOCKED,
       BLOCKED_AT,
       HIDDEN,
+      HIDDEN_AT,
       PROFILE_KEY,
       EXPIRING_PROFILE_KEY_CREDENTIAL,
       PROFILE_SHARING,
@@ -446,7 +454,13 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
       value = Bitmask.update(value, Capabilities.STORAGE_SERVICE_ENCRYPTION_V2, Capabilities.BIT_LENGTH, Recipient.Capability.fromBoolean(capabilities.storageServiceEncryptionV2).serialize().toLong())
       value = Bitmask.update(value, Capabilities.USERNAME_SYNC_MESSAGES, Capabilities.BIT_LENGTH, Recipient.Capability.fromBoolean(capabilities.usernameSyncMessages).serialize().toLong())
       value = Bitmask.update(value, Capabilities.OPTIONAL_PHONE_NUMBER, Capabilities.BIT_LENGTH, Recipient.Capability.fromBoolean(capabilities.optionalPhoneNumber).serialize().toLong())
+      value = Bitmask.update(value, Capabilities.REPLY_PRIVATELY, Capabilities.BIT_LENGTH, Recipient.Capability.fromBoolean(capabilities.replyPrivately).serialize().toLong())
+      value = Bitmask.update(value, Capabilities.ADMIN_REMOVE_AND_DELETE, Capabilities.BIT_LENGTH, Recipient.Capability.fromBoolean(capabilities.adminRemoveAndDelete).serialize().toLong())
       return value
+    }
+
+    fun insertDeletedContactAtCreationTime(db: SQLiteDatabase): Long {
+      return db.insert(TABLE_NAME, null, contentValuesOf(TYPE to RecipientType.DELETED_CONTACT.id, ACI_COLUMN to ACI.DELETED_CONTACT.toString()))
     }
   }
 
@@ -740,6 +754,27 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
       .readToList { RecipientTableCursorUtil.getRecord(context, it) }
   }
 
+  /**
+   * Everyone who is hidden, mapped to when they were hidden. The time is 0 if it's unknown.
+   */
+  fun getHiddenIdsWithTimestamps(): Map<RecipientId, Long> {
+    return readableDatabase
+      .select(ID, HIDDEN_AT)
+      .from(TABLE_NAME)
+      .where("$HIDDEN != ? AND $TYPE = ?", Recipient.HiddenState.NOT_HIDDEN.serialize(), RecipientType.INDIVIDUAL.id)
+      .run()
+      .readToMap { RecipientId.from(it.requireLong(ID)) to it.requireLong(HIDDEN_AT) }
+  }
+
+  fun getHiddenCount(): Int {
+    return readableDatabase
+      .select("COUNT(*)")
+      .from(TABLE_NAME)
+      .where("$HIDDEN != ? AND $TYPE = ?", Recipient.HiddenState.NOT_HIDDEN.serialize(), RecipientType.INDIVIDUAL.id)
+      .run()
+      .readToSingleInt()
+  }
+
   fun readerForBlocked(cursor: Cursor): RecipientReader {
     return RecipientReader(cursor)
   }
@@ -940,6 +975,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
       recipientId = getAndPossiblyMerge(aci = ACI.parseOrNull(insert.proto.aci, insert.proto.aciBinary), pni = PNI.parseOrNull(insert.proto.pni, insert.proto.pniBinary), e164 = insert.proto.e164.nullIfBlank(), pniVerified = insert.proto.pniSignatureVerified)
       resolvePotentialUsernameConflicts(values.getAsString(USERNAME), recipientId)
 
+      values.putNull(PROFILE_ETAG)
       db.update(TABLE_NAME, values, ID_WHERE, SqlUtil.buildArgs(recipientId))
     } else {
       recipientId = RecipientId.from(id)
@@ -974,6 +1010,9 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     val db = writableDatabase
     val identityStore = AppDependencies.protocolStore.aci().identities()
     val values = getValuesForStorageContact(update.new, false)
+    if (StorageSyncHelper.profileFieldsChanged(update)) {
+      values.putNull(PROFILE_ETAG)
+    }
 
     try {
       val updateCount = db.update(TABLE_NAME, values, "$STORAGE_SERVICE_ID = ?", arrayOf(Base64.encodeWithPadding(update.old.id.raw)))
@@ -1666,11 +1705,20 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     }
   }
 
+  /**
+   * Moving to [SealedSenderAccessMode.DISABLED] also clears the profile etag, so the next profile fetch gets the full profile and re-derives the mode.
+   */
   fun setSealedSenderAccessMode(id: RecipientId, sealedSenderAccessMode: SealedSenderAccessMode) {
-    val values = ContentValues(1).apply {
-      put(SEALED_SENDER_MODE, sealedSenderAccessMode.mode)
+    val updated = if (sealedSenderAccessMode == SealedSenderAccessMode.DISABLED) {
+      writableDatabase
+        .update(TABLE_NAME)
+        .values(SEALED_SENDER_MODE to sealedSenderAccessMode.mode, PROFILE_ETAG to null)
+        .where("$ID = ? AND $SEALED_SENDER_MODE IS NOT ?", id, sealedSenderAccessMode.mode)
+        .run() > 0
+    } else {
+      update(id, contentValuesOf(SEALED_SENDER_MODE to sealedSenderAccessMode.mode))
     }
-    if (update(id, values)) {
+    if (updated) {
       AppDependencies.databaseObserver.notifyRecipientChanged(id)
     }
   }
@@ -1856,6 +1904,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
       putNull(EXPIRING_PROFILE_KEY_CREDENTIAL)
       put(SEALED_SENDER_MODE, SealedSenderAccessMode.UNKNOWN.mode)
       put(LAST_PROFILE_FETCH, 0)
+      putNull(PROFILE_ETAG)
     }
 
     val updateQuery = SqlUtil.buildTrueUpdateQuery(selection, args, valuesToCompare)
@@ -1892,7 +1941,8 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
       PROFILE_KEY to null,
       EXPIRING_PROFILE_KEY_CREDENTIAL to null,
       SEALED_SENDER_MODE to SealedSenderAccessMode.UNKNOWN.mode,
-      LAST_PROFILE_FETCH to 0
+      LAST_PROFILE_FETCH to 0,
+      PROFILE_ETAG to null
     )
 
     val updateQuery = SqlUtil.buildTrueUpdateQuery(selection, args, valuesToCompare)
@@ -1918,6 +1968,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
       putNull(EXPIRING_PROFILE_KEY_CREDENTIAL)
       put(SEALED_SENDER_MODE, SealedSenderAccessMode.UNKNOWN.mode)
       put(LAST_PROFILE_FETCH, 0)
+      putNull(PROFILE_ETAG)
     }
 
     if (writableDatabase.update(TABLE_NAME, valuesToSet, selection, args) > 0) {
@@ -2248,17 +2299,18 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
   }
 
   fun markHidden(id: RecipientId, clearProfileKey: Boolean = false, showMessageRequest: Boolean = false) {
-    val contentValues = if (clearProfileKey) {
-      contentValuesOf(
-        HIDDEN to if (showMessageRequest) Recipient.HiddenState.HIDDEN_MESSAGE_REQUEST.serialize() else Recipient.HiddenState.HIDDEN.serialize(),
-        PROFILE_SHARING to 0,
-        PROFILE_KEY to null
-      )
+    val contentValues = contentValuesOf(PROFILE_SHARING to 0)
+
+    if (showMessageRequest) {
+      contentValues.put(HIDDEN, Recipient.HiddenState.HIDDEN_MESSAGE_REQUEST.serialize())
     } else {
-      contentValuesOf(
-        HIDDEN to if (showMessageRequest) Recipient.HiddenState.HIDDEN_MESSAGE_REQUEST.serialize() else Recipient.HiddenState.HIDDEN.serialize(),
-        PROFILE_SHARING to 0
-      )
+      contentValues.put(HIDDEN, Recipient.HiddenState.HIDDEN.serialize())
+      contentValues.put(HIDDEN_AT, System.currentTimeMillis())
+    }
+
+    if (clearProfileKey) {
+      contentValues.putNull(PROFILE_KEY)
+      contentValues.putNull(PROFILE_ETAG)
     }
 
     val updated = writableDatabase.update(TABLE_NAME, contentValues, "$ID_WHERE AND $TYPE = ?", SqlUtil.buildArgs(id, RecipientType.INDIVIDUAL.id)) > 0
@@ -2280,6 +2332,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
 
     if (enabled) {
       contentValues.put(HIDDEN, 0)
+      contentValues.put(HIDDEN_AT, 0)
     }
 
     val profiledUpdated = update(id, contentValues)
@@ -4167,6 +4220,34 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
       .readToList { RecipientId.from(it.requireLong(ID)) }
   }
 
+  /**
+   * The etags of the profiles we last fetched for the given recipients. Recipients without a stored etag are omitted.
+   */
+  fun getProfileEtags(ids: Collection<RecipientId>): Map<RecipientId, ByteArray> {
+    return SqlUtil.buildCollectionQuery(ID, ids, "$PROFILE_ETAG NOT NULL AND")
+      .map { query ->
+        readableDatabase
+          .select(ID, PROFILE_ETAG)
+          .from(TABLE_NAME)
+          .where(query.where, query.whereArgs)
+          .run()
+          .readToMap { RecipientId.from(it.requireLong(ID)) to it.requireNonNullBlob(PROFILE_ETAG) }
+      }
+      .flatMap { it.entries }
+      .associate { it.key to it.value }
+  }
+
+  /**
+   * Stores the etag of the profile we just fetched, as long as the profile key it was fetched with is still current.
+   */
+  fun setProfileEtag(id: RecipientId, profileKey: ProfileKey, etag: ByteArray?) {
+    writableDatabase
+      .update(TABLE_NAME)
+      .values(PROFILE_ETAG to etag)
+      .where("$ID = ? AND $PROFILE_KEY = ?", id.serialize(), Base64.encodeWithPadding(profileKey.serialize()))
+      .run()
+  }
+
   fun markProfilesFetched(ids: Collection<RecipientId>, time: Long) {
     writableDatabase.withinTransaction { db ->
       val values = contentValuesOf(LAST_PROFILE_FETCH to time)
@@ -4292,7 +4373,8 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
 
       val values = contentValuesOf(
         PROFILE_SHARING to 1,
-        HIDDEN to 0
+        HIDDEN to 0,
+        HIDDEN_AT to 0
       )
 
       writableDatabase.update(TABLE_NAME, values, query.where, query.whereArgs)
@@ -4690,6 +4772,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
 
     if (primaryRecord.profileSharing || secondaryRecord.profileSharing) {
       uuidValues.put(HIDDEN, 0)
+      uuidValues.put(HIDDEN_AT, 0)
     }
 
     if (primaryRecord.profileKey != null) {
@@ -4756,6 +4839,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
       put(MUTE_UNTIL, contact.proto.mutedUntilTimestamp)
       put(STORAGE_SERVICE_ID, Base64.encodeWithPadding(contact.id.raw))
       put(HIDDEN, contact.proto.hidden)
+      put(HIDDEN_AT, if (contact.proto.hidden) contact.proto.hiddenAtTimestamp else 0)
       put(PNI_SIGNATURE_VERIFIED, (contact.proto.pniSignatureVerified && contact.proto.signalPni?.isValid == true).toInt())
       put(NICKNAME_GIVEN_NAME, nickname.givenName.nullIfBlank())
       put(NICKNAME_FAMILY_NAME, nickname.familyName.nullIfBlank())
@@ -4825,23 +4909,12 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
    * Blanks out every column for a group's recipient row except [ID], [GROUP_ID], [TYPE], [BLOCKED], [BLOCKED_AT], and [STORAGE_SERVICE_ID].
    */
   fun clearGroupRecipient(recipientId: RecipientId, keepIdentifier: Boolean): Boolean {
-    readableDatabase
-      .select(NOTIFICATION_CHANNEL)
-      .from(TABLE_NAME)
-      .where("$ID = ? AND $NOTIFICATION_CHANNEL IS NOT NULL", recipientId)
-      .run()
-      .use { cursor ->
-        if (cursor.moveToFirst()) {
-          NotificationChannels.getInstance().deleteChannel(cursor.requireString(NOTIFICATION_CHANNEL))
-        } else {
-          null
-        }
-      }
+    deleteNotificationChannel(recipientId)
 
     val cleared = if (keepIdentifier) {
       writableDatabase
         .update(TABLE_NAME)
-        .values(buildClearedGroupRecipientValues())
+        .values(buildCoreClearRecipientValues())
         .where("$ID = ?", recipientId)
         .run()
     } else {
@@ -4861,11 +4934,102 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
   }
 
   /**
-   * The values written when clearing a group recipient while keeping its identifier. Every column must appear here except the
-   * ones intentionally preserved. See [RecipientTableTest] which enforces this.
+   * Blanks out every column of a contact's recipient row except [ID] and [TYPE], leaving a row that nothing can be matched to.
+   */
+  fun clearContactRecipient(recipientId: RecipientId) {
+    deleteNotificationChannel(recipientId)
+
+    val values = buildCoreClearRecipientValues().apply {
+      put(BLOCKED, 0)
+      put(BLOCKED_AT, 0)
+      putNull(STORAGE_SERVICE_ID)
+    }
+
+    writableDatabase
+      .update(TABLE_NAME)
+      .values(values)
+      .where("$ID = ? AND $TYPE = ?", recipientId, RecipientType.INDIVIDUAL.id)
+      .run()
+
+    Log.i(TAG, "Cleared contact recipient data for $recipientId")
+  }
+
+  /**
+   * Whether [recipientId] is a contact that [clearContactRecipient] blanked and that hasn't been removed by [remapToDeletedContact] yet.
+   */
+  fun isClearedContact(recipientId: RecipientId): Boolean {
+    return readableDatabase
+      .exists(TABLE_NAME)
+      .where("$ID = ? AND $TYPE = ? AND $ACI_COLUMN IS NULL AND $PNI_COLUMN IS NULL AND $E164 IS NULL AND $USERNAME IS NULL", recipientId, RecipientType.INDIVIDUAL.id)
+      .run()
+  }
+
+  /**
+   * The single recipient that every deleted contact is remapped to. Created on demand, since a backup restore recreates the table without it.
+   */
+  fun getOrCreateDeletedContactId(): RecipientId {
+    return writableDatabase.withinTransaction { db ->
+      val existing = db
+        .select(ID)
+        .from(TABLE_NAME)
+        .where("$TYPE = ?", RecipientType.DELETED_CONTACT.id)
+        .run()
+        .readToSingleLongOrNull()
+
+      RecipientId.from(existing ?: insertDeletedContactAtCreationTime(db))
+    }
+  }
+
+  /**
+   * Erases what each table holds for [recipientId] via [RecipientIdDatabaseReference.onDeletedRecipient], remaps every remaining reference onto the deleted
+   * contact, and removes [recipientId]'s row, so that it resolves to "Deleted contact" from then on.
+   */
+  fun remapToDeletedContact(recipientId: RecipientId): RecipientId {
+    return writableDatabase.withinTransaction { db ->
+      val deletedContactId = getOrCreateDeletedContactId()
+
+      deleteNotificationChannel(recipientId)
+
+      for (table in recipientIdDatabaseTables) {
+        table.onDeletedRecipient(recipientId)
+      }
+
+      for (table in recipientIdDatabaseTables) {
+        table.remapRecipient(recipientId, deletedContactId)
+      }
+
+      db.delete(TABLE_NAME)
+        .where("$ID = ? AND $TYPE = ?", recipientId, RecipientType.INDIVIDUAL.id)
+        .run()
+
+      RemappedRecords.getInstance().addRecipient(recipientId, deletedContactId)
+      Log.i(TAG, "Remapped $recipientId to the deleted contact $deletedContactId")
+
+      deletedContactId
+    }
+  }
+
+  private fun deleteNotificationChannel(recipientId: RecipientId) {
+    readableDatabase
+      .select(NOTIFICATION_CHANNEL)
+      .from(TABLE_NAME)
+      .where("$ID = ? AND $NOTIFICATION_CHANNEL IS NOT NULL", recipientId)
+      .run()
+      .use { cursor ->
+        if (cursor.moveToFirst()) {
+          NotificationChannels.getInstance().deleteChannel(cursor.requireString(NOTIFICATION_CHANNEL))
+        }
+      }
+  }
+
+  /**
+   * A set of values that will clear the bulk of the data saved for a contact. Based on whether you're clearing a group or individual,
+   * you may have to clear additional values.
+   *
+   * Every column must appear here except the ones intentionally preserved. See [RecipientTableTest] which enforces this.
    */
   @VisibleForTesting
-  fun buildClearedGroupRecipientValues(): ContentValues {
+  fun buildCoreClearRecipientValues(): ContentValues {
     return contentValuesOf(
       E164 to null,
       ACI_COLUMN to null,
@@ -4877,6 +5041,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
       REGISTERED to RegisteredState.UNKNOWN.id,
       UNREGISTERED_TIMESTAMP to 0,
       HIDDEN to 0,
+      HIDDEN_AT to 0,
       PROFILE_KEY to null,
       EXPIRING_PROFILE_KEY_CREDENTIAL to null,
       PROFILE_SHARING to 0,
@@ -4885,6 +5050,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
       PROFILE_JOINED_NAME to null,
       PROFILE_AVATAR to null,
       LAST_PROFILE_FETCH to 0,
+      PROFILE_ETAG to null,
       SYSTEM_GIVEN_NAME to null,
       SYSTEM_FAMILY_NAME to null,
       SYSTEM_JOINED_NAME to null,
@@ -4995,6 +5161,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
         PROFILE_FAMILY_NAME to null,
         PROFILE_JOINED_NAME to null,
         LAST_PROFILE_FETCH to 0,
+        PROFILE_ETAG to null,
         PROFILE_AVATAR to null,
         PROFILE_SHARING to 0
       )
@@ -5054,6 +5221,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     values.apply {
       put(PROFILE_KEY, if (record.profileKey != null) Base64.encodeWithPadding(record.profileKey) else null)
       putNull(EXPIRING_PROFILE_KEY_CREDENTIAL)
+      putNull(PROFILE_ETAG)
       put(PROFILE_AVATAR, record.signalProfileAvatar)
       put(PROFILE_GIVEN_NAME, record.signalProfileName.givenName)
       put(PROFILE_FAMILY_NAME, record.signalProfileName.familyName)
@@ -5442,6 +5610,8 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     const val STORAGE_SERVICE_ENCRYPTION_V2 = 11
     const val USERNAME_SYNC_MESSAGES = 12
     const val OPTIONAL_PHONE_NUMBER = 13
+    const val REPLY_PRIVATELY = 14
+    const val ADMIN_REMOVE_AND_DELETE = 15
 
     // IMPORTANT: We cannot store more than 32 capabilities in the bitmask.
   }
@@ -5509,7 +5679,8 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     GV1(2),
     GV2(3),
     DISTRIBUTION_LIST(4),
-    CALL_LINK(5);
+    CALL_LINK(5),
+    DELETED_CONTACT(6);
 
     companion object {
       fun fromId(id: Int): RecipientType {

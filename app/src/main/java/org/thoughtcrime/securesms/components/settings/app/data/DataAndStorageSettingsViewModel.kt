@@ -74,16 +74,30 @@ class DataAndStorageSettingsViewModel(
       is DataAndStorageSettingsEvent.StayConnectedInBackgroundToggled -> {
         if (event.enabled) {
           _state.update { it.copy(dialog = DataAndStorageSettingsState.Dialog.ConfirmStayConnectedInBackground) }
+        } else if (!_state.value.isPushAvailable) {
+          _state.update { it.copy(dialog = DataAndStorageSettingsState.Dialog.ConfirmDisableStayConnectedWithoutPush) }
         } else {
-          DataAndStorageSettingsRepository.setForceWebsocketModeEnabled(false)
+          DataAndStorageSettingsRepository.setStayConnectedInBackgroundEnabled(false)
           refresh()
         }
+      }
+
+      is DataAndStorageSettingsEvent.AutoDownloadLargeFilesToggled -> {
+        DataAndStorageSettingsRepository.setAutoDownloadLargeFiles(event.enabled)
+        refresh()
       }
 
       DataAndStorageSettingsEvent.StayConnectedInBackgroundConfirmed -> {
         if (_state.value.dialog != DataAndStorageSettingsState.Dialog.ConfirmStayConnectedInBackground) return
         _state.update { it.copy(dialog = DataAndStorageSettingsState.Dialog.None) }
-        DataAndStorageSettingsRepository.setForceWebsocketModeEnabled(true)
+        DataAndStorageSettingsRepository.setStayConnectedInBackgroundEnabled(true)
+        refresh()
+      }
+
+      DataAndStorageSettingsEvent.DisableStayConnectedInBackgroundConfirmed -> {
+        if (_state.value.dialog != DataAndStorageSettingsState.Dialog.ConfirmDisableStayConnectedWithoutPush) return
+        _state.update { it.copy(dialog = DataAndStorageSettingsState.Dialog.None) }
+        DataAndStorageSettingsRepository.setStayConnectedInBackgroundEnabled(false)
         refresh()
       }
 
@@ -98,10 +112,13 @@ class DataAndStorageSettingsViewModel(
       it.copy(
         autoDownload = AutoDownloadNetwork.entries.associateWith { network -> DataAndStorageSettingsRepository.getAutoDownload(network) },
         alwaysAutoDownloadedBytes = DataAndStorageSettingsRepository.getAlwaysAutoDownloadedBytes(),
+        showAutoDownloadLargeFiles = DataAndStorageSettingsRepository.isAutoDownloadLargeFilesAvailable(),
+        autoDownloadLargeFiles = DataAndStorageSettingsRepository.isAutoDownloadLargeFilesEnabled(),
+        autoDownloadLargeFilesBytes = DataAndStorageSettingsRepository.getAutoDownloadLargeFilesBytes(),
         sentMediaQuality = DataAndStorageSettingsRepository.getSentMediaQuality(),
         callDataMode = DataAndStorageSettingsRepository.getCallDataMode(),
-        forceWebsocketMode = DataAndStorageSettingsRepository.isForceWebsocketModeEnabled(),
-        playServicesAvailable = DataAndStorageSettingsRepository.isPlayServicesAvailable(),
+        stayConnectedInBackground = DataAndStorageSettingsRepository.isStayConnectedInBackgroundEnabled(),
+        isPushAvailable = DataAndStorageSettingsRepository.isPushAvailable(),
         isProxyEnabled = DataAndStorageSettingsRepository.isProxyEnabled()
       )
     }

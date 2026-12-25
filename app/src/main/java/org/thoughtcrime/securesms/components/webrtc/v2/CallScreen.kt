@@ -227,6 +227,7 @@ fun CallScreen(
       isHideSelfViewEnabled = hideSelfViewEnabled,
       hasActiveScreenShare = hasActiveScreenShare,
       screenShareFramingMode = screenShareFramingMode,
+      displayLogBookmark = RemoteConfig.internalUser,
       listener = additionalActionsListener,
       triggerAlignedPopupState = additionalActionsPopupState
     )

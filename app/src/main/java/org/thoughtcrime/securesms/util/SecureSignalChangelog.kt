@@ -14,6 +14,8 @@ object SecureSignalChangelog {
       appendLine("Custom features built on top of Signal-Android:")
       appendLine()
       appendLine("NEW IN THIS RELEASE")
+      appendLine("• Upgraded upstream Signal base from v8.36.1 to v8.39.5 (244 commits): libsignal v0.108.8+, RingRTC v2.77+, H.265 codec config, telecom glare fix, background ANR & MainActivity leak fixes, and fresh 90-day client lifetime")
+      appendLine("• S24 Ultra (One UI / Android 14-15) & multi-device background hardening: START_STICKY WebSocket ForegroundService, 15m persisted JobScheduler watchdog, Android 14/15 full-screen call permission prompt & 1-tap Unrestricted Battery banner")
       appendLine("• Fixed background call & message notifications when app is exited or idle: permanently disabled broken FCM push mode, enforced 24/7 Doze-safe WebSocket ForegroundService, and added automatic restart on Recents swipe-away")
       appendLine("• Fixed video-to-voice call transition flashing Reconnecting when shutting off camera mid-call (async camera executor, SoC-safe VP9 config & 2.5s reconnect grace window)")
       appendLine("• Fixed received stickers, emojis/jumbomoji, and :colon: emoji search (restored official Signal EmojiTextView & unblocked sticker/emoji asset downloads)")

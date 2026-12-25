@@ -139,6 +139,7 @@ include(":feature:chat-settings")
 include(":feature:media-keyboard")
 include(":feature:media-viewer")
 include(":feature:media-overview")
+include(":feature:contact-management")
 
 // Demo apps
 include(":demo:paging")
@@ -163,6 +164,7 @@ include(":screener")
 include(":benchmark")
 include(":baseline-profile")
 include(":microbenchmark")
+include(":language-split-tests")
 // App project name
 project(":app").name = "Signal-Android"
 

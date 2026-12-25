@@ -53,7 +53,9 @@ class DataAndStorageSettingsViewModelTest {
   private val autoDownload = mutableMapOf<AutoDownloadNetwork, Set<AutoDownloadMediaType>>()
   private var sentMediaQuality = SentMediaQuality.STANDARD
   private var callDataMode = CallDataMode.HIGH_ALWAYS
-  private var forceWebsocket = false
+  private var stayConnected = false
+  private var pushAvailable = true
+  private var autoDownloadLargeFiles = false
 
   @Before
   fun setUp() {
@@ -65,14 +67,18 @@ class DataAndStorageSettingsViewModelTest {
     every { DataAndStorageSettingsRepository.getAutoDownload(any()) } answers { autoDownload[firstArg()].orEmpty() }
     every { DataAndStorageSettingsRepository.setAutoDownload(any(), any()) } answers { autoDownload[firstArg()] = secondArg() }
     every { DataAndStorageSettingsRepository.getAlwaysAutoDownloadedBytes() } returns 102_400
+    every { DataAndStorageSettingsRepository.getAutoDownloadLargeFilesBytes() } returns 209_715_200
     every { DataAndStorageSettingsRepository.getSentMediaQuality() } answers { sentMediaQuality }
     every { DataAndStorageSettingsRepository.setSentMediaQuality(any()) } answers { sentMediaQuality = firstArg() }
     every { DataAndStorageSettingsRepository.getCallDataMode() } answers { callDataMode }
     every { DataAndStorageSettingsRepository.setCallDataMode(any()) } answers { callDataMode = firstArg() }
-    every { DataAndStorageSettingsRepository.isForceWebsocketModeEnabled() } answers { forceWebsocket }
-    coEvery { DataAndStorageSettingsRepository.setForceWebsocketModeEnabled(any()) } answers { forceWebsocket = firstArg() }
-    every { DataAndStorageSettingsRepository.isPlayServicesAvailable() } returns true
+    every { DataAndStorageSettingsRepository.isStayConnectedInBackgroundEnabled() } answers { stayConnected }
+    coEvery { DataAndStorageSettingsRepository.setStayConnectedInBackgroundEnabled(any()) } answers { stayConnected = firstArg() }
+    every { DataAndStorageSettingsRepository.isPushAvailable() } answers { pushAvailable }
     every { DataAndStorageSettingsRepository.isProxyEnabled() } returns false
+    every { DataAndStorageSettingsRepository.isAutoDownloadLargeFilesAvailable() } returns true
+    every { DataAndStorageSettingsRepository.isAutoDownloadLargeFilesEnabled() } answers { autoDownloadLargeFiles }
+    every { DataAndStorageSettingsRepository.setAutoDownloadLargeFiles(any()) } answers { autoDownloadLargeFiles = firstArg() }
   }
 
   @After
@@ -86,7 +92,8 @@ class DataAndStorageSettingsViewModelTest {
     autoDownload[AutoDownloadNetwork.WIFI] = setOf(AutoDownloadMediaType.IMAGES, AutoDownloadMediaType.VIDEO)
     sentMediaQuality = SentMediaQuality.HIGH
     callDataMode = CallDataMode.LOW_ALWAYS
-    forceWebsocket = true
+    stayConnected = true
+    autoDownloadLargeFiles = true
     every { DataAndStorageSettingsRepository.isProxyEnabled() } returns true
 
     val viewModel = DataAndStorageSettingsViewModel(parentEventEmitter = { navigationEvents += it })
@@ -98,10 +105,13 @@ class DataAndStorageSettingsViewModelTest {
           AutoDownloadNetwork.WIFI to setOf(AutoDownloadMediaType.IMAGES, AutoDownloadMediaType.VIDEO),
           AutoDownloadNetwork.ROAMING to emptySet()
         ),
+        showAutoDownloadLargeFiles = true,
+        autoDownloadLargeFiles = true,
+        autoDownloadLargeFilesBytes = 209_715_200,
         alwaysAutoDownloadedBytes = 102_400,
         sentMediaQuality = SentMediaQuality.HIGH,
         callDataMode = CallDataMode.LOW_ALWAYS,
-        forceWebsocketMode = true,
+        stayConnectedInBackground = true,
         isProxyEnabled = true
       )
     )
@@ -154,6 +164,27 @@ class DataAndStorageSettingsViewModelTest {
   }
 
   @Test
+  fun `turning on auto download large files stores the setting`() = runTest(testDispatcher) {
+    val viewModel = DataAndStorageSettingsViewModel(parentEventEmitter = { navigationEvents += it })
+
+    viewModel.onEvent(DataAndStorageSettingsEvent.AutoDownloadLargeFilesToggled(true))
+
+    verify { DataAndStorageSettingsRepository.setAutoDownloadLargeFiles(true) }
+    assertThat(viewModel.state.value.autoDownloadLargeFiles).isTrue()
+  }
+
+  @Test
+  fun `turning off auto download large files stores the setting`() = runTest(testDispatcher) {
+    autoDownloadLargeFiles = true
+    val viewModel = DataAndStorageSettingsViewModel(parentEventEmitter = { navigationEvents += it })
+
+    viewModel.onEvent(DataAndStorageSettingsEvent.AutoDownloadLargeFilesToggled(false))
+
+    verify { DataAndStorageSettingsRepository.setAutoDownloadLargeFiles(false) }
+    assertThat(viewModel.state.value.autoDownloadLargeFiles).isFalse()
+  }
+
+  @Test
   fun `SentMediaQualitySelected stores the quality`() = runTest(testDispatcher) {
     val viewModel = DataAndStorageSettingsViewModel(parentEventEmitter = { navigationEvents += it })
 
@@ -180,7 +211,7 @@ class DataAndStorageSettingsViewModelTest {
     viewModel.onEvent(DataAndStorageSettingsEvent.StayConnectedInBackgroundToggled(true))
 
     assertThat(viewModel.state.value.dialog).isEqualTo(Dialog.ConfirmStayConnectedInBackground)
-    coVerify(exactly = 0) { DataAndStorageSettingsRepository.setForceWebsocketModeEnabled(any()) }
+    coVerify(exactly = 0) { DataAndStorageSettingsRepository.setStayConnectedInBackgroundEnabled(any()) }
   }
 
   @Test
@@ -190,8 +221,8 @@ class DataAndStorageSettingsViewModelTest {
     viewModel.onEvent(DataAndStorageSettingsEvent.StayConnectedInBackgroundToggled(true))
     viewModel.onEvent(DataAndStorageSettingsEvent.StayConnectedInBackgroundConfirmed)
 
-    coVerify { DataAndStorageSettingsRepository.setForceWebsocketModeEnabled(true) }
-    assertThat(viewModel.state.value.forceWebsocketMode).isTrue()
+    coVerify { DataAndStorageSettingsRepository.setStayConnectedInBackgroundEnabled(true) }
+    assertThat(viewModel.state.value.stayConnectedInBackground).isTrue()
     assertThat(viewModel.state.value.dialog).isEqualTo(Dialog.None)
   }
 
@@ -201,19 +232,54 @@ class DataAndStorageSettingsViewModelTest {
 
     viewModel.onEvent(DataAndStorageSettingsEvent.StayConnectedInBackgroundConfirmed)
 
-    coVerify(exactly = 0) { DataAndStorageSettingsRepository.setForceWebsocketModeEnabled(any()) }
+    coVerify(exactly = 0) { DataAndStorageSettingsRepository.setStayConnectedInBackgroundEnabled(any()) }
   }
 
   @Test
   fun `turning off stay connected in background disables it without asking`() = runTest(testDispatcher) {
-    forceWebsocket = true
+    stayConnected = true
     val viewModel = DataAndStorageSettingsViewModel(parentEventEmitter = { navigationEvents += it })
 
     viewModel.onEvent(DataAndStorageSettingsEvent.StayConnectedInBackgroundToggled(false))
 
-    coVerify { DataAndStorageSettingsRepository.setForceWebsocketModeEnabled(false) }
-    assertThat(viewModel.state.value.forceWebsocketMode).isFalse()
+    coVerify { DataAndStorageSettingsRepository.setStayConnectedInBackgroundEnabled(false) }
+    assertThat(viewModel.state.value.stayConnectedInBackground).isFalse()
     assertThat(viewModel.state.value.dialog).isEqualTo(Dialog.None)
+  }
+
+  @Test
+  fun `turning off stay connected in background without push asks for confirmation first`() = runTest(testDispatcher) {
+    stayConnected = true
+    pushAvailable = false
+    val viewModel = DataAndStorageSettingsViewModel(parentEventEmitter = { navigationEvents += it })
+
+    viewModel.onEvent(DataAndStorageSettingsEvent.StayConnectedInBackgroundToggled(false))
+
+    assertThat(viewModel.state.value.dialog).isEqualTo(Dialog.ConfirmDisableStayConnectedWithoutPush)
+    coVerify(exactly = 0) { DataAndStorageSettingsRepository.setStayConnectedInBackgroundEnabled(any()) }
+  }
+
+  @Test
+  fun `confirming disable without push disables it and closes the dialog`() = runTest(testDispatcher) {
+    stayConnected = true
+    pushAvailable = false
+    val viewModel = DataAndStorageSettingsViewModel(parentEventEmitter = { navigationEvents += it })
+
+    viewModel.onEvent(DataAndStorageSettingsEvent.StayConnectedInBackgroundToggled(false))
+    viewModel.onEvent(DataAndStorageSettingsEvent.DisableStayConnectedInBackgroundConfirmed)
+
+    coVerify { DataAndStorageSettingsRepository.setStayConnectedInBackgroundEnabled(false) }
+    assertThat(viewModel.state.value.stayConnectedInBackground).isFalse()
+    assertThat(viewModel.state.value.dialog).isEqualTo(Dialog.None)
+  }
+
+  @Test
+  fun `DisableStayConnectedInBackgroundConfirmed is ignored without the confirmation dialog`() = runTest(testDispatcher) {
+    val viewModel = DataAndStorageSettingsViewModel(parentEventEmitter = { navigationEvents += it })
+
+    viewModel.onEvent(DataAndStorageSettingsEvent.DisableStayConnectedInBackgroundConfirmed)
+
+    coVerify(exactly = 0) { DataAndStorageSettingsRepository.setStayConnectedInBackgroundEnabled(any()) }
   }
 
   @Test
@@ -224,6 +290,6 @@ class DataAndStorageSettingsViewModelTest {
     viewModel.onEvent(DataAndStorageSettingsEvent.DialogDismissed)
 
     assertThat(viewModel.state.value.dialog).isEqualTo(Dialog.None)
-    coVerify(exactly = 0) { DataAndStorageSettingsRepository.setForceWebsocketModeEnabled(any()) }
+    coVerify(exactly = 0) { DataAndStorageSettingsRepository.setStayConnectedInBackgroundEnabled(any()) }
   }
 }

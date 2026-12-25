@@ -18,6 +18,7 @@ import org.thoughtcrime.securesms.banner.ui.compose.Action
 import org.thoughtcrime.securesms.banner.ui.compose.DefaultBanner
 import org.thoughtcrime.securesms.util.PowerManagerCompat
 import java.util.concurrent.TimeUnit
+import org.signal.core.ui.R as CoreUiR
 
 class DozeBanner(private val context: Context) : Banner<Unit>() {
 
@@ -84,6 +85,9 @@ private fun Banner(contentPadding: PaddingValues, onDismissListener: () -> Unit 
     actions = listOf(
       Action(android.R.string.ok) {
         onOkListener()
+      },
+      Action(CoreUiR.string.Banners__not_now) {
+        onDismissListener()
       }
     ),
     paddingValues = contentPadding

@@ -113,12 +113,13 @@ typealias ListPaneChrome = @Composable (content: @Composable () -> Unit) -> Unit
 
 /**
  * The chrome for the list pane, in two forms. [movable] carries its state from one list to the next, and so can only be
- * placed once: it goes to the list in the scene being navigated to. A different list still on screen in the scene
- * being navigated away from gets its own [chrome] for as long as it animates out.
+ * placed once: it goes to the list in the scene being navigated to. A list animating out keeps it only if it has
+ * [movableOwnerKey], which is the last list to have been navigated to, and otherwise gets its own [chrome].
  */
 internal class ListPaneChromeHost(
   val chrome: ListPaneChrome,
-  val movable: ListPaneChrome
+  val movable: ListPaneChrome,
+  val movableOwnerKey: Any?
 )
 
 internal val LocalListPaneChrome = compositionLocalOf<ListPaneChromeHost?> { null }
@@ -141,9 +142,9 @@ val LocalIsInDetailPane = compositionLocalOf { false }
 val LocalIsDetailPaneRoot = compositionLocalOf { false }
 
 /**
- * The content key of the bottom of the detail stack beside the list, or null outside a split.
+ * The content keys of the detail stack beside the list, bottom first, or null outside a split.
  */
-internal val LocalDetailPaneRootContentKey = compositionLocalOf<Any?> { null }
+internal val LocalDetailPaneContentKeys = compositionLocalOf<List<Any>?> { null }
 
 /**
  * The list pane's content width while both panes are visible: the list's [splitListWidth] less the padding at its start,

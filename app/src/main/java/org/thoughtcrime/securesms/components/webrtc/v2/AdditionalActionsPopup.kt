@@ -57,6 +57,7 @@ data class AdditionalActionsState(
   val isHideSelfViewEnabled: Boolean = false,
   val hasActiveScreenShare: Boolean = false,
   val screenShareFramingMode: SettingsValues.ScreenShareFramingMode = SettingsValues.ScreenShareFramingMode.FIT,
+  val displayLogBookmark: Boolean = false,
   @Stable val listener: AdditionalActionsListener = AdditionalActionsListener.Empty
 )
 
@@ -70,12 +71,14 @@ interface AdditionalActionsListener {
   fun onHideSelfViewToggleClick(enabled: Boolean) = Unit
   fun onScreenShareFramingToggleClick(mode: SettingsValues.ScreenShareFramingMode) = Unit
   fun onCallPreferencesClick() = Unit
+  fun onLogBookmarkClick()
 
   object Empty : AdditionalActionsListener {
     override fun onReactClick(reaction: String) = Unit
     override fun onReactWithAnyClick() = Unit
     override fun onRaiseHandClick(raised: Boolean) = Unit
     override fun onScreenShareClick(sharing: Boolean) = Unit
+    override fun onLogBookmarkClick() = Unit
   }
 }
 
@@ -125,7 +128,9 @@ private fun AdditionalActionsPopupContent(
       hasActiveScreenShare = state.hasActiveScreenShare,
       screenShareFramingMode = state.screenShareFramingMode,
       onScreenShareFramingToggleClick = state.listener::onScreenShareFramingToggleClick,
-      onCallPreferencesClick = state.listener::onCallPreferencesClick
+      onCallPreferencesClick = state.listener::onCallPreferencesClick,
+      displayLogBookmark = state.displayLogBookmark,
+      onLogBookmarkClick = state.listener::onLogBookmarkClick
     )
   }
 }
@@ -183,7 +188,9 @@ private fun CallScreenMenu(
   hasActiveScreenShare: Boolean = false,
   screenShareFramingMode: SettingsValues.ScreenShareFramingMode = SettingsValues.ScreenShareFramingMode.FIT,
   onScreenShareFramingToggleClick: (SettingsValues.ScreenShareFramingMode) -> Unit = {},
-  onCallPreferencesClick: () -> Unit = {}
+  onCallPreferencesClick: () -> Unit = {},
+  displayLogBookmark: Boolean = false,
+  onLogBookmarkClick: () -> Unit = {}
 ) {
   Column(
     modifier = Modifier
@@ -246,6 +253,13 @@ private fun CallScreenMenu(
       title = stringResource(R.string.WebRtcCallView__call_preferences),
       onClick = onCallPreferencesClick
     )
+    if (displayLogBookmark) {
+      CallScreenMenuOption(
+        imageVector = ImageVector.vectorResource(CoreUiR.drawable.symbol_error_circle_24),
+        title = "Log error (internal)",
+        onClick = onLogBookmarkClick
+      )
+    }
   }
 }
 

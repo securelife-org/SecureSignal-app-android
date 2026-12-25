@@ -85,7 +85,7 @@ class DefaultMessageNotifier(context: Application) : MessageNotifier {
   }
 
   override fun clearVisibleThread(conversationId: ConversationId) {
-    visibleThread.compareAndSet(conversationId, null)
+    visibleThread.updateAndGet { if (it == conversationId) null else it }
   }
 
   override fun setVisibleBubbleThread(conversationId: ConversationId?) {
@@ -133,7 +133,7 @@ class DefaultMessageNotifier(context: Application) : MessageNotifier {
 
   @WorkerThread
   override fun updateNotification(context: Context) {
-    updateNotification(context, null, BubbleState.HIDDEN)
+    updateNotification(context, null, BubbleState.HIDDEN, deferNewIncomingNotifications = isLinkedDeviceRecentlyActive())
   }
 
   @WorkerThread
@@ -143,7 +143,7 @@ class DefaultMessageNotifier(context: Application) : MessageNotifier {
       return
     }
 
-    if (System.currentTimeMillis() - SignalStore.misc.lastSyncMessageSeenTimeMs < DESKTOP_ACTIVITY_PERIOD) {
+    if (isLinkedDeviceRecentlyActive()) {
       Log.i(TAG, "Scheduling delayed notification...")
       executor.enqueue(context, conversationId)
     } else {
@@ -186,7 +186,8 @@ class DefaultMessageNotifier(context: Application) : MessageNotifier {
   private fun updateNotification(
     context: Context,
     conversationId: ConversationId?,
-    defaultBubbleState: BubbleState
+    defaultBubbleState: BubbleState,
+    deferNewIncomingNotifications: Boolean = false
   ) {
     NotificationChannels.getInstance().ensureCustomChannelConsistency()
 
@@ -208,7 +209,15 @@ class DefaultMessageNotifier(context: Application) : MessageNotifier {
     val notificationProfile: NotificationProfile? = NotificationProfiles.getActiveProfile(SignalDatabase.notificationProfiles.getProfiles())
 
     Log.internal().i(TAG, "sticky thread: $stickyThreads active profile: ${notificationProfile?.id ?: "none" }")
-    val state: NotificationState = NotificationStateProvider.constructNotificationState(stickyThreads, notificationProfile)
+    val unfilteredState: NotificationState = NotificationStateProvider.constructNotificationState(stickyThreads, notificationProfile)
+    val deferredConversation: ConversationId? = if (deferNewIncomingNotifications && SignalStore.settings.isMessageNotificationsEnabled) unfilteredState.getFirstConversationWithNewIncomingNotification() else null
+    val deferredMessageIds: Set<Long> = if (deferredConversation != null) unfilteredState.getNewIncomingNotificationIds() else emptySet()
+    val state: NotificationState = if (deferredConversation != null) {
+      Log.i(TAG, "Linked device recently active, deferring new incoming notifications")
+      unfilteredState.withoutNewIncomingNotifications()
+    } else {
+      unfilteredState
+    }
 
     if (state.muteFilteredMessages.isNotEmpty()) {
       Log.i(TAG, "Marking ${state.muteFilteredMessages.size} muted messages as notified to skip notification")
@@ -240,6 +249,7 @@ class DefaultMessageNotifier(context: Application) : MessageNotifier {
       NotificationCancellationHelper.cancelAllMessageNotifications(context, stickyThreads.map { it.value.notificationId }.toSet())
       updateBadge(context, 0)
       clearReminderInternal(context)
+      deferredConversation?.let { executor.enqueue(context, it) }
       return
     }
 
@@ -267,10 +277,12 @@ class DefaultMessageNotifier(context: Application) : MessageNotifier {
     ServiceUtil.getNotificationManager(context).cancelOrphanedNotifications(context, state, stickyThreads.map { it.value.notificationId }.toSet())
     updateBadge(context, state.messageCount)
 
-    val messageIds: List<Long> = state.notificationItems.map { it.id }
+    val messageIds: List<Long> = state.notificationItems.map { it.id }.filterNot { it in deferredMessageIds }
     SignalDatabase.messages.setNotifiedTimestamp(System.currentTimeMillis(), messageIds)
 
     Log.i(TAG, "threads: ${state.threadCount} messages: ${state.messageCount}")
+
+    deferredConversation?.let { executor.enqueue(context, it) }
 
     if (Build.VERSION.SDK_INT >= 24) {
       val ids = state.conversations.filter { it.thread != visibleThread.get() }.map { it.notificationId } + stickyThreads.map { (_, stickyThread) -> stickyThread.notificationId }
@@ -290,6 +302,10 @@ class DefaultMessageNotifier(context: Application) : MessageNotifier {
 
   override fun removeStickyThread(conversationId: ConversationId) {
     stickyThreads.remove(conversationId)
+  }
+
+  private fun isLinkedDeviceRecentlyActive(): Boolean {
+    return System.currentTimeMillis() - SignalStore.misc.lastSyncMessageSeenTimeMs < DESKTOP_ACTIVITY_PERIOD
   }
 
   private fun updateReminderTimestamps(context: Context, alertOverrides: Set<ConversationId>, threadsThatAlerted: Set<ConversationId>) {

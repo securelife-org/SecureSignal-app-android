@@ -9,10 +9,7 @@ import android.app.Application
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -22,6 +19,7 @@ import androidx.compose.ui.test.performScrollToNode
 import assertk.assertThat
 import assertk.assertions.contains
 import assertk.assertions.containsExactly
+import assertk.assertions.isEmpty
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -91,6 +89,59 @@ class DataAndStorageSettingsScreenTest {
   }
 
   @Test
+  fun `toggling auto download large files emits AutoDownloadLargeFilesToggled`() {
+    setContent(
+      DataAndStorageSettingsState(
+        autoDownload = mapOf(AutoDownloadNetwork.WIFI to setOf(AutoDownloadMediaType.DOCUMENTS)),
+        showAutoDownloadLargeFiles = true,
+        autoDownloadLargeFiles = false
+      )
+    )
+
+    scrollTo(DataAndStorageSettingsTestTags.ROW_AUTO_DOWNLOAD_LARGE_FILES)
+    composeTestRule.onNodeWithTag(DataAndStorageSettingsTestTags.ROW_AUTO_DOWNLOAD_LARGE_FILES)
+      .assertIsEnabled()
+      .performClick()
+
+    assertThat(interactionEvents).containsExactly(DataAndStorageSettingsEvent.AutoDownloadLargeFilesToggled(true))
+  }
+
+  @Test
+  fun `turning off auto download large files emits AutoDownloadLargeFilesToggled`() {
+    setContent(
+      DataAndStorageSettingsState(
+        autoDownload = mapOf(AutoDownloadNetwork.MOBILE to setOf(AutoDownloadMediaType.DOCUMENTS)),
+        showAutoDownloadLargeFiles = true,
+        autoDownloadLargeFiles = true
+      )
+    )
+
+    scrollTo(DataAndStorageSettingsTestTags.ROW_AUTO_DOWNLOAD_LARGE_FILES)
+    composeTestRule.onNodeWithTag(DataAndStorageSettingsTestTags.ROW_AUTO_DOWNLOAD_LARGE_FILES)
+      .assertIsEnabled()
+      .performClick()
+
+    assertThat(interactionEvents).containsExactly(DataAndStorageSettingsEvent.AutoDownloadLargeFilesToggled(false))
+  }
+
+  @Test
+  fun `auto download large files is disabled when no network auto downloads files`() {
+    setContent(
+      DataAndStorageSettingsState(
+        autoDownload = mapOf(AutoDownloadNetwork.WIFI to setOf(AutoDownloadMediaType.IMAGES, AutoDownloadMediaType.VIDEO)),
+        showAutoDownloadLargeFiles = true
+      )
+    )
+
+    scrollTo(DataAndStorageSettingsTestTags.ROW_AUTO_DOWNLOAD_LARGE_FILES)
+    composeTestRule.onNodeWithTag(DataAndStorageSettingsTestTags.ROW_AUTO_DOWNLOAD_LARGE_FILES)
+      .assertIsNotEnabled()
+      .performClick()
+
+    assertThat(interactionEvents).isEmpty()
+  }
+
+  @Test
   fun `picking a sent media quality emits SentMediaQualitySelected`() {
     setContent(DataAndStorageSettingsState(sentMediaQuality = SentMediaQuality.STANDARD))
 
@@ -114,7 +165,7 @@ class DataAndStorageSettingsScreenTest {
 
   @Test
   fun `toggling stay connected in background emits StayConnectedInBackgroundToggled`() {
-    setContent(DataAndStorageSettingsState(forceWebsocketMode = false))
+    setContent(DataAndStorageSettingsState(stayConnectedInBackground = false))
 
     scrollTo(DataAndStorageSettingsTestTags.ROW_STAY_CONNECTED)
     composeTestRule.onNodeWithTag(DataAndStorageSettingsTestTags.ROW_STAY_CONNECTED)
@@ -125,12 +176,15 @@ class DataAndStorageSettingsScreenTest {
   }
 
   @Test
-  fun `stay connected in background is locked on without play services`() {
-    setContent(DataAndStorageSettingsState(forceWebsocketMode = false, playServicesAvailable = false))
+  fun `turning off stay connected in background emits StayConnectedInBackgroundToggled`() {
+    setContent(DataAndStorageSettingsState(stayConnectedInBackground = true))
 
     scrollTo(DataAndStorageSettingsTestTags.ROW_STAY_CONNECTED)
-    composeTestRule.onNodeWithTag(DataAndStorageSettingsTestTags.ROW_STAY_CONNECTED).assertIsNotEnabled()
-    composeTestRule.onNode(isToggleable() and hasAnyAncestor(hasTestTag(DataAndStorageSettingsTestTags.ROW_STAY_CONNECTED)), useUnmergedTree = true).assertIsOn()
+    composeTestRule.onNodeWithTag(DataAndStorageSettingsTestTags.ROW_STAY_CONNECTED)
+      .assertIsEnabled()
+      .performClick()
+
+    assertThat(interactionEvents).containsExactly(DataAndStorageSettingsEvent.StayConnectedInBackgroundToggled(false))
   }
 
   @Test
@@ -152,6 +206,19 @@ class DataAndStorageSettingsScreenTest {
 
     assertThat(interactionEvents).containsExactly(
       DataAndStorageSettingsEvent.StayConnectedInBackgroundConfirmed,
+      DataAndStorageSettingsEvent.DialogDismissed
+    )
+  }
+
+  @Test
+  fun `the disable without push confirmation dialog emits confirm and dismiss events`() {
+    setContent(DataAndStorageSettingsState(isPushAvailable = false, dialog = DataAndStorageSettingsState.Dialog.ConfirmDisableStayConnectedWithoutPush))
+
+    composeTestRule.onNodeWithText("Continue").performClick()
+    composeTestRule.onNodeWithText("Cancel").performClick()
+
+    assertThat(interactionEvents).containsExactly(
+      DataAndStorageSettingsEvent.DisableStayConnectedInBackgroundConfirmed,
       DataAndStorageSettingsEvent.DialogDismissed
     )
   }
